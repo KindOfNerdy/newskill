@@ -1,0 +1,66 @@
+{% extends "profile/_layout.html" %}
+{% block title %}{{ _("Appearance") }} – {{ _("Profile") }} – {{ site_title }}{% endblock %}
+{% block profile_content %}
+<h1>{{ _("Appearance") }}</h1>
+  <!-- Theme -->
+  <div class="profile-section">
+    <div class="profile-section-title"><span>{{ _("Theme") }}</span></div>
+    <p class="form-hint" style="margin-bottom:var(--space-2-5)">{{ _("Click a theme to apply it.") }}</p>
+    <div class="theme-grid" id="themeGrid"></div>
+    <p style="font-size:.75rem;color:var(--text-muted);margin-top:var(--space-2-5);opacity:.7">{{ _("Saved in your profile and applies on all devices.") }}</p>
+  </div>
+
+  <!-- Language -->
+  <div class="profile-section">
+    <div class="profile-section-title"><span>{{ _("Language") }}</span></div>
+    <form method="post" action="{{ url_for('profile_language') }}" style="display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap">
+      <select name="language" style="max-width:280px">
+        <option value="" {% if not current_user.language %}selected{% endif %}>{{ _("Automatic (browser language)") }}</option>
+        {% for code, name in languages.items() %}
+        <option value="{{ code }}" {% if current_user.language == code %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">{{ _("Save") }}</button>
+    </form>
+    <p class="form-hint">{{ _("Applies to the interface and to your notifications.") }}</p>
+  </div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+const _THEME_DEFS = [
+  {id:'',                 name:'Green Dark',    bg:'#102015', surface:'#1a3320', accent:'#7cda24'},
+  {id:'theme-green-light',name:'Green Light',   bg:'#f0f2f5', surface:'#eaf3de', accent:'#3b6d11'},
+  {id:'theme-nord',       name:'Nord',           bg:'#2e3440', surface:'#3b4252', accent:'#88c0d0'},
+  {id:'theme-dracula',    name:'Dracula',        bg:'#282a36', surface:'#343746', accent:'#bd93f9'},
+  {id:'theme-solarized',  name:'Solarized',      bg:'#002b36', surface:'#073642', accent:'#268bd2'},
+  {id:'theme-catppuccin', name:'Catppuccin',     bg:'#1e1e2e', surface:'#313244', accent:'#cba6f7'},
+];
+
+function renderThemeGrid() {
+  document.getElementById('themeGrid').innerHTML = _THEME_DEFS.map(t => `
+    <div class="theme-option ${(_theme||'') === t.id ? 'active' : ''}"
+      onclick="applyTheme('${t.id}')" title="${t.name}" data-theme="${t.id}">
+      <div class="theme-swatch-block">
+        <span style="background:${t.bg}"></span>
+        <span style="background:${t.surface}"></span>
+        <span style="background:${t.accent}"></span>
+      </div>
+      <div class="theme-name">${t.name}</div>
+    </div>
+  `).join('');
+}
+
+// re-render after theme changes to update active state
+// use assignment (not function declaration) to avoid hoisting overwriting the base applyTheme
+const _baseApply = applyTheme;
+window.applyTheme = function(t) {
+  _baseApply(t);
+  renderThemeGrid();
+  fetch('/profile/theme', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({theme:t})});
+};
+
+renderThemeGrid();
+
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "profile/_layout.html" %}
+{% block title %}{{ _("Notifications") }} – {{ _("Profile") }} – {{ site_title }}{% endblock %}
+{% block profile_content %}
+<h1>{{ _("Notifications") }}</h1>
+  <!-- Notifications -->
+  <div class="profile-section">
+    <div class="profile-section-title"><span>Apprise</span></div>
+    <form method="post" action="{{ url_for('profile_apprise_tag') }}">
+      <div class="form-group">
+        <label>{{ _("My Apprise tag") }}</label>
+        <input type="text" name="apprise_tag" value="{{ current_user.apprise_tag or '' }}" maxlength="128" placeholder="{{ _("e.g. your-name") }}">
+        <p style="font-size:.75rem;color:var(--text-muted);margin-top:var(--space-1-5)">
+          {{ _("Target for messages about your feeds; you choose below which ones you get.") }}
+          {{ _("The tag must be linked to a real target in Apprise (Ntfy, Discord, …) – by the admin or by yourself, if you have your own Apprise access.") }}
+        </p>
+      </div>
+      <button class="btn btn-primary" type="submit"><i class="mdi mdi-content-save-outline"></i> {{ _("Save") }}</button>
+      <button class="btn btn-secondary" type="submit" formaction="{{ url_for('profile_apprise_tag_test') }}" formnovalidate><i class="mdi mdi-bell-ring-outline"></i> {{ _("Send test message") }}</button>
+    </form>
+  </div>
+
+  {% if notify_choices %}
+  <div class="profile-section">
+    <div class="profile-section-title"><span>{{ _("What do you want to hear about?") }}</span></div>
+    <form method="post" action="{{ url_for('profile_notify_events') }}">
+      <div class="form-group" style="display:flex;flex-direction:column;gap:var(--space-2)">
+        {% for key, label, on in notify_choices %}
+        <label class="check-row">
+          <input type="checkbox" name="notify_{{ key }}" {% if on %}checked{% endif %}>
+          {{ label }}
+        </label>
+        {% endfor %}
+      </div>
+      <button class="btn btn-primary" type="submit"><i class="mdi mdi-content-save-outline"></i> {{ _("Save") }}</button>
+    </form>
+  </div>
+  {% endif %}
+
+{% endblock %}

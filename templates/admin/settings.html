@@ -1,0 +1,171 @@
+{% extends "admin/_layout.html" %}
+{% block title %}{{ section_title }} – {{ _("Settings") }} – {{ _("Admin") }} – {{ site_title }}{% endblock %}
+{% block admin_content %}
+  <h1>{{ section_title }}</h1>
+
+  <form method="post" action="{{ url_for('admin_settings', section=section) }}" enctype="multipart/form-data">
+
+    {% if section == 'general' %}
+    <h2>{{ _("Branding") }}</h2>
+    <div class="form-group">
+      <label>{{ _("Site title") }}</label>
+      <input type="text" name="site_title" value="{{ site_title_val }}">
+      <p class="form-hint">{{ _("Shown in the browser tab and, without a custom logo, next to the icon in the header.") }}</p>
+    </div>
+    <div class="form-row" style="align-items:start">
+      <div class="form-group">
+        <label>{{ _("Logo") }} <span class="label-note">(PNG/SVG, ~200×50px)</span></label>
+        <div style="min-height:72px;display:flex;align-items:flex-start">
+          {% if has_logo %}
+          <div style="padding:var(--space-2);background:var(--card-bg);border-radius:var(--radius-sm);display:inline-block">
+            <img src="/static/branding/Logo.png" style="height:40px;display:block" alt="{{ _("Current logo") }}">
+          </div>
+          <button type="submit" name="remove_logo" value="1" class="btn btn-delete btn-sm" style="margin-left:var(--space-2)" title="{{ _("Remove logo") }}" aria-label="{{ _("Remove logo") }}"
+            onclick="return confirm({{ _("Remove custom logo? The bundled one is used again afterwards.")|tojson|forceescape }})"><i class="mdi mdi-delete-outline"></i></button>
+          {% endif %}
+        </div>
+        <input type="file" name="logo" accept="image/*">
+        <p class="form-hint">{% if has_logo %}{{ _("Replaces icon and name in the header.") }} {{ _("Upload a new file to replace it.") }}{% else %}{{ _("Without a custom logo, the Newskill icon and site title are shown in the header.") }}{% endif %}</p>
+      </div>
+      <div class="form-group">
+        <label>{{ _("Favicon") }} <span class="label-note">(PNG/ICO, 32×32px)</span></label>
+        <div style="min-height:72px;display:flex;align-items:flex-start">
+          {% if has_favicon %}
+          <div style="padding:var(--space-2);background:var(--card-bg);border-radius:var(--radius-sm);display:inline-block">
+            <img src="/static/branding/favicon.png" style="height:32px;display:block" alt="{{ _("Current favicon") }}">
+          </div>
+          <button type="submit" name="remove_favicon" value="1" class="btn btn-delete btn-sm" style="margin-left:var(--space-2)" title="{{ _("Remove favicon") }}" aria-label="{{ _("Remove favicon") }}"
+            onclick="return confirm({{ _("Remove custom favicon? The bundled one is used again afterwards.")|tojson|forceescape }})"><i class="mdi mdi-delete-outline"></i></button>
+          {% endif %}
+        </div>
+        <input type="file" name="favicon" accept="image/*">
+        <p class="form-hint">{% if has_favicon %}{{ _("Upload a new file to replace it.") }}{% else %}{{ _("Without a custom favicon, the Newskill favicon is used.") }}{% endif %}</p>
+      </div>
+    </div>
+
+    <div class="form-group" style="max-width:280px">
+      <label>{{ _("Default theme") }}</label>
+      <select name="default_theme">
+        {% set themes=[
+          ('',                'Green Dark'),
+          ('theme-green-light','Green Light'),
+          ('theme-nord',      'Nord'),
+          ('theme-dracula',   'Dracula'),
+          ('theme-solarized', 'Solarized Dark'),
+          ('theme-catppuccin','Catppuccin'),
+        ] %}
+        {% for val, label in themes %}
+        <option value="{{ val }}" {% if default_theme_val == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <p class="form-hint">{{ _("Applies to users without a saved theme preference.") }}</p>
+    </div>
+
+    <div class="form-group" style="max-width:280px">
+      <label>{{ _("Default language") }}</label>
+      <select name="default_language">
+        {% for code, name in languages.items() %}
+        <option value="{{ code }}" {% if default_language_val == code %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+      <p class="form-hint">{{ _("Used when a user has chosen no language and the browser asks for neither English nor German.") }}</p>
+    </div>
+
+    <h2>{{ _("Footer") }}</h2>
+    <div class="form-group">
+      <label>{{ _("Footer text") }}</label>
+      <input type="text" name="footer_text" value="{{ footer_text_val }}">
+      <p class="form-hint">{{ _("Shown at the bottom of the page.") }}</p>
+    </div>
+
+    {% elif section == 'feeds' %}
+    <div class="form-row" style="max-width:520px">
+      <div class="form-group">
+        <label>{{ _("Max. articles per RSS feed") }}</label>
+        <select name="max_rss_articles">
+          {% for v in [10, 25, 50, 75, 100, 150, 200, 500] %}
+          <option value="{{ v }}" {% if max_rss_articles_val == v|string %}selected{% endif %}>{{ ngettext("%(num)d article", "%(num)d articles", v) }}</option>
+          {% endfor %}
+        </select>
+        <p class="form-hint">{{ _("How many articles are output in the RSS XML.") }}</p>
+      </div>
+      <div class="form-group">
+        <label>{{ _("Max. articles per feed (DB)") }}</label>
+        <select name="max_articles_per_feed">
+          <option value="0" {% if max_articles_per_feed_val == '0' %}selected{% endif %}>{{ _("Unlimited") }}</option>
+          {% for v in [50, 100, 200, 500, 750, 1000] %}
+          <option value="{{ v }}" {% if max_articles_per_feed_val == v|string %}selected{% endif %}>{{ ngettext("%(num)d article", "%(num)d articles", v) }}</option>
+          {% endfor %}
+        </select>
+        <p class="form-hint">{{ _("Older articles are deleted automatically.") }}</p>
+      </div>
+    </div>
+    <div class="form-group" style="max-width:260px">
+      <label>{{ _("Auto-pause after N errors") }}</label>
+      <select name="max_feed_errors">
+        <option value="0" {% if max_feed_errors_val == '0' %}selected{% endif %}>{{ _("Deactivated") }}</option>
+        {% for v in [3, 5, 10, 20] %}
+        <option value="{{ v }}" {% if max_feed_errors_val == v|string %}selected{% endif %}>{{ ngettext("%(num)d error", "%(num)d errors", v) }}</option>
+        {% endfor %}
+      </select>
+      <p class="form-hint">{{ _("The feed is paused when the worker fails N times in a row.") }}</p>
+    </div>
+
+    {% elif section == 'security' %}
+    <div class="form-group" style="max-width:260px">
+      <label>{{ _("Inactivity timeout") }}</label>
+      <select name="session_lifetime">
+        <option value="30"    {% if session_lifetime_val == '30'    %}selected{% endif %}>{{ _("30 minutes") }}</option>
+        <option value="60"    {% if session_lifetime_val == '60'    %}selected{% endif %}>{{ _("1 hour") }}</option>
+        <option value="240"   {% if session_lifetime_val == '240'   %}selected{% endif %}>{{ _("4 hours") }}</option>
+        <option value="480"   {% if session_lifetime_val == '480'   %}selected{% endif %}>{{ _("8 hours") }}</option>
+        <option value="1440"  {% if session_lifetime_val == '1440'  %}selected{% endif %}>{{ _("24 hours") }}</option>
+        <option value="10080" {% if session_lifetime_val == '10080' %}selected{% endif %}>{{ _("7 days") }}</option>
+      </select>
+      <p class="form-hint">{{ _("When inactive, the user is logged out automatically after this time. Applies from the next login.") }}</p>
+    </div>
+
+    {% elif section == 'notifications' %}
+    <div class="form-group" style="max-width:520px">
+      <label>{{ _("Apprise URL of the instance") }}</label>
+      <input type="text" name="notify_apprise_url" value="{{ notify_apprise_url_val }}" placeholder="http://apprise:8000/notify/newskill">
+      <p class="form-hint">{% trans endpoint='POST /notify/<config-key>' %}The Apprise API endpoint <code>{{ endpoint }}</code> of this instance.{% endtrans %} {{ _("Routing uses Apprise tags: the admin tag below for instance-wide problems and one individual tag per user (see profile or Admin → user details).") }}</p>
+    </div>
+    <div class="form-group" style="max-width:260px">
+      <label>{{ _("Admin tag") }}</label>
+      <input type="text" name="notify_admin_tag" value="{{ notify_admin_tag_val }}" maxlength="128" placeholder="admin">
+      <p class="form-hint">{{ _("Apprise tag for instance-wide messages (mass outage). Register your own target for it directly in Apprise under this tag.") }}</p>
+    </div>
+    <div class="form-group" style="max-width:260px">
+      <label>{{ _("Threshold for mass outage message") }}</label>
+      <input type="number" name="notify_mass_disable_threshold" value="{{ notify_mass_disable_threshold_val }}" min="0" step="1">
+      <p class="form-hint">{{ _("How many feeds must be paused automatically at the same time (instance-wide) in one cycle before the admin message (admin tag above) is sent as well. 0 = deactivated.") }}</p>
+    </div>
+    <div class="form-group">
+      <label>{{ _("Allowed notifications") }}</label>
+      <div style="display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-1)">
+        {% for key, label, on in notify_events %}
+        <label class="check-row">
+          <input type="checkbox" name="notify_event_{{ key }}" {% if on %}checked{% endif %}>
+          {{ label }}
+        </label>
+        {% endfor %}
+      </div>
+      <p class="form-hint">{{ _("Events that are not allowed are never sent and are not offered to users. Each user chooses in their profile under Notifications which of the allowed messages they get.") }}</p>
+    </div>
+
+    {% endif %}
+
+    <div style="margin-top:var(--space-6);display:flex;align-items:center;gap:var(--space-2-5);flex-wrap:wrap">
+      <button type="submit" class="btn btn-primary">{{ _("Save") }}</button>
+      {% if section == 'notifications' %}
+      <button type="submit" formaction="{{ url_for('admin_test_notification') }}" formnovalidate class="btn btn-secondary btn-sm">
+        <i class="mdi mdi-bell-ring-outline"></i> {{ _("Send test message") }}
+      </button>
+      {% endif %}
+    </div>
+    {% if section == 'notifications' %}
+    <p class="form-hint">{{ _('"Send test message" also saves the settings above and then sends a test message to the admin tag.') }}</p>
+    {% endif %}
+  </form>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Create feed") }} – {{ site_title }}{% endblock %}
+{% block content %}
+<div class="container container-sm">
+  <h1>{{ _("New feed") }}</h1>
+  <form method="post">
+    <div class="form-group">
+      <label>{{ _("Mailbox") }}</label>
+      <select name="mail_account_id" id="accountSelect" required>
+        {% if not default_account_id %}<option value="">— {{ _("Select mailbox") }} —</option>{% endif %}
+        {% for acc in accounts %}
+        <option value="{{ acc.id }}" {% if acc.id == default_account_id %}selected{% endif %}{% if acc.group %} data-group="{{ acc.group.display_name }}"{% endif %}>{{ acc.name }} ({{ acc.imap_user }}){% if acc.group %} – {{ _("Group %(name)s", name=acc.group.display_name) }}{% endif %}</option>
+        {% endfor %}
+      </select>
+      <p class="form-hint">{% trans url=url_for('accounts_manage') %}Manage under <a href="{{ url }}">Mailboxes</a>.{% endtrans %}</p>
+    </div>
+    <div class="form-group">
+      <label>{{ _("IMAP folder") }}</label>
+      <div style="display:flex;gap:var(--space-2);align-items:center">
+        <select name="imap_folder" id="folderSelect" disabled required style="flex:1">
+          <option value="">— {{ _("Select a mailbox first") }} —</option>
+        </select>
+        <button type="button" class="btn btn-secondary" id="reloadBtn" onclick="loadFolders()" style="display:none" title="{{ _("Reload folders") }}"><i class="mdi mdi-refresh"></i></button>
+      </div>
+      <p class="form-hint">{{ _("Ideally a separate folder per newsletter: a filter rule at your mail provider sorts it there. Every new mail in the folder becomes an article.") }}</p>
+      <p class="form-hint" id="folderHint"></p>
+    </div>
+    {% if share_groups or accounts|selectattr('group')|list %}
+    <div class="form-group">
+      <label>{{ _("Visibility") }}</label>
+      <select name="group_id" id="groupSelect">
+        <option value="">{{ _("Private – only me") }}</option>
+        {% for grp in share_groups %}<option value="{{ grp.id }}">{{ _("Share with group %(name)s", name=grp.display_name) }}</option>{% endfor %}
+      </select>
+      <p class="form-hint" id="groupHint">{% if share_groups %}{{ _("Shared feeds are visible to all members of the group. You can stop sharing at any time.") }}{% else %}{{ _("You are not in any group you can share with.") }}{% endif %}</p>
+    </div>
+    {% endif %}
+    <div class="form-group">
+      <label>{{ _("Feed name") }}</label>
+      <input type="text" name="title" id="titleInput" placeholder="{{ _("e.g. The Pragmatic Engineer") }}" required>
+    </div>
+    <div class="form-group">
+      <label>{{ _("Description") }} <span class="label-note">{{ _("(optional)") }}</span></label>
+      <input type="text" name="description" placeholder="{{ _("Short description of the feed") }}">
+      <p class="form-hint">{{ _("Shown in RSS readers. Leave empty = feed name is used.") }}</p>
+    </div>
+    <div class="form-group">
+      <label>{{ _("Category") }} <span class="label-note">{{ _("(optional)") }}</span></label>
+      <input type="text" name="category" list="category-suggestions" placeholder="{{ _("e.g. Tech, News, Finance") }}">
+      <datalist id="category-suggestions">
+        {% for cat in existing_categories %}<option value="{{ cat }}">{% endfor %}
+      </datalist>
+      <p class="form-hint">{{ _("Sorts the feed in the OPML export; readers such as freshRSS adopt this as the category.") }}</p>
+    </div>
+    <div style="display:flex;gap:var(--space-2-5);margin-top:var(--space-2)">
+      <button type="submit" class="btn btn-primary" id="submitBtn" disabled>{{ _("Create feed") }}</button>
+      <a href="{{ url_for('feeds_manage') }}" class="btn btn-secondary">{{ _("Cancel") }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const _accountSel = document.getElementById('accountSelect');
+  const _folderSel  = document.getElementById('folderSelect');
+  const _hint       = document.getElementById('folderHint');
+  const _reloadBtn  = document.getElementById('reloadBtn');
+  const _submitBtn  = document.getElementById('submitBtn');
+  const _titleInput = document.getElementById('titleInput');
+  let _titleEdited  = false;
+
+  _titleInput.addEventListener('input', () => { _titleEdited = true; });
+
+  _folderSel.addEventListener('change', () => {
+    if (!_titleEdited && _folderSel.value) {
+      _titleInput.value = _folderSel.value.split('/').pop();
+    }
+    const inbox = _folderSel.value.toUpperCase() === 'INBOX';
+    _hint.textContent = inbox ? {{ _("Warning: In the inbox every mail becomes an article, including private ones.")|tojson }} : '';
+    _hint.style.color = inbox ? 'var(--highlight)' : '';
+  });
+
+  const _groupSel  = document.getElementById('groupSelect');
+  const _groupHint = document.getElementById('groupHint');
+  const _groupHintDefault = _groupHint ? _groupHint.textContent : '';
+  function syncGroup() {
+    // Feeds on group mailboxes always belong to the group of the mailbox
+    if (!_groupSel) return;
+    const grp = _accountSel.selectedOptions[0]?.dataset.group;
+    _groupSel.disabled = !!grp;
+    if (grp) { _groupSel.value = ''; _groupHint.textContent = {{ _("Group mailbox: The feed belongs to the group %(name)s.", name="{name}")|tojson }}.replace('{name}', () => grp); }
+    else _groupHint.textContent = _groupHintDefault;
+  }
+  syncGroup();
+
+  if (_accountSel.value) loadFolders();
+
+  _accountSel.addEventListener('change', () => {
+    syncGroup();
+    _folderSel.innerHTML = '<option value="">— ' + {{ _("Folders are loading…")|tojson }} + ' —</option>';
+    _folderSel.disabled = true;
+    _submitBtn.disabled = true;
+    _reloadBtn.style.display = 'none';
+    _hint.textContent = '';
+    if (_accountSel.value) loadFolders();
+  });
+
+  async function loadFolders() {
+    const aid = _accountSel.value;
+    if (!aid) return;
+    _hint.textContent = {{ _("Loading folders…")|tojson }};
+    _hint.style.color = '';
+    _folderSel.disabled = true;
+    _submitBtn.disabled = true;
+    try {
+      const r = await fetch(`/accounts/${aid}/folders`);
+      const d = await r.json();
+      if (d.error) {
+        _folderSel.innerHTML = '<option value="">— ' + {{ _("Error while loading")|tojson }} + ' —</option>';
+        _hint.textContent = {{ _("Error:")|tojson }} + ' ' + d.error;
+        return;
+      }
+      // Deliberately preselect nothing: the inbox as a feed would publish every mail
+      _folderSel.innerHTML = '<option value="">— ' + {{ _("Select folder")|tojson }} + ' —</option>';
+      d.folders.forEach(f => {
+        const o = document.createElement('option');
+        o.value = f; o.textContent = f;
+        _folderSel.appendChild(o);
+      });
+      _hint.textContent = {{ _("Folders loaded: %(count)s", count="{count}")|tojson }}.replace('{count}', d.folders.length);
+      _folderSel.disabled = false;
+      _submitBtn.disabled = false;
+      _reloadBtn.style.display = '';
+      if (!_titleEdited && _folderSel.value) {
+        _titleInput.value = _folderSel.value.split('/').pop();
+      }
+    } catch (e) {
+      _folderSel.innerHTML = '<option value="">— ' + {{ _("Error while loading")|tojson }} + ' —</option>';
+      _hint.textContent = {{ _("Connection error")|tojson }};
+    }
+  }
+</script>
+{% endblock %}

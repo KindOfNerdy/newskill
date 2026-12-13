@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Edit mailbox") }} – {{ site_title }}{% endblock %}
+{% block content %}
+<div class="container container-sm">
+  <h1>{{ _("Edit mailbox") }}</h1>
+  <form method="post">
+    <div class="form-group">
+      <label>{{ _("Name") }}</label>
+      <input type="text" name="name" value="{{ account.name }}" required>
+    </div>
+    <div class="form-group">
+      <label>{{ _("IMAP host") }}</label>
+      <input type="text" name="imap_host" value="{{ account.imap_host }}" required>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>{{ _("Port") }}</label>
+        <input type="number" name="imap_port" value="{{ account.imap_port }}">
+        <p class="form-hint">{{ _("IMAPS, usually 993") }}</p>
+      </div>
+      <div class="form-group">
+        <label>{{ _("Username") }}</label>
+        <input type="text" name="imap_user" value="{{ account.imap_user }}" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>{{ _("New password") }} <span class="label-note">{{ _("(empty = unchanged)") }}</span></label>
+      <input type="password" name="imap_pass">
+      <p class="form-hint">{{ _("Gmail, Outlook, GMX and others usually require an app password instead of your regular one.")|forceescape }}</p>
+    </div>
+    <div class="form-group">
+      <label>{{ _("Fetch interval") }}</label>
+      <select name="fetch_interval">
+        <option value="900" {% if account.fetch_interval == 900 %}selected{% endif %}>{{ _("Every 15 minutes") }}</option>
+        <option value="1800" {% if account.fetch_interval == 1800 %}selected{% endif %}>{{ _("Every half hour") }}</option>
+        <option value="3600" {% if account.fetch_interval == 3600 %}selected{% endif %}>{{ _("Hourly") }}</option>
+        <option value="7200" {% if account.fetch_interval == 7200 %}selected{% endif %}>{{ _("Every 2 hours") }}</option>
+      </select>
+    </div>
+    {% if account.group %}
+    <div class="form-group">
+      <label>{{ _("Visibility") }}</label>
+      <p><span class="badge badge-gray"><i class="mdi mdi-account-group-outline"></i> {{ account.group.display_name }}</span></p>
+      <p class="form-hint">{{ _("Group mailbox: visible to the group's managers and admins. Feeds on it belong to the group.") }}</p>
+    </div>
+    {% else %}
+    {% if groups %}
+    <div class="form-group">
+      <label>{{ _("Visibility") }}</label>
+      <select name="group_id">
+        <option value="">{{ _("Private – only me") }}</option>
+        {% for grp in groups %}<option value="{{ grp.id }}">{{ _("Hand over to group %(name)s", name=grp.display_name) }}</option>{% endfor %}
+      </select>
+      <p class="form-hint">{{ _("After the handover, the mailbox and all feeds on it belong to the group. This cannot be undone.") }}</p>
+    </div>
+    {% endif %}
+    <div class="form-group">
+      <label style="display:flex;align-items:center;gap:var(--space-2);cursor:pointer">
+        <input type="checkbox" name="is_default" value="1" {% if account.is_default %}checked{% endif %}>
+        {{ _("Default mailbox when creating a feed") }}
+      </label>
+      <p class="form-hint">{{ _("This mailbox is preselected when you create a new feed.") }}</p>
+    </div>
+    {% endif %}
+    {% if account.feeds %}
+    <div style="margin-bottom:var(--space-4);padding:var(--space-2-5) var(--space-3-5);background:var(--card-bg);border-radius:var(--radius-md);font-size:.875rem">
+      <strong class="muted">{{ ngettext("Used by %(num)d feed:", "Used by %(num)d feeds:", account.feeds|length) }}</strong>
+      {% for f in account.feeds %}<br>{{ f.title }}{% endfor %}
+    </div>
+    {% endif %}
+    <input type="hidden" name="account_id" value="{{ account.id }}">
+    <div style="display:flex;gap:var(--space-2-5);flex-wrap:wrap">
+      <button type="submit" class="btn btn-primary">{{ _("Save") }}</button>
+      <button type="button" class="btn btn-secondary" onclick="testImap(this)">{{ _("Test connection") }}</button>
+      <a href="{{ url_for('accounts_manage') }}" class="btn btn-secondary">{{ _("Cancel") }}</a>
+    </div>
+    <p id="imap-result" style="margin-top:var(--space-2-5);font-size:.875rem"></p>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+{% include "accounts/_test_imap.html" %}
+{% endblock %}

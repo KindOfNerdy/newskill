@@ -1,0 +1,14 @@
+.git
+.env
+tests/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+instance/
+requirements-dev.txt
+scripts/
+.github/
+.forgejo/

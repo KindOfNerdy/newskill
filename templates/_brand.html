@@ -1,0 +1,9 @@
+{# Header brand: Newskill symbol + site title; an uploaded logo (Admin › General) replaces both #}
+<a href="/" class="brand-link">
+  {% if has_logo %}
+    <img src="/static/branding/Logo.png" alt="{{ site_title }}" class="header-logo-img">
+  {% else %}
+    <svg class="brand-symbol" viewBox="2 38 182 104" role="img" aria-label="{{ site_title }}"><use href="/static/logo/newskill-symbol.svg#mark"/></svg>
+    <span class="header-logo-text">{{ site_title }}</span>
+  {% endif %}
+</a>

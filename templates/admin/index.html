@@ -1,0 +1,43 @@
+{% extends "admin/_layout.html" %}
+{% block title %}{{ _("Admin") }} – {{ site_title }}{% endblock %}
+{% block admin_content %}
+<h1>{{ _("Overview") }}</h1>
+<div class="stats">
+  <div class="stat-card"><div class="stat-value">{{ users|length }}</div><div class="stat-label">{{ _("User accounts") }}</div></div>
+  <div class="stat-card"><div class="stat-value">{{ users|selectattr('is_active')|list|length }}</div><div class="stat-label">{{ _("Active users") }}</div></div>
+  <div class="stat-card"><div class="stat-value">{{ total_groups }}</div><div class="stat-label">{{ _("Groups") }}</div></div>
+  <div class="stat-card"><div class="stat-value">{{ total_feeds }}</div><div class="stat-label">{{ _("Feeds") }}</div></div>
+  <div class="stat-card"><div class="stat-value">{{ total_articles }}</div><div class="stat-label">{{ _("Articles") }}</div></div>
+</div>
+{% if orphaned_groups %}
+<div class="flash info" style="margin-bottom:var(--space-5)">
+  <i class="mdi mdi-account-group-outline"></i>
+  {{ ngettext("%(num)d group without members – e.g. renamed or deleted in the login provider.", "%(num)d groups without members – e.g. renamed or deleted in the login provider.", orphaned_groups) }}
+  <a href="{{ url_for('admin_groups') }}">{{ _("Go to groups") }}</a>
+</div>
+{% endif %}
+<h2>{{ _("Recently registered users") }}</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr>
+    <th>{{ _("Name") }}</th>
+    <th class="col-hide-mobile">{{ _("Email") }}</th>
+    <th>{{ _("Role") }}</th>
+    <th class="col-hide-mobile">{{ _("Registered") }}</th>
+  </tr></thead>
+  <tbody>
+    {% for u in users[:5] %}
+    <tr>
+      <td>
+        <a href="{{ url_for('admin_user_detail', uid=u.id) }}" class="link-strong">{{ u.name or '—' }}</a>
+        <div class="col-detail-mobile cell-sub">{{ u.email }}</div>
+      </td>
+      <td class="col-hide-mobile">{{ u.email }}</td>
+      <td>{% if u.is_admin %}<span class="badge badge-orange">{{ _("Admin") }}</span>{% else %}<span class="badge badge-gray">{{ _("User") }}</span>{% endif %}</td>
+      <td class="col-hide-mobile text-label">{{ u.created_at|local('%d.%m.%Y') }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

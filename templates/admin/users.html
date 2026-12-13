@@ -1,0 +1,76 @@
+{% extends "admin/_layout.html" %}
+{% block title %}{{ _("User accounts") }} – {{ _("Admin") }}{% endblock %}
+{% block admin_content %}
+  <h1>{{ _("Users") }}</h1>
+  <div class="table-wrap">
+  <table>
+    <thead><tr>
+      <th>{{ _("Name") }}</th>
+      <th class="col-hide-mobile">{{ _("Email") }}</th>
+      <th class="col-hide-mobile">{{ _("Note") }}</th>
+      <th>{{ _("Feeds") }}</th>
+      <th>{{ _("Role") }}</th>
+      <th>{{ _("Status") }}</th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>
+          <a href="{{ url_for('admin_user_detail', uid=u.id) }}" class="link-strong">{{ u.name or '—' }}</a>
+          <div class="col-detail-mobile cell-sub">{{ u.email }}</div>
+        </td>
+        <td class="col-hide-mobile">{{ u.email }}<br><span class="font-mono muted">{{ u.user_uuid[:8] }}…</span></td>
+        <td class="col-hide-mobile" style="font-size:.8125rem;color:var(--text-muted);max-width:160px">{{ (u.note or '')[:40] }}{% if u.note and u.note|length > 40 %}…{% endif %}</td>
+        <td>
+          <span id="feed-count-{{ u.id }}">{{ u.feeds|length }}</span>
+        </td>
+        <td>
+          <span class="badge {{ 'badge-orange' if u.is_admin else 'badge-gray' }}"
+            title="{{ _("Set at login from the OIDC group or ADMIN_EMAILS") }}">
+            {{ _('Admin') if u.is_admin else _('User') }}</span>
+        </td>
+        <td>
+          <span id="status-{{ u.id }}" class="badge {{ 'badge-green' if u.is_active else 'badge-red' }}">
+            {% if u.is_active %}<i class="mdi mdi-check-circle"></i> {{ _("Active") }}{% else %}<i class="mdi mdi-cancel"></i> {{ _("Disabled") }}{% endif %}</span>
+        </td>
+        <td class="row-actions">
+          <div class="row-actions-inner">
+          {% if u.feeds %}
+          <button class="btn btn-secondary btn-sm" id="tfbtn-{{ u.id }}" onclick="toggleFeeds({{ u.id }})" title="{{ _("Pause/activate all feeds") }}" aria-label="{{ _("Pause or activate all feeds of %(name)s", name=u.name or u.email) }}">
+            {% if u.feeds|selectattr('is_active')|list %}<i class="mdi mdi-pause"></i>{% else %}<i class="mdi mdi-play"></i>{% endif %}
+          </button>
+          {% endif %}
+          <a href="{{ url_for('admin_user_detail', uid=u.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit details") }}" aria-label="{{ _("Edit %(name)s", name=u.name or u.email) }}"><i class="mdi mdi-pencil-outline" aria-hidden="true"></i></a>
+          {% if u.id != g.user.id %}
+          <button class="btn btn-secondary btn-sm" id="actbtn-{{ u.id }}" onclick="toggleActive({{ u.id }})">
+            {% if u.is_active %}<i class="mdi mdi-lock-outline"></i> {{ _("Disable") }}{% else %}<i class="mdi mdi-lock-open-variant-outline"></i> {{ _("Enable") }}{% endif %}</button>
+          <form method="post" action="{{ url_for('admin_user_delete', uid=u.id) }}"
+            onsubmit="return confirm({{ _("Delete %(email)s and all feeds?", email=u.email).unescape()|tojson|forceescape }})" style="display:contents">
+            <button class="btn btn-delete btn-sm" title="{{ _("Delete user") }}" aria-label="{{ _("Delete %(name)s", name=u.name or u.email) }}"><i class="mdi mdi-delete-outline"></i></button>
+          </form>
+          {% else %}<span class="text-meta">{{ _("You") }}</span>{% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function toggleActive(id){
+  const r=await fetch(`/admin/users/${id}/toggle-active`,{method:'POST'});
+  const d=await r.json();if(d.error)return;
+  const badge=document.getElementById(`status-${id}`);
+  badge.className=`badge ${d.active?'badge-green':'badge-red'}`;
+  badge.innerHTML=d.active?'<i class="mdi mdi-check-circle"></i> '+{{ _("Active")|tojson }}:'<i class="mdi mdi-cancel"></i> '+{{ _("Disabled")|tojson }};
+  document.getElementById(`actbtn-${id}`).innerHTML=d.active?'<i class="mdi mdi-lock-outline"></i> '+{{ _("Disable")|tojson }}:'<i class="mdi mdi-lock-open-variant-outline"></i> '+{{ _("Enable")|tojson }}}
+async function toggleFeeds(id){
+  const btn=document.getElementById(`tfbtn-${id}`);
+  const r=await fetch(`/admin/users/${id}/toggle-feeds`,{method:'POST'});
+  const d=await r.json();
+  btn.innerHTML=d.active?'<i class="mdi mdi-pause"></i>':'<i class="mdi mdi-play"></i>'}
+</script>
+{% endblock %}

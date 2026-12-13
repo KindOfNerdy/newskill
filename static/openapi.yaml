@@ -1,0 +1,341 @@
+openapi: 3.0.3
+info:
+  title: Newskill API
+  version: "1"
+  description: |
+    List, pause and resume feeds, and trigger a fetch.
+
+    **Authentication:** Generate an API token in your profile and send it as
+    `Authorization: Bearer <token>`. A token sees the same feeds as its user
+    in the web interface: the user's own private feeds and the feeds of their
+    groups. Only managers of the group, admins and the owner of the mailbox
+    may pause and resume group feeds; everyone else gets `403`.
+
+    **Rate limit:** 60 requests per minute; `POST /feeds/{id}/fetch`
+    additionally max. 10 per minute, `POST /feeds/fetch` max. 5 per minute.
+    When exceeded: `429`.
+
+    **Errors** always have the form `{"error": "<message>"}`.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Account
+  - name: Feeds
+  - name: Articles
+paths:
+  /me:
+    get:
+      tags: [Account]
+      summary: Own account and statistics
+      description: Also useful to check whether a token is still valid.
+      operationId: getMe
+      responses:
+        "200":
+          description: User info
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /feeds:
+    get:
+      tags: [Feeds]
+      summary: List feeds
+      operationId: listFeeds
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, paused, all]
+            default: all
+        - name: group
+          in: query
+          description: "`private` = only your own private feeds, otherwise the `id` of one of your groups"
+          schema:
+            type: string
+            example: private
+      responses:
+        "200":
+          description: Your own private feeds and the feeds of your groups, sorted alphabetically by title
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Feed" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: Group not found or not a member
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /feeds/{id}:
+    get:
+      tags: [Feeds]
+      summary: Get a single feed
+      operationId: getFeed
+      parameters:
+        - $ref: "#/components/parameters/FeedId"
+      responses:
+        "200":
+          description: Feed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Feed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /feeds/{id}/pause:
+    post:
+      tags: [Feeds]
+      summary: Pause a feed
+      description: Idempotent. Resets the error counter and the last error message.
+      operationId: pauseFeed
+      parameters:
+        - $ref: "#/components/parameters/FeedId"
+      responses:
+        "200":
+          description: Feed after the change
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Feed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /feeds/{id}/resume:
+    post:
+      tags: [Feeds]
+      summary: Resume a feed
+      description: |
+        Idempotent. Also resumes feeds that were paused automatically (because
+        of errors), resets the error counter and schedules an immediate fetch.
+      operationId: resumeFeed
+      parameters:
+        - $ref: "#/components/parameters/FeedId"
+      responses:
+        "200":
+          description: Feed after the change
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Feed" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: The feed has no mailbox (owner deleted) – assign it to a group mailbox in the web interface first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /feeds/{id}/fetch:
+    post:
+      tags: [Feeds]
+      summary: Trigger a fetch
+      description: |
+        Asynchronous: the background worker fetches the feed in its next cycle
+        (after approx. 60 s at the latest). Check the result via `GET /feeds/{id}`
+        (`last_attempt`, `last_fetched`, `last_error`).
+      operationId: fetchFeed
+      parameters:
+        - $ref: "#/components/parameters/FeedId"
+      responses:
+        "202":
+          description: Fetch scheduled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queued: { type: boolean, example: true }
+                  feed_id: { type: string, format: uuid }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: The feed is paused – call `resume` first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /feeds/fetch:
+    post:
+      tags: [Feeds]
+      summary: Trigger a fetch of all active feeds
+      description: Asynchronous like `POST /feeds/{id}/fetch`, for all active feeds of the user.
+      operationId: fetchAllFeeds
+      responses:
+        "202":
+          description: Fetch scheduled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BulkResult" }
+              example: { queued: 3, feed_ids: ["…"] }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /feeds/reactivate:
+    post:
+      tags: [Feeds]
+      summary: Reactivate automatically paused feeds
+      description: |
+        Resumes all feeds that the worker paused because of too many errors
+        (`paused_reason = errors`), resets the errors and schedules an immediate fetch.
+        Manually paused feeds and feeds without a mailbox stay paused.
+      operationId: reactivateFeeds
+      responses:
+        "200":
+          description: Result (even if there was nothing to reactivate)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reactivated: { type: integer }
+                  feed_ids: { type: array, items: { type: string, format: uuid } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /feeds/{id}/articles:
+    get:
+      tags: [Articles]
+      summary: Articles of a feed
+      description: Newest first. The `url` link is only reachable while the feed is active.
+      operationId: listArticles
+      parameters:
+        - $ref: "#/components/parameters/FeedId"
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: since
+          in: query
+          description: Only articles received after this point in time (ISO 8601)
+          schema: { type: string, format: date-time, example: "2026-10-01T00:00:00Z" }
+        - name: body
+          in: query
+          description: "`true` additionally returns the sanitized HTML (`body_html`)"
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: List of articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Article" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: API token from your profile
+  parameters:
+    FeedId:
+      name: id
+      in: path
+      required: true
+      description: Feed UUID (field `id` from `GET /feeds`)
+      schema: { type: string, format: uuid }
+  schemas:
+    Feed:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string, example: "Golem Newsletter" }
+        description: { type: string, nullable: true }
+        category: { type: string, nullable: true }
+        group:
+          type: object
+          nullable: true
+          description: "`null` = private feed, otherwise the group it is shared with"
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string, example: family }
+        rss_url: { type: string, format: uri }
+        image_url: { type: string, format: uri, nullable: true }
+        paused: { type: boolean }
+        paused_reason:
+          type: string
+          nullable: true
+          enum: [manual, errors, null]
+          description: "`errors` = paused by the worker after too many errors; `manual` = paused manually or without a mailbox"
+        last_fetched: { type: string, format: date-time, nullable: true, description: "Last successful fetch" }
+        last_attempt: { type: string, format: date-time, nullable: true, description: "Last fetch attempt (success or error); null = queued for fetching. After errors, the next attempt only follows after the fetch interval" }
+        last_error: { type: string, nullable: true }
+        error_count: { type: integer }
+        article_count: { type: integer }
+        last_article_at: { type: string, format: date-time, nullable: true }
+        native_feeds:
+          type: array
+          description: "Native feeds that the newsletter advertises in its mails (`<link rel=\"alternate\">`); empty if none was found. Independent of whether the hint on the feed page is hidden"
+          items:
+            type: object
+            properties:
+              url: { type: string, format: uri }
+              type: { type: string, enum: [rss, atom, json] }
+    Article:
+      type: object
+      properties:
+        id: { type: string, description: Article hash }
+        subject: { type: string, nullable: true }
+        sender: { type: string, nullable: true }
+        received_at: { type: string, format: date-time, nullable: true }
+        url: { type: string, format: uri, description: Web reader link }
+        body_html: { type: string, nullable: true, description: "Only with `body=true`" }
+    Me:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        name: { type: string, nullable: true }
+        is_admin: { type: boolean }
+        opml_url: { type: string, format: uri }
+        feeds:
+          type: object
+          properties:
+            total: { type: integer }
+            active: { type: integer }
+            paused: { type: integer }
+            paused_errors: { type: integer, description: Paused by the worker because of errors }
+        article_count: { type: integer }
+    BulkResult:
+      type: object
+      properties:
+        queued: { type: integer }
+        feed_ids: { type: array, items: { type: string, format: uuid } }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+  responses:
+    BadRequest:
+      description: Invalid parameter
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: Token is missing or invalid
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: Unauthorized }
+    Forbidden:
+      description: The feed is visible, but the role is not sufficient (e.g. a group member with the user role pauses a group feed)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: The feed does not exist or is not visible to this user
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    TooManyRequests:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }

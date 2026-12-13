@@ -1,0 +1,22 @@
+{# Chart building blocks. Usage: {% import "_charts.html" as charts %}
+   Coordinates come from stats.sparkline (template global sparkline), colours from .sparkline in style.css. #}
+
+{# Sparkline from counts; size='sm' for table rows #}
+{% macro sparkline_svg(values, size='', label='') -%}
+{%- set sp = sparkline(values) -%}
+{%- if sp -%}
+<svg class="sparkline {{ size }}" viewBox="0 0 {{ sp.width }} {{ sp.height }}" preserveAspectRatio="none" role="img" aria-label="{{ label }}">
+  <polygon class="spark-area" points="{{ sp.area }}"/>
+  <polyline class="spark-line" points="{{ sp.line }}"/>
+  <path class="spark-dot" d="M{{ sp.last[0] }} {{ sp.last[1] }}h0"/>
+</svg>
+{%- endif -%}
+{%- endmacro %}
+
+{# History on feed cards: articles per week, current week as the last point #}
+{% macro feed_trend(feed) -%}
+<div class="feed-trend">
+  <div class="trend-head"><span>{{ _("Articles per week") }}</span><span>{{ _("%(count)s in %(weeks)s weeks", count=feed._weekly|sum, weeks=spark_weeks) }}</span></div>
+  {{ sparkline_svg(feed._weekly, label=_("Articles per week, last %(weeks)s weeks: %(values)s", weeks=spark_weeks, values=feed._weekly|join(', '))) }}
+</div>
+{%- endmacro %}

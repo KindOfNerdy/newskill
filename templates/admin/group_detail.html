@@ -1,0 +1,132 @@
+{% extends "admin/_layout.html" %}
+{% block title %}{{ grp.display_name }} – {{ _("Groups") }} – {{ _("Admin") }}{% endblock %}
+{% block admin_content %}
+<nav class="breadcrumb" aria-label="{{ _("Back") }}">
+  <a href="{{ url_for('admin_groups') }}"><i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ _("Groups") }}</a>
+</nav>
+<h1>{{ grp.display_name }}</h1>
+
+<div style="display:flex;gap:var(--space-2-5);flex-wrap:wrap;align-items:center;margin-bottom:var(--space-5)">
+  <button class="btn btn-secondary" id="hiddenBtn" onclick="toggleHidden()">
+    {% if grp.hidden %}<i class="mdi mdi-eye-outline"></i> {{ _("Unhide") }}{% else %}<i class="mdi mdi-eye-off-outline"></i> {{ _("Hide") }}{% endif %}
+  </button>
+  <span id="hiddenBadge" class="badge badge-gray" {% if not grp.hidden %}style="display:none"{% endif %}>{{ _("Hidden") }}</span>
+  {% if not grp.members %}<span class="badge badge-red">{{ _("Orphaned") }}</span>{% endif %}
+</div>
+
+<table style="font-size:.875rem;margin-bottom:var(--space-6)">
+  <tr><td class="kv-key">{{ _("Name in the claim") }}</td><td class="font-mono">{{ grp.name }}</td></tr>
+  <tr><td class="kv-key">UUID</td><td class="font-mono" style="word-break:break-all">{{ grp.group_uuid }}</td></tr>
+  <tr><td class="kv-key">{{ _("Created on") }}</td><td>{{ grp.created_at|local('%d.%m.%Y %H:%M') }}</td></tr>
+</table>
+
+<h2>{{ _("Members") }}</h2>
+{% if members %}
+<p class="form-hint" style="margin-bottom:var(--space-2-5)">{{ _("Members come from the login provider. Change the role with the pencil at the right of the row. The manager role is lost when someone is removed from the group. Admins automatically have all rights in every group.") }}</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>{{ _("Name") }}</th><th class="col-hide-mobile">{{ _("Email") }}</th><th>{{ _("Role") }}</th><th></th></tr></thead>
+  <tbody>
+    {% for m in members %}
+    <tr>
+      <td><a href="{{ url_for('admin_user_detail', uid=m.user.id) }}" class="link-strong">{{ m.user.name or '—' }}</a>
+        <div class="col-detail-mobile cell-sub">{{ m.user.email }}</div></td>
+      <td class="col-hide-mobile">{{ m.user.email }}</td>
+      <td>
+        {% if m.user.is_admin %}
+        <span class="badge badge-orange" title="{{ _("Admins automatically have all rights in every group") }}">{{ _("Admin") }}</span>
+        {% else %}
+        <span class="role-view" id="role-view-{{ m.user.id }}">
+          <span class="badge {{ 'badge-orange' if m.is_manager else 'badge-gray' }}">{{ _('Manager') if m.is_manager else _('User') }}</span>
+        </span>
+        <select id="role-edit-{{ m.user.id }}" style="display:none;max-width:140px" onchange="saveRole({{ m.user.id }}, this)"
+          onblur="cancelRole({{ m.user.id }})" aria-label="{{ _("Role of %(name)s", name=m.user.name or m.user.email) }}">
+          <option value="user" {{ 'selected' if not m.is_manager }}>{{ _("User") }}</option>
+          <option value="manager" {{ 'selected' if m.is_manager }}>{{ _("Manager") }}</option>
+        </select>
+        {% endif %}
+      </td>
+      <td class="row-actions">
+        {% if not m.user.is_admin %}
+        <button class="btn btn-secondary btn-sm" title="{{ _("Change role") }}" aria-label="{{ _("Change role of %(name)s", name=m.user.name or m.user.email) }}"
+          onclick="editRole({{ m.user.id }})"><i class="mdi mdi-pencil-outline" aria-hidden="true"></i></button>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">{{ _("No members. The group was probably renamed or deleted in the login provider.") }}</p>
+{% endif %}
+
+<h2 style="margin-top:var(--space-7)">{{ _("Feeds and mailboxes") }}</h2>
+{% if feeds or accounts %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>{{ _("Name") }}</th><th>{{ _("Type") }}</th><th class="col-hide-mobile">{{ _("Mailbox") }}</th></tr></thead>
+  <tbody>
+    {% for a in accounts %}
+    <tr><td>{{ a.name }}</td><td>{{ _("Group mailbox") }}</td><td class="col-hide-mobile">{{ a.imap_user }}</td></tr>
+    {% endfor %}
+    {% for f in feeds %}
+    <tr><td>{{ f.title }}</td><td>{{ _("Feed") }}</td>
+      <td class="col-hide-mobile">{% if f.account_missing %}<span class="text-danger">{{ _("Mailbox missing") }}</span>{% else %}{{ f.display_account }}{% endif %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if not grp.members %}
+<form method="post" action="{{ url_for('admin_group_reassign', gid=grp.id) }}" style="margin-top:var(--space-4)"
+  onsubmit="return confirm({{ _("Hand over feeds and mailboxes to the selected group?")|tojson|forceescape }})">
+  <div class="form-group" style="max-width:360px">
+    <label for="targetGroup">{{ _("Assign to another group") }}</label>
+    <select name="target_id" id="targetGroup" required>
+      <option value="">{{ _("— Select group —") }}</option>
+      {% for t in targets %}<option value="{{ t.id }}">{{ t.display_name }}{% if not t.members %} ({{ _("orphaned") }}){% endif %}</option>{% endfor %}
+    </select>
+    <p class="form-hint">{{ _("E.g. when the group was renamed in the login provider. Shared feeds from private mailboxes only stay shared if the owner is in the target group.") }}</p>
+  </div>
+  <button type="submit" class="btn btn-primary"><i class="mdi mdi-swap-horizontal"></i> {{ _("Assign") }}</button>
+</form>
+{% endif %}
+{% else %}
+<p class="muted">{{ _("No feeds or mailboxes in this group.") }}</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editRole(uid){
+  document.getElementById(`role-view-${uid}`).style.display = 'none';
+  const sel = document.getElementById(`role-edit-${uid}`);
+  sel.style.display = '';
+  sel.focus();
+}
+function cancelRole(uid){
+  document.getElementById(`role-edit-${uid}`).style.display = 'none';
+  document.getElementById(`role-view-${uid}`).style.display = '';
+}
+async function saveRole(uid, sel){
+  const r = await fetch(`{{ url_for('admin_group_detail', gid=grp.id) }}/members/${uid}/role`,
+    {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({role: sel.value})});
+  if (r.ok) {
+    const d = await r.json();
+    const badge = document.querySelector(`#role-view-${uid} .badge`);
+    badge.className = `badge ${d.role === 'manager' ? 'badge-orange' : 'badge-gray'}`;
+    badge.textContent = d.role === 'manager' ? {{ _("Manager")|tojson }} : {{ _("User")|tojson }};
+  }
+  cancelRole(uid);
+}
+async function toggleHidden(){
+  const r = await fetch(`{{ url_for('admin_group_toggle_hidden', gid=grp.id) }}`, {method:'POST'});
+  if (!r.ok) return;
+  const d = await r.json();
+  document.getElementById('hiddenBadge').style.display = d.hidden ? '' : 'none';
+  document.getElementById('hiddenBtn').innerHTML = d.hidden
+    ? '<i class="mdi mdi-eye-outline"></i> ' + {{ _("Unhide")|tojson }}
+    : '<i class="mdi mdi-eye-off-outline"></i> ' + {{ _("Hide")|tojson }};
+}
+</script>
+{% endblock %}

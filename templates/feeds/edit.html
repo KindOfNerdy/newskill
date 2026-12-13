@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Edit feed") }} – {{ site_title }}{% endblock %}
+{% block content %}
+<div class="container container-sm">
+  <h1>{{ _("Edit feed") }}</h1>
+  {% if feed.account_missing %}
+  <div class="flash error">
+    <i class="mdi mdi-email-off-outline"></i> {{ _("Mailbox missing: The owner of the mailbox was deleted.") }}
+    {% if perms.source %}{{ _("Articles are kept; choose a group mailbox so that the feed is fetched again.") }}{% else %}{{ _("Articles are kept; a manager can move the feed to a group mailbox.") }}{% endif %}
+  </div>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data">
+    {% if perms.source %}
+    <div class="form-group">
+      <label>{{ _("Mailbox") }}</label>
+      <select name="mail_account_id" id="accountSelect" required>
+        <option value="">— {{ _("Select mailbox") }} —</option>
+        {% for acc in accounts %}
+        <option value="{{ acc.id }}" {% if feed.mail_account_id == acc.id %}selected{% endif %}{% if acc.group %} data-group="{{ acc.group.display_name }}"{% endif %}>{{ acc.name }} ({{ acc.imap_user }}){% if acc.group %} – {{ _("Group %(name)s", name=acc.group.display_name) }}{% endif %}</option>
+        {% endfor %}
+      </select>
+      {% if not feed.mail_account_id and feed.imap_user %}
+      <p class="form-hint text-highlight">
+        {{ _("This feed still uses a manual mailbox (%(user)s) – please select a mailbox.", user=feed.imap_user) }}
+      </p>
+      {% endif %}
+      <p class="form-hint">{% trans url=url_for('accounts_manage') %}Manage under <a href="{{ url }}">Mailboxes</a>.{% endtrans %}</p>
+    </div>
+    <div class="form-group">
+      <label>{{ _("IMAP folder") }}</label>
+      <div style="display:flex;gap:var(--space-2);align-items:center">
+        <select name="imap_folder" id="folderSelect" disabled style="flex:1">
+          <option value="">— {{ _("Select a mailbox first") }} —</option>
+        </select>
+        <button type="button" class="btn btn-secondary" id="reloadBtn" onclick="loadFolders()" style="display:none" title="{{ _("Reload folders") }}"><i class="mdi mdi-refresh"></i></button>
+      </div>
+      <p class="form-hint" id="folderHint"></p>
+    </div>
+    {% else %}
+    <div class="form-group">
+      <label>{{ _("Source") }}</label>
+      <p>{% if feed.account_missing %}<span class="text-danger">{{ _("Mailbox missing") }}</span>{% else %}{{ feed.display_account }} · {{ feed.imap_folder }}{% endif %}</p>
+      <p class="form-hint">{{ _("Only the owner of the mailbox can change mailbox and folder.") }}</p>
+    </div>
+    {% endif %}
+    {% if feed.group or share_groups %}
+    <div class="form-group">
+      <label>{{ _("Visibility") }}</label>
+      {% if feed.account and feed.account.group %}
+      <p><span class="badge badge-gray"><i class="mdi mdi-account-group-outline"></i> {{ feed.group.display_name }}</span></p>
+      <p class="form-hint">{{ _("The feed is on a group mailbox and therefore belongs to the group.") }}</p>
+      {% elif perms.share and (share_groups or feed.group) %}
+      <select name="group_id" id="groupSelect">
+        <option value="">{{ _("Private – only me") if perms.owner else _("Private") }}</option>
+        {% for grp in share_groups %}<option value="{{ grp.id }}" {% if feed.group_id == grp.id %}selected{% endif %}>{{ _("Share with group %(name)s", name=grp.display_name) }}</option>{% endfor %}
+      </select>
+      <p class="form-hint" id="groupHint">{{ _("If the feed switches between private and shared, the RSS URL changes. When shared, the private URL redirects. If the feed becomes private again, the group URL is dead: former group members no longer read along.") }}</p>
+      {% elif feed.group %}
+      <p style="display:flex;align-items:center;gap:var(--space-2-5);flex-wrap:wrap">
+        <span class="badge badge-gray"><i class="mdi mdi-account-group-outline"></i> {{ feed.group.display_name }}</span>
+        {% if feed.owner %}<span class="text-label">{{ _("from the mailbox of %(name)s", name=feed.owner.name or feed.owner.email) }}</span>{% endif %}
+        {% if perms.unshare %}<button type="submit" form="unshareForm" class="btn btn-secondary btn-sm" title="{{ _("Stop sharing the feed with the group") }}"><i class="mdi mdi-account-multiple-remove-outline"></i> {{ _("Remove from group") }}</button>{% endif %}
+      </p>
+      {% else %}
+      <p class="muted">{{ _("Private") }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+    <div class="form-group">
+      <label>{{ _("Feed name") }}</label>
+      <input type="text" name="title" value="{{ feed.title }}" required>
+    </div>
+    <div class="form-group">
+      <label>{{ _("Description") }} <span class="label-note">{{ _("(optional)") }}</span></label>
+      <input type="text" name="description" value="{{ feed.description or '' }}" placeholder="{{ _("Short description of the feed") }}">
+      <p class="form-hint">{{ _("Shown in RSS readers. Leave empty = feed name is used.") }}</p>
+    </div>
+    <div class="form-group">
+      <label>{{ _("Category") }} <span class="label-note">{{ _("(optional)") }}</span></label>
+      <input type="text" name="category" list="category-suggestions" value="{{ feed.category or '' }}" placeholder="{{ _("e.g. Tech, News, Finance") }}">
+      <datalist id="category-suggestions">
+        {% for cat in existing_categories %}<option value="{{ cat }}">{% endfor %}
+      </datalist>
+      <p class="form-hint">{{ _("Sorts the feed in the OPML export; readers such as freshRSS adopt this as the category.") }}</p>
+    </div>
+    <div class="form-group">
+      <label>{{ _("Feed image") }} <span class="label-note">{{ _("(optional)") }}</span></label>
+      {% if feed.image_url %}
+      <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-2)">
+        <img src="{{ feed.image_url }}" alt="{{ _("Feed image") }}" style="width:64px;height:64px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--card-border)">
+        <div class="text-label">
+          {% if feed.image_path %}{{ _("Custom image uploaded") }}{% else %}{{ _("Detected automatically") }}{% endif %}
+        </div>
+      </div>
+      <label class="checkbox-label">
+        <input type="checkbox" name="remove_image"> {{ _("Remove image") }}
+      </label>
+      {% endif %}
+      <input type="file" name="feed_image" accept="image/*">
+      <p class="form-hint">{{ _("PNG, JPG, WEBP or GIF. Looks best when square. Detected automatically from the sender domain if no image is uploaded.") }}</p>
+    </div>
+    <div style="margin-bottom:var(--space-4);padding:var(--space-3);background:var(--card-bg);border-radius:var(--radius-md);font-size:.875rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-1-5)">
+        <strong class="muted">{{ _("RSS URL") }}</strong>
+        <button type="button" onclick="copyText(this,'{{ feed.public_url }}')" class="btn btn-ghost btn-sm"><i class="mdi mdi-rss"></i> {{ _("Copy URL") }}</button>
+      </div>
+      <a href="{{ feed.public_url }}" target="_blank" style="word-break:break-all">{{ feed.public_url }}</a>
+    </div>
+    <div style="display:flex;gap:var(--space-2-5);margin-top:var(--space-2)">
+      <button type="submit" class="btn btn-primary" id="submitBtn" {% if perms.source %}disabled{% endif %}>{{ _("Save") }}</button>
+      <a href="{{ url_for('feeds_manage') }}" class="btn btn-secondary">{{ _("Cancel") }}</a>
+    </div>
+  </form>
+  {% if perms.unshare %}
+  <form method="post" action="{{ url_for('feed_unshare', fid=feed.id) }}" id="unshareForm"
+    onsubmit="return confirm({{ _("Stop sharing the feed with the group? It becomes private again for the owner of the mailbox.")|tojson|forceescape }})"></form>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const _accountSel    = document.getElementById('accountSelect');
+  const _folderSel     = document.getElementById('folderSelect');
+  const _hint          = document.getElementById('folderHint');
+  const _reloadBtn     = document.getElementById('reloadBtn');
+  const _submitBtn     = document.getElementById('submitBtn');
+  const _currentFolder = {{ feed.imap_folder | tojson }};
+  const _currentAccount = {{ (feed.mail_account_id | string if feed.mail_account_id else '') | tojson }};
+  const _groupSel      = document.getElementById('groupSelect');
+
+  function syncGroup() {
+    // On a group mailbox the feed always belongs to its group
+    if (!_groupSel || !_accountSel) return;
+    _groupSel.disabled = !!_accountSel.selectedOptions[0]?.dataset.group;
+  }
+
+  if (_accountSel) {
+  syncGroup();
+  if (_accountSel.value) loadFolders();
+
+  _accountSel.addEventListener('change', () => {
+    syncGroup();
+    _folderSel.innerHTML = '<option value="">— ' + {{ _("Folders are loading…")|tojson }} + ' —</option>';
+    _folderSel.disabled = true;
+    _submitBtn.disabled = true;
+    _reloadBtn.style.display = 'none';
+    _hint.textContent = '';
+    if (_accountSel.value) loadFolders();
+  });
+  }
+
+  async function loadFolders() {
+    const aid = _accountSel.value;
+    if (!aid) return;
+    _hint.textContent = {{ _("Loading folders…")|tojson }};
+    _folderSel.disabled = true;
+    _submitBtn.disabled = true;
+    try {
+      const r = await fetch(`/accounts/${aid}/folders`);
+      const d = await r.json();
+      if (d.error) {
+        _folderSel.innerHTML = '<option value="">— ' + {{ _("Error while loading")|tojson }} + ' —</option>';
+        _hint.textContent = {{ _("Error:")|tojson }} + ' ' + d.error;
+        return;
+      }
+      _folderSel.innerHTML = '';
+      // Always offer the current folder, even if the list does not contain it –
+      // otherwise saving silently switches the folder (and thereby deletes the articles)
+      if (aid === _currentAccount && _currentFolder && !d.folders.includes(_currentFolder)) {
+        d.folders.unshift(_currentFolder);
+      }
+      d.folders.forEach(f => {
+        const o = document.createElement('option');
+        o.value = f; o.textContent = f;
+        if (f === _currentFolder) o.selected = true;
+        _folderSel.appendChild(o);
+      });
+      if (!_folderSel.value && d.folders.length) _folderSel.value = d.folders[0];
+      _hint.textContent = {{ _("Folders loaded: %(count)s", count="{count}")|tojson }}.replace('{count}', d.folders.length);
+      _folderSel.disabled = false;
+      _submitBtn.disabled = false;
+      _reloadBtn.style.display = '';
+    } catch (e) {
+      _folderSel.innerHTML = '<option value="">— ' + {{ _("Error while loading")|tojson }} + ' —</option>';
+      _hint.textContent = {{ _("Connection error")|tojson }};
+    }
+  }
+
+</script>
+{% endblock %}

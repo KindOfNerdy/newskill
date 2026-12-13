@@ -1,0 +1,65 @@
+{% extends "profile/_layout.html" %}
+{% block title %}{{ _("API access") }} – {{ _("Profile") }} – {{ site_title }}{% endblock %}
+{% block profile_content %}
+<h1>{{ _("API access") }}</h1>
+<p style="color:var(--text-muted);margin-bottom:var(--space-4)">{{ _("With the token you can query and control your own feeds via the REST API.") }}
+  <a href="{{ url_for('api_docs') }}" target="_blank"><i class="mdi mdi-book-open-variant"></i> {{ _("Open API docs") }}</a></p>
+  <!-- API access -->
+  <div class="profile-section">
+    <div class="profile-section-title"><span>{{ _("Token") }}</span></div>
+    <div id="apiSection">
+      {% if api_token_preview %}
+        <div class="api-token-box">
+          <span class="api-token-text">{{ api_token_preview }}</span>
+        </div>
+        <p style="font-size:.75rem;color:var(--text-muted);margin-bottom:var(--space-2-5)">
+          {{ _("Only the last 8 characters are visible. Reset the token to get a new one.") }}
+        </p>
+        <button class="btn btn-sm btn-secondary" onclick="handleApiToken(this)">
+          <i class="mdi mdi-refresh"></i> {{ _("Reset token") }}
+        </button>
+      {% else %}
+        <p style="font-size:.875rem;color:var(--text-muted);margin-bottom:var(--space-2-5)">{{ _("No token generated yet.") }}</p>
+        <button class="btn btn-sm btn-primary" onclick="handleApiToken(this)">
+          <i class="mdi mdi-key-plus"></i> {{ _("Generate token") }}
+        </button>
+      {% endif %}
+    </div>
+    <div id="apiTokenResult" style="display:none;margin-top:var(--space-1)">
+      <div class="api-token-box api-token-new">
+        <span class="api-token-text" id="apiTokenFull"></span>
+        <button class="btn btn-sm btn-ghost" onclick="copyText(this, document.getElementById('apiTokenFull').textContent)" title="{{ _("Copy") }}" style="flex-shrink:0;padding:var(--space-0-5) var(--space-1-5)">
+          <i class="mdi mdi-content-copy" id="apiCopyIcon"></i>
+        </button>
+      </div>
+      <p class="api-token-hint"><i class="mdi mdi-alert-outline"></i> {{ _("Copy the token now – it is shown in full only once.") }}</p>
+      <button class="btn btn-sm btn-secondary" onclick="handleApiToken(this)">
+        <i class="mdi mdi-refresh"></i> {{ _("Reset token") }}
+      </button>
+    </div>
+  </div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+async function handleApiToken(btn) {
+  btn.disabled = true;
+  const csrf = document.querySelector('meta[name="csrf-token"]').content;
+  try {
+    const r = await fetch('/profile/api-token/generate', {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrf},
+    });
+    if (!r.ok) { btn.disabled = false; return; }
+    const data = await r.json();
+    document.getElementById('apiSection').style.display = 'none';
+    document.getElementById('apiTokenFull').textContent = data.token;
+    document.getElementById('apiTokenResult').style.display = 'block';
+    document.getElementById('apiCopyIcon').className = 'mdi mdi-content-copy';
+  } catch(e) {
+    btn.disabled = false;
+  }
+}
+
+</script>
+{% endblock %}

@@ -1,0 +1,1778 @@
+# German translation of Newskill.
+msgid ""
+msgstr ""
+"Project-Id-Version:  Newskill\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "\"Send test message\" also saves the settings above and then sends a test message to the admin tag."
+msgstr "\"Testnachricht senden\" speichert ebenfalls die Einstellungen oben und sendet danach eine Testnachricht an den Admin-Tag."
+
+#, python-format
+msgid "%(count)s in %(weeks)s weeks"
+msgstr "%(count)s in %(weeks)s Wochen"
+
+#, python-format
+msgid "%(day)s, %(start)s:00–%(end)s:00"
+msgstr "%(day)s, %(start)s–%(end)s Uhr"
+
+#, python-format
+msgid "%(feeds)s and %(mailboxes)s handed over to %(group)s"
+msgstr "%(feeds)s und %(mailboxes)s an %(group)s übergeben"
+
+#, python-format
+msgid "%(num)d article"
+msgid_plural "%(num)d articles"
+msgstr[0] "%(num)d Artikel"
+msgstr[1] "%(num)d Artikel"
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d Tag"
+msgstr[1] "%(num)d Tage"
+
+#, python-format
+msgid "%(num)d error"
+msgid_plural "%(num)d errors"
+msgstr[0] "%(num)d Fehler"
+msgstr[1] "%(num)d Fehler"
+
+#, python-format
+msgid "%(num)d feed"
+msgid_plural "%(num)d feeds"
+msgstr[0] "%(num)d Feed"
+msgstr[1] "%(num)d Feeds"
+
+#, python-format
+msgid "%(num)d feed in %(group)s without a mailbox"
+msgid_plural "%(num)d feeds in %(group)s without a mailbox"
+msgstr[0] "%(num)d Feed in %(group)s ohne Postfach"
+msgstr[1] "%(num)d Feeds in %(group)s ohne Postfach"
+
+#, python-format
+msgid "%(num)d feed no longer in %(group)s"
+msgid_plural "%(num)d feeds no longer in %(group)s"
+msgstr[0] "%(num)d Feed nicht mehr in %(group)s"
+msgstr[1] "%(num)d Feeds nicht mehr in %(group)s"
+
+#, python-format
+msgid "%(num)d feed paused automatically"
+msgid_plural "%(num)d feeds paused automatically"
+msgstr[0] "%(num)d Feed automatisch pausiert"
+msgstr[1] "%(num)d Feeds automatisch pausiert"
+
+#, python-format
+msgid "%(num)d feed reactivated – it will be fetched within the next minute."
+msgid_plural "%(num)d feeds reactivated – they will be fetched within the next minute."
+msgstr[0] "%(num)d Feed reaktiviert – werden innerhalb der nächsten Minute abgerufen."
+msgstr[1] "%(num)d Feeds reaktiviert – werden innerhalb der nächsten Minute abgerufen."
+
+#, python-format
+msgid "%(num)d feed was paused after repeated fetch errors."
+msgid_plural "%(num)d feeds were paused after repeated fetch errors."
+msgstr[0] "%(num)d Feed wurde nach wiederholten Abruffehlern pausiert."
+msgstr[1] "%(num)d Feeds wurden nach wiederholten Abruffehlern pausiert."
+
+#, python-format
+msgid "%(num)d feeds were paused automatically in this cycle – possibly a common cause (e.g. the IMAP mailbox): %(feeds)s"
+msgstr "%(num)d Feeds wurden in diesem Zyklus automatisch pausiert – möglicherweise eine gemeinsame Ursache (z. B. IMAP-Postfach): %(feeds)s"
+
+#, python-format
+msgid "%(num)d group without members – e.g. renamed or deleted in the login provider."
+msgid_plural "%(num)d groups without members – e.g. renamed or deleted in the login provider."
+msgstr[0] "%(num)d Gruppe(n) ohne Mitglieder – z. B. im Login-Anbieter umbenannt oder gelöscht."
+msgstr[1] "%(num)d Gruppe(n) ohne Mitglieder – z. B. im Login-Anbieter umbenannt oder gelöscht."
+
+#, python-format
+msgid "%(num)d mailbox"
+msgid_plural "%(num)d mailboxes"
+msgstr[0] "%(num)d Postfach"
+msgstr[1] "%(num)d Postfächer"
+
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d Minute"
+msgstr[1] "%(num)d Minuten"
+
+#, python-format
+msgid "%(site)s connects to your mailbox over an encrypted connection."
+msgstr "%(site)s verbindet sich verschlüsselt mit deinem Postfach."
+
+#, python-format
+msgid "%(site)s filters out the newsletters' tracking pixels."
+msgstr "Zählpixel der Newsletter filtert %(site)s heraus."
+
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s bis %(end)s"
+
+#, python-format
+msgid "%(user)s is no longer in the group %(group)s. These feeds from their mailbox are no longer shared: %(feeds)s"
+msgstr "%(user)s ist nicht mehr in der Gruppe %(group)s. Diese Feeds aus dem Postfach werden nicht mehr geteilt: %(feeds)s"
+
+#, python-format
+msgid "(+%(num)d more)"
+msgstr "(+%(num)d weitere)"
+
+msgid "(empty = unchanged)"
+msgstr "(leer = unverändert)"
+
+msgid "(no subject)"
+msgstr "(kein Betreff)"
+
+msgid "(optional)"
+msgstr "(optional)"
+
+#, python-format
+msgid ", %(feeds)s private again (owner not in %(group)s)"
+msgstr ", %(feeds)s wieder privat (Besitzer nicht in %(group)s)"
+
+msgid ". This means either: no target is registered with this tag, or sending to a registered target failed (e.g. a misconfigured service). Details are in Apprise's own log."
+msgstr ". Das heißt entweder: kein Ziel mit diesem Tag registriert, oder der Versand an ein registriertes Ziel ist fehlgeschlagen (z. B. ein falsch konfigurierter Dienst). Genaueres steht im Apprise-eigenen Log."
+
+msgid "1 hour"
+msgstr "1 Stunde"
+
+msgid "1 year"
+msgstr "1 Jahr"
+
+msgid "12 weeks"
+msgstr "12 Wochen"
+
+msgid "24 hours"
+msgstr "24 Stunden"
+
+msgid "30 minutes"
+msgstr "30 Minuten"
+
+msgid "4 hours"
+msgstr "4 Stunden"
+
+msgid "4 weeks"
+msgstr "4 Wochen"
+
+msgid "7 days"
+msgstr "7 Tage"
+
+msgid "8 hours"
+msgstr "8 Stunden"
+
+msgid "< 1 day"
+msgstr "< 1 Tag"
+
+msgid "A feed is a folder in the mailbox."
+msgstr "Ein Feed ist ein Ordner im Postfach."
+
+msgid "A feed turns a folder of your mailbox into an RSS feed. Categories structure the OPML file that you import into your reader."
+msgstr "Ein Feed macht aus einem Ordner deines Postfachs einen RSS-Feed. Kategorien gliedern die OPML-Datei, die du in deinen Reader übernimmst."
+
+msgid "A filter rule at your mail provider sorts the newsletter into this folder."
+msgstr "Eine Filterregel beim Mail-Anbieter sortiert den Newsletter in diesen Ordner."
+
+msgid "A group mailbox is visible only to the group's managers and admins. Feeds on it always belong to the group."
+msgstr "Ein Gruppen-Postfach sehen nur Manager der Gruppe und Admins. Feeds darauf gehören immer der Gruppe."
+
+msgid "API access"
+msgstr "API-Zugang"
+
+msgid "API token"
+msgstr "API-Token"
+
+#, python-format
+msgid "API token of %(email)s reset. A new one has to be created in the profile."
+msgstr "API-Token von %(email)s zurückgesetzt. Ein neuer muss im Profil erzeugt werden."
+
+msgid "Activate"
+msgstr "Aktivieren"
+
+msgid "Activate all feeds"
+msgstr "Alle Feeds aktivieren"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Active feeds"
+msgstr "Aktive Feeds"
+
+msgid "Active users"
+msgstr "Aktive User"
+
+msgid "Active, but no new article for at least 4 weeks"
+msgstr "Aktiv, aber seit mindestens 4 Wochen kein neuer Artikel"
+
+msgid "Activity – last 11 days"
+msgstr "Aktivität – letzte 11 Tage"
+
+msgid "Add a mailbox first – Newskill reads the newsletters from its folders."
+msgstr "Lege zuerst ein Postfach an – aus seinen Ordnern liest Newskill die Newsletter."
+
+msgid "Add feed"
+msgstr "Feed anlegen"
+
+msgid "Add mailbox"
+msgstr "Postfach hinzufügen"
+
+msgid "Add reader"
+msgstr "Reader eintragen"
+
+msgid "Add your first feed"
+msgstr "Ersten Feed anlegen"
+
+msgid "Add your first mailbox"
+msgstr "Erstes Postfach hinzufügen"
+
+msgid "Address:"
+msgstr "Adresse:"
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "Admin tag"
+msgstr "Admin-Tag"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid "Admins automatically have all rights in every group"
+msgstr "Admins haben in jeder Gruppe automatisch alle Rechte"
+
+msgid "After the handover, the mailbox and all feeds on it belong to the group. This cannot be undone."
+msgstr "Beim Übergeben gehören das Postfach und alle Feeds darauf der Gruppe. Das lässt sich nicht rückgängig machen."
+
+msgid "All"
+msgstr "Alle"
+
+msgid "All feeds"
+msgstr "Alle Feeds"
+
+msgid "All groups"
+msgstr "Alle Gruppen"
+
+msgid "All groups are imported (<code>OIDC_GROUP_PREFIX</code> is not set)."
+msgstr "Übernommen werden alle Gruppen (<code>OIDC_GROUP_PREFIX</code> ist nicht gesetzt)."
+
+msgid "Allowed notifications"
+msgstr "Erlaubte Benachrichtigungen"
+
+msgid "App view"
+msgstr "App-Ansicht"
+
+msgid "Appearance"
+msgstr "Erscheinungsbild"
+
+msgid "Applies to the interface and to your notifications."
+msgstr "Gilt für die Oberfläche und für deine Benachrichtigungen."
+
+msgid "Applies to users without a saved theme preference."
+msgstr "Gilt für User ohne gespeicherte Theme-Präferenz."
+
+msgid "Apply"
+msgstr "Anwenden"
+
+msgid "Apprise URL of the instance"
+msgstr "Apprise-URL der Instanz"
+
+#, python-format
+msgid "Apprise reports 424 for tag '%(tag)s'"
+msgstr "Apprise meldet 424 für Tag '%(tag)s'"
+
+msgid "Apprise tag"
+msgstr "Apprise-Tag"
+
+msgid "Apprise tag for instance-wide messages (mass outage). Register your own target for it directly in Apprise under this tag."
+msgstr "Apprise-Tag für instanzweite Meldungen (Massenausfall). Eigenes Ziel dafür direkt in Apprise unter diesem Tag registrieren."
+
+msgid "Apprise tag for notifications about this user's automatically paused feeds. Empty = no notifications."
+msgstr "Apprise-Tag für Benachrichtigungen bei automatisch pausierten Feeds dieses Users. Leer = keine Benachrichtigungen."
+
+msgid "Apprise tag saved."
+msgstr "Apprise-Tag gespeichert."
+
+msgid "Articles"
+msgstr "Artikel"
+
+msgid "Articles are kept; a manager can move the feed to a group mailbox."
+msgstr "Artikel bleiben erhalten; ein Manager kann den Feed auf ein Gruppen-Postfach umhängen."
+
+msgid "Articles are kept; choose a group mailbox so that the feed is fetched again."
+msgstr "Artikel bleiben erhalten; wähle ein Gruppen-Postfach, damit der Feed wieder abgerufen wird."
+
+msgid "Articles by weekday and time of day"
+msgstr "Artikel nach Wochentag und Uhrzeit"
+
+msgid "Articles in period"
+msgstr "Artikel im Zeitraum"
+
+#, python-format
+msgid "Articles per %(unit)s"
+msgstr "Artikel pro %(unit)s"
+
+msgid "Articles per day, last 11 days"
+msgstr "Artikel pro Tag, letzte 11 Tage"
+
+msgid "Articles per week"
+msgstr "Artikel pro Woche"
+
+#, python-format
+msgid "Articles per week, last %(weeks)s weeks: %(values)s"
+msgstr "Artikel pro Woche, letzte %(weeks)s Wochen: %(values)s"
+
+msgid "As RSS."
+msgstr "Als RSS."
+
+msgid "Assign"
+msgstr "Zuordnen"
+
+msgid "Assign to another group"
+msgstr "Einer anderen Gruppe zuordnen"
+
+msgid "Auto-pause after N errors"
+msgstr "Auto-Pause nach N Fehlern"
+
+msgid "Automatic (browser language)"
+msgstr "Automatisch (Sprache des Browsers)"
+
+msgid "Avg. interval"
+msgstr "Ø Abstand"
+
+msgid "Avg. per week"
+msgstr "Ø pro Woche"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "Back to feed"
+msgstr "Zurück zum Feed"
+
+msgid "Branding"
+msgstr "Branding"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Change role"
+msgstr "Rolle ändern"
+
+#, python-format
+msgid "Change role of %(name)s"
+msgstr "Rolle von %(name)s ändern"
+
+msgid "Choose the folder a filter rule sorts the newsletter into, and give the feed a name."
+msgstr "Wähle den Ordner, in den eine Filterregel den Newsletter sortiert, und gib dem Feed einen Namen."
+
+msgid "Click a theme to apply it."
+msgstr "Theme anklicken, um es zu übernehmen."
+
+msgid "Connect mailbox"
+msgstr "Postfach verbinden"
+
+msgid "Connection error"
+msgstr "Verbindungsfehler"
+
+msgid "Connection failed"
+msgstr "Verbindung fehlgeschlagen"
+
+msgid "Connection successful"
+msgstr "Verbindung erfolgreich"
+
+msgid "Copied!"
+msgstr "Kopiert!"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Copy OPML link"
+msgstr "OPML-Link kopieren"
+
+msgid "Copy OPML link with all feeds of this group"
+msgstr "OPML-Link mit allen Feeds dieser Gruppe kopieren"
+
+msgid "Copy RSS URL"
+msgstr "RSS-URL kopieren"
+
+msgid "Copy RSS link"
+msgstr "RSS-Link kopieren"
+
+msgid "Copy URL"
+msgstr "URL kopieren"
+
+msgid "Copy category OPML link"
+msgstr "Kategorie-OPML-Link kopieren"
+
+#, python-brace-format
+msgid "Copy everything from <code>https://</code> up to the point where the page address is appended, and put <code>{url}</code> there."
+msgstr "Kopiere alles ab <code>https://</code> bis zu der Stelle, an der die Seitenadresse angehängt wird, und setze dort <code>{url}</code> ein."
+
+msgid "Copy the RSS link and subscribe to it in your favorite reader."
+msgstr "Kopiere den RSS-Link und abonniere ihn in deinem Lieblingsreader."
+
+msgid "Copy the group's OPML link"
+msgstr "OPML-Link der Gruppe kopieren"
+
+msgid "Copy the token now – it is shown in full only once."
+msgstr "Token jetzt kopieren – er wird nur einmal vollständig angezeigt."
+
+msgid "Create feed"
+msgstr "Feed erstellen"
+
+msgid "Create your first feed"
+msgstr "Ersten Feed erstellen"
+
+msgid "Created"
+msgstr "Erstellt"
+
+msgid "Created on"
+msgstr "Angelegt"
+
+msgid "Current favicon"
+msgstr "Aktuelles Favicon"
+
+msgid "Current logo"
+msgstr "Aktuelles Logo"
+
+msgid "Custom image uploaded"
+msgstr "Eigenes Bild hochgeladen"
+
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgid "Deactivated"
+msgstr "Deaktiviert"
+
+msgid "Default"
+msgstr "Standard"
+
+msgid "Default language"
+msgstr "Standard-Sprache"
+
+msgid "Default mailbox when creating a feed"
+msgstr "Standard-Postfach beim Feed anlegen"
+
+msgid "Default theme"
+msgstr "Standard-Theme"
+
+msgid "Delete"
+msgstr "Löschen"
+
+#, python-format
+msgid "Delete %(email)s and all feeds permanently?"
+msgstr "%(email)s und alle Feeds unwiderruflich löschen?"
+
+#, python-format
+msgid "Delete %(email)s and all feeds?"
+msgstr "%(email)s und alle Feeds löschen?"
+
+#, python-format
+msgid "Delete %(name)s"
+msgstr "%(name)s löschen"
+
+msgid "Delete feed"
+msgstr "Feed löschen"
+
+#, python-format
+msgid "Delete feed %(title)s"
+msgstr "Feed %(title)s löschen"
+
+msgid "Delete feed and all articles?"
+msgstr "Feed und alle Artikel löschen?"
+
+msgid "Delete feed and all articles? Remember to unsubscribe from the newsletter in the mailbox."
+msgstr "Feed und alle Artikel löschen? Newsletter im Postfach abbestellen nicht vergessen."
+
+msgid "Delete feed?"
+msgstr "Feed löschen?"
+
+msgid "Delete mailbox"
+msgstr "Postfach löschen"
+
+#, python-format
+msgid "Delete mailbox %(name)s"
+msgstr "Postfach %(name)s löschen"
+
+msgid "Delete mailbox?"
+msgstr "Postfach löschen?"
+
+msgid "Delete user"
+msgstr "Nutzer löschen"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Detected automatically"
+msgstr "Automatisch erkannt"
+
+msgid "Disable"
+msgstr "Sperren"
+
+msgid "Disabled"
+msgstr "Gesperrt"
+
+msgid "Display name shown for selection when creating feeds."
+msgstr "Anzeigename zur Auswahl beim Erstellen von Feeds."
+
+msgid "Done"
+msgstr "Erledigt"
+
+msgid "Done."
+msgstr "Fertig."
+
+msgid "E.g. when the group was renamed in the login provider. Shared feeds from private mailboxes only stay shared if the owner is in the target group."
+msgstr "Z. B. wenn die Gruppe im Login-Anbieter umbenannt wurde. Geteilte Feeds aus privaten Postfächern bleiben nur geteilt, wenn der Besitzer in der Zielgruppe ist."
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#, python-format
+msgid "Edit %(name)s"
+msgstr "%(name)s bearbeiten"
+
+msgid "Edit details"
+msgstr "Details bearbeiten"
+
+msgid "Edit feed"
+msgstr "Feed bearbeiten"
+
+msgid "Edit group"
+msgstr "Gruppe bearbeiten"
+
+#, python-format
+msgid "Edit group %(name)s"
+msgstr "Gruppe %(name)s bearbeiten"
+
+msgid "Edit mailbox"
+msgstr "Postfach bearbeiten"
+
+#, python-format
+msgid "Edit mailbox %(name)s"
+msgstr "Postfach %(name)s bearbeiten"
+
+msgid "Email"
+msgstr "E-Mail"
+
+msgid "Email view"
+msgstr "E-Mail-Ansicht"
+
+msgid "Enable"
+msgstr "Entsperren"
+
+msgid "Enter your IMAP credentials."
+msgstr "Trage deine IMAP-Zugangsdaten ein."
+
+msgid "Error"
+msgstr "Fehler"
+
+msgid "Error during the last fetch"
+msgstr "Fehler beim letzten Abruf"
+
+msgid "Error while loading"
+msgstr "Fehler beim Laden"
+
+msgid "Error:"
+msgstr "Fehler:"
+
+#, python-format
+msgid "Error: %(error)s"
+msgstr "Fehler: %(error)s"
+
+msgid "Errors"
+msgstr "Fehler"
+
+msgid "Events that are not allowed are never sent and are not offered to users. Each user chooses in their profile under Notifications which of the allowed messages they get."
+msgstr "Nicht erlaubte Ereignisse werden nie gesendet und stehen Nutzern nicht zur Wahl. Welche erlaubten Meldungen sie bekommen, wählt jeder im Profil unter Benachrichtigungen."
+
+msgid "Every 15 minutes"
+msgstr "Alle 15 Minuten"
+
+msgid "Every 2 hours"
+msgstr "Alle 2 Stunden"
+
+msgid "Every feed has an RSS link to copy, and all of them together are available as OPML."
+msgstr "Jeder Feed hat einen RSS-Link zum Kopieren, alle zusammen gibt es als OPML."
+
+msgid "Every half hour"
+msgstr "Halbstündlich"
+
+msgid "Export OPML"
+msgstr "OPML exportieren"
+
+msgid "Favicon"
+msgstr "Favicon"
+
+msgid "Feed"
+msgstr "Feed"
+
+#, python-format
+msgid "Feed '%(feed)s' is no longer shared with %(group)s."
+msgstr "Feed '%(feed)s' wird nicht mehr mit %(group)s geteilt."
+
+#, python-format
+msgid "Feed '%(feed)s' is paused – activate it first."
+msgstr "Feed '%(feed)s' ist pausiert – erst aktivieren."
+
+#, python-format
+msgid "Feed '%(feed)s' will be fetched within a minute."
+msgstr "Feed '%(feed)s' wird in spätestens einer Minute abgerufen."
+
+msgid "Feed created! The first articles arrive with the next fetch. You find the RSS link for your reader above."
+msgstr "Feed erstellt! Die ersten Artikel kommen mit dem nächsten Abruf. Den RSS-Link für deinen Reader findest du oben."
+
+msgid "Feed deleted."
+msgstr "Feed gelöscht."
+
+msgid "Feed image"
+msgstr "Feed-Bild"
+
+msgid "Feed name"
+msgstr "Feed-Name"
+
+msgid "Feed not found"
+msgstr "Feed nicht gefunden"
+
+msgid "Feed paused automatically"
+msgstr "Feed automatisch pausiert"
+
+msgid "Feed paused automatically (owner; for group feeds the managers)"
+msgstr "Feed automatisch pausiert (Besitzer, bei Gruppen-Feeds die Manager)"
+
+msgid "Feed reader"
+msgstr "Feed-Reader"
+
+msgid "Feed reader removed."
+msgstr "Feed-Reader entfernt."
+
+msgid "Feed reader saved."
+msgstr "Feed-Reader gespeichert."
+
+msgid "Feed updated – articles deleted because the source changed."
+msgstr "Feed aktualisiert – Artikel gelöscht, da Quelle geändert."
+
+msgid "Feed updated!"
+msgstr "Feed aktualisiert!"
+
+msgid "Feed with articles"
+msgid_plural "Feeds with articles"
+msgstr[0] "Feed mit Artikeln"
+msgstr[1] "Feeds mit Artikeln"
+
+msgid "Feeds"
+msgstr "Feeds"
+
+msgid "Feeds & RSS"
+msgstr "Feeds & RSS"
+
+msgid "Feeds and mailboxes"
+msgstr "Feeds und Postfächer"
+
+msgid "Feeds compared"
+msgstr "Feeds im Vergleich"
+
+#, python-format
+msgid "Fetch error in %(num)d feed"
+msgid_plural "Fetch error in %(num)d feeds"
+msgstr[0] "Abruffehler bei %(num)d Feed"
+msgstr[1] "Abruffehler bei %(num)d Feeds"
+
+msgid "Fetch interval"
+msgstr "Abruf-Intervall"
+
+msgid "Fetch now"
+msgstr "Jetzt abrufen"
+
+msgid "Fetch pending"
+msgstr "Abruf ausstehend"
+
+#, python-format
+msgid "Fetched %(date)s"
+msgstr "Abgerufen %(date)s"
+
+#, python-format
+msgid "First error while fetching: %(feeds)s. Newskill tries again in the next fetch interval."
+msgstr "Erster Fehler beim Abrufen: %(feeds)s. Newskill versucht es im nächsten Abrufintervall erneut."
+
+msgid "First fetch error of a feed"
+msgstr "Erster Abruffehler eines Feeds"
+
+msgid "First fetch error of a feed (only the first until the next success)"
+msgstr "Erster Abruffehler eines Feeds (nur der erste bis zum nächsten Erfolg)"
+
+msgid "Folder not found – was it renamed or deleted?"
+msgstr "Ordner nicht gefunden – wurde er umbenannt oder gelöscht?"
+
+msgid "Folders are loading…"
+msgstr "Ordner werden geladen…"
+
+#, python-format
+msgid "Folders loaded: %(count)s"
+msgstr "%(count)s Ordner geladen"
+
+msgid "Footer"
+msgstr "Footer"
+
+msgid "Footer text"
+msgstr "Footer-Text"
+
+msgid "From"
+msgstr "Von"
+
+msgid "From inbox to feed in three steps"
+msgstr "In drei Schritten von der Inbox zum Feed"
+
+msgid "Fully automatic"
+msgstr "Vollautomatisch"
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Generate token"
+msgstr "Token generieren"
+
+msgid "Get started now"
+msgstr "Jetzt loslegen"
+
+msgid "Getting started"
+msgstr "Los geht's"
+
+msgid "Gmail, Outlook, GMX and others usually require an app password instead of your regular one."
+msgstr "Gmail, Outlook, GMX & Co. verlangen meist ein App-Passwort statt des normalen."
+
+msgid "Go to groups"
+msgstr "Zu den Gruppen"
+
+msgid "Good afternoon"
+msgstr "Guten Tag"
+
+msgid "Good evening"
+msgstr "Guten Abend"
+
+msgid "Good morning"
+msgstr "Guten Morgen"
+
+msgid "Group"
+msgstr "Gruppe"
+
+#, python-format
+msgid "Group %(name)s"
+msgstr "Gruppe %(name)s"
+
+msgid "Group OPML"
+msgstr "Gruppen-OPML"
+
+msgid "Group mailbox"
+msgstr "Gruppen-Postfach"
+
+#, python-format
+msgid "Group mailbox: The feed belongs to the group %(name)s."
+msgstr "Gruppen-Postfach: Der Feed gehört der Gruppe %(name)s."
+
+msgid "Group mailbox: visible to the group's managers and admins. Feeds on it belong to the group."
+msgstr "Gruppen-Postfach: sichtbar für Manager der Gruppe und Admins. Feeds darauf gehören der Gruppe."
+
+msgid "Group not found"
+msgstr "Gruppe nicht gefunden"
+
+msgid "Groups"
+msgstr "Gruppen"
+
+msgid "Groups come from the <code>groups</code> claim of the login provider and are synced at every login."
+msgstr "Gruppen kommen aus dem <code>groups</code>-Claim des Login-Anbieters und werden bei jedem Login abgeglichen."
+
+msgid "Hand over feeds and mailboxes to the selected group?"
+msgstr "Feeds und Postfächer an die gewählte Gruppe übergeben?"
+
+#, python-format
+msgid "Hand over to group %(name)s"
+msgstr "An Gruppe %(name)s übergeben"
+
+msgid "Hidden"
+msgstr "Ausgeblendet"
+
+msgid "Hide"
+msgstr "Ausblenden"
+
+msgid "Home"
+msgstr "Start"
+
+msgid "Home page"
+msgstr "Startseite"
+
+msgid "Hourly"
+msgstr "Stündlich"
+
+msgid "How does it work?"
+msgstr "Wie funktioniert es?"
+
+msgid "How many articles are output in the RSS XML."
+msgstr "Wie viele Artikel in der RSS-XML ausgegeben werden."
+
+msgid "How many feeds must be paused automatically at the same time (instance-wide) in one cycle before the admin message (admin tag above) is sent as well. 0 = deactivated."
+msgstr "Ab wie vielen gleichzeitig automatisch pausierten Feeds (instanzweit) in einem Zyklus zusätzlich die Admin-Meldung (Admin-Tag oben) ausgelöst wird. 0 = deaktiviert."
+
+msgid "How to get the link:"
+msgstr "So kommst du an den Link:"
+
+msgid "IMAP folder"
+msgstr "IMAP-Ordner"
+
+msgid "IMAP host"
+msgstr "IMAP-Host"
+
+msgid "IMAP mailbox"
+msgstr "IMAP-Postfach"
+
+msgid "IMAPS, usually 993"
+msgstr "IMAPS, meist 993"
+
+msgid "Ideally a separate folder per newsletter: a filter rule at your mail provider sorts it there. Every new mail in the folder becomes an article."
+msgstr "Am besten ein eigener Ordner je Newsletter: Eine Filterregel beim Mail-Anbieter sortiert ihn dorthin. Jede neue Mail im Ordner wird ein Artikel."
+
+msgid "If the feed switches between private and shared, the RSS URL changes. When shared, the private URL redirects. If the feed becomes private again, the group URL is dead: former group members no longer read along."
+msgstr "Wechselt der Feed zwischen privat und geteilt, ändert sich die RSS-URL. Beim Teilen leitet die private URL weiter. Wird der Feed wieder privat, ist die Gruppen-URL tot: Frühere Gruppenmitglieder lesen nicht mehr mit."
+
+msgid "If you add your reader to your profile, you subscribe with one click."
+msgstr "Trägst du deinen Reader im Profil ein, abonnierst du mit einem Klick."
+
+msgid "Inactivity timeout"
+msgstr "Inaktivitäts-Timeout"
+
+msgid "Internal note"
+msgstr "Interne Notiz"
+
+msgid "Invalid date – showing the last 12 weeks."
+msgstr "Ungültiges Datum – angezeigt werden die letzten 12 Wochen."
+
+#, python-format
+msgid "Invalidate the API token of %(email)s? Automations using this token will stop working afterwards."
+msgstr "API-Token von %(email)s ungültig machen? Automationen mit diesem Token funktionieren danach nicht mehr."
+
+msgid "It contains an address to which the browser appends the current page."
+msgstr "Darin steht eine Adresse, an die der Browser die aktuelle Seite anhängt."
+
+msgid "It's best to use a separate address just for newsletters."
+msgstr "Am besten nimmst du eine eigene Adresse nur für Newsletter."
+
+msgid "It's that easy"
+msgstr "So einfach geht's"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Language saved."
+msgstr "Sprache gespeichert."
+
+msgid "Last article"
+msgstr "Letzter Artikel"
+
+msgid "Last fetch"
+msgstr "Letzter Abruf"
+
+#, python-format
+msgid "Last successful %(date)s"
+msgstr "Zuletzt erfolgreich %(date)s"
+
+msgid "Last successful fetch"
+msgstr "Letzter erfolgreicher Abruf"
+
+msgid "Latest article"
+msgstr "Neuester Artikel"
+
+msgid "Loading folders…"
+msgstr "Lade Ordner…"
+
+msgid "Log in"
+msgstr "Anmelden"
+
+msgid "Log in now"
+msgstr "Jetzt anmelden"
+
+msgid "Log in – three steps to your first feed."
+msgstr "Melde dich an – drei Schritte bis zum ersten Feed."
+
+msgid "Log out"
+msgstr "Logout"
+
+msgid "Login failed – check user name and password. Many providers require an app password for this."
+msgstr "Anmeldung fehlgeschlagen – Benutzer und Passwort prüfen. Viele Anbieter brauchen dafür ein App-Passwort."
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Mailbox"
+msgstr "Postfach"
+
+msgid "Mailbox added!"
+msgstr "Postfach hinzugefügt!"
+
+msgid "Mailbox added! Now create your first feed."
+msgstr "Postfach hinzugefügt! Jetzt den ersten Feed anlegen."
+
+msgid "Mailbox deleted."
+msgstr "Postfach gelöscht."
+
+msgid "Mailbox missing"
+msgstr "Postfach fehlt"
+
+msgid "Mailbox missing – feed paused"
+msgstr "Postfach fehlt – Feed pausiert"
+
+msgid "Mailbox missing: The owner of the mailbox was deleted."
+msgstr "Postfach fehlt: Der Besitzer des Postfachs wurde gelöscht."
+
+msgid "Mailbox updated!"
+msgstr "Postfach aktualisiert!"
+
+msgid "Mailboxes"
+msgstr "Postfächer"
+
+msgid "Manage all"
+msgstr "Alle verwalten"
+
+msgid "Manage feeds"
+msgstr "Feeds verwalten"
+
+msgid "Manage mailboxes"
+msgstr "Postfächer verwalten"
+
+#, python-format
+msgid "Manage under <a href=\"%(url)s\">Mailboxes</a>."
+msgstr "Verwalten unter <a href=\"%(url)s\">Postfächer</a>."
+
+msgid "Management"
+msgstr "Verwaltung"
+
+msgid "Manager"
+msgstr "Manager"
+
+msgid "Managers"
+msgstr "Manager"
+
+msgid "Managers are appointed by an admin. The OPML link brings all feeds of a group into your RSS reader."
+msgstr "Manager setzt ein Admin. Mit dem OPML-Link holst du alle Feeds einer Gruppe in deinen RSS-Reader."
+
+msgid "Many readers offer a bookmark for subscribing (bookmarklet, starts with <code>javascript:</code>)."
+msgstr "Viele Reader bieten ein Lesezeichen zum Abonnieren an (Bookmarklet, beginnt mit <code>javascript:</code>)."
+
+msgid "Mass outage detected (admin tag, when the threshold is reached)"
+msgstr "Massenausfall erkannt (Admin-Tag, bei Erreichen der Schwelle)"
+
+#, python-format
+msgid "Mass outage: %(num)d feeds paused at once"
+msgstr "Massenausfall: %(num)d Feeds gleichzeitig pausiert"
+
+msgid "Max. 500 characters. Only visible to admins."
+msgstr "Max. 500 Zeichen. Nur für Admins sichtbar."
+
+msgid "Max. articles per RSS feed"
+msgstr "Max. Artikel pro RSS-Feed"
+
+msgid "Max. articles per feed (DB)"
+msgstr "Max. Artikel pro Feed (DB)"
+
+msgid "Member of"
+msgstr "Mitglied in"
+
+#, python-format
+msgid "Member since %(date)s"
+msgstr "Mitglied seit %(date)s"
+
+msgid "Members"
+msgstr "Mitglieder"
+
+msgid "Members come from the login provider. Change the role with the pencil at the right of the row. The manager role is lost when someone is removed from the group. Admins automatically have all rights in every group."
+msgstr "Mitglieder kommen aus dem Login-Anbieter. Rolle über den Stift rechts in der Zeile ändern. Die Manager-Rolle geht verloren, wenn jemand aus der Gruppe genommen wird. Admins haben in jeder Gruppe automatisch alle Rechte."
+
+msgid "My Apprise tag"
+msgstr "Mein Apprise-Tag"
+
+msgid "My account"
+msgstr "Mein Konto"
+
+msgid "My feeds"
+msgstr "Meine Feeds"
+
+msgid "My profile"
+msgstr "Mein Profil"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Name in the claim"
+msgstr "Name im Claim"
+
+msgid "Never successful"
+msgstr "Noch nie erfolgreich"
+
+msgid "New emails appear as articles in the feed with the next fetch."
+msgstr "Neue Mails erscheinen mit dem nächsten Abruf als Artikel im Feed."
+
+msgid "New feed"
+msgstr "Neuer Feed"
+
+msgid "New mailbox"
+msgstr "Neues Postfach"
+
+msgid "New password"
+msgstr "Neues Passwort"
+
+msgid "Newskill reads newsletters from a mailbox via IMAP."
+msgstr "Newskill liest Newsletter per IMAP aus einem Postfach."
+
+msgid "Newskill reads newsletters from this mailbox via IMAPS (encrypted). It marks fetched mails as read and deletes nothing. Ideally, use a separate address just for newsletters."
+msgstr "Newskill liest Newsletter per IMAPS (verschlüsselt) aus diesem Postfach. Abgeholte Mails markiert es als gelesen, gelöscht wird nichts. Am besten nimmst du eine eigene Adresse nur für Newsletter."
+
+msgid "Newskill reads the newsletters from these mailboxes via IMAP. You create feeds on their folders."
+msgstr "Aus diesen Postfächern liest Newskill die Newsletter per IMAP. Feeds legst du auf ihren Ordnern an."
+
+msgid "Newsletter"
+msgstr "Newsletter"
+
+msgid "Newsletter has its own RSS, Atom or JSON feed (only for a new address)"
+msgstr "Newsletter hat einen eigenen RSS-, Atom- oder JSON-Feed (nur bei neuer Adresse)"
+
+msgid "Newsletter has its own feed"
+msgstr "Newsletter hat einen eigenen Feed"
+
+msgid "Newsletters as RSS feeds"
+msgstr "Newsletter als RSS-Feed"
+
+msgid "Newsletters."
+msgstr "Newsletter."
+
+msgid "No access"
+msgstr "Kein Zugriff"
+
+msgid "No articles in this feed yet."
+msgstr "Noch keine Artikel in diesem Feed."
+
+msgid "No articles yet"
+msgstr "Noch keine Artikel"
+
+msgid "No automatically paused feeds found."
+msgstr "Keine automatisch pausierten Feeds gefunden."
+
+msgid "No category"
+msgstr "Ohne Kategorie"
+
+msgid "No encrypted connection possible – Newskill needs IMAPS (usually port 993)."
+msgstr "Keine verschlüsselte Verbindung möglich – Newskill braucht IMAPS (meist Port 993)."
+
+msgid "No feeds available."
+msgstr "Keine Feeds vorhanden."
+
+msgid "No feeds created yet."
+msgstr "Noch keine Feeds angelegt."
+
+msgid "No feeds for this filter."
+msgstr "Keine Feeds für diesen Filter."
+
+msgid "No feeds or mailboxes in this group."
+msgstr "Keine Feeds oder Postfächer in dieser Gruppe."
+
+msgid "No groups yet. They are created automatically as soon as someone logs in with groups in the <code>groups</code> claim."
+msgstr "Noch keine Gruppen. Sie entstehen automatisch, sobald sich jemand mit Gruppen im <code>groups</code>-Claim anmeldet."
+
+msgid "No mailboxes created yet."
+msgstr "Noch keine Postfächer angelegt."
+
+msgid "No members. The group was probably renamed or deleted in the login provider."
+msgstr "Keine Mitglieder. Die Gruppe wurde vermutlich im Login-Anbieter umbenannt oder gelöscht."
+
+msgid "No permission for this feed"
+msgstr "Keine Berechtigung für diesen Feed"
+
+msgid "No token generated yet."
+msgstr "Noch kein Token generiert."
+
+msgid "Not fetched"
+msgstr "Nicht abgerufen"
+
+msgid "Not found"
+msgstr "Nicht gefunden"
+
+msgid "Note"
+msgstr "Notiz"
+
+msgid "Note saved."
+msgstr "Notiz gespeichert."
+
+msgid "Nothing found"
+msgstr "Nichts gefunden"
+
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+msgid "Notifications saved."
+msgstr "Benachrichtigungen gespeichert."
+
+msgid "OPML export"
+msgstr "OPML Export"
+
+msgid "OPML link"
+msgstr "OPML-Link"
+
+msgid "Older articles are deleted automatically."
+msgstr "Ältere Artikel werden automatisch gelöscht."
+
+#, python-format
+msgid "Only groups with the prefix <code>%(prefix)s</code> are imported."
+msgstr "Übernommen werden nur Gruppen mit dem Präfix <code>%(prefix)s</code>."
+
+msgid "Only orphaned groups (without members) can be reassigned."
+msgstr "Nur verwaiste Gruppen (ohne Mitglieder) lassen sich zuordnen."
+
+msgid "Only the last 8 characters are visible. Reset the token to get a new one."
+msgstr "Nur die letzten 8 Zeichen sichtbar. Token zurücksetzen, um einen neuen zu erhalten."
+
+msgid "Only the owner of the mailbox can change mailbox and folder."
+msgstr "Postfach und Ordner ändert nur, wer das Postfach besitzt."
+
+msgid "Open"
+msgstr "Öffnen"
+
+msgid "Open API docs"
+msgstr "API-Doku öffnen"
+
+msgid "Open RSS"
+msgstr "RSS öffnen"
+
+#, python-format
+msgid "Open group %(name)s"
+msgstr "Gruppe %(name)s öffnen"
+
+msgid "Orphaned"
+msgstr "Verwaist"
+
+msgid "Overview"
+msgstr "Übersicht"
+
+#, python-format
+msgid "Own feed found for %(num)d newsletter"
+msgid_plural "Own feed found for %(num)d newsletters"
+msgstr[0] "Eigener Feed bei %(num)d Newsletter gefunden"
+msgstr[1] "Eigener Feed bei %(num)d Newslettern gefunden"
+
+msgid "Owner"
+msgstr "Besitzer"
+
+msgid "Owner deleted, shared feeds without a mailbox"
+msgstr "Besitzer gelöscht, geteilte Feeds ohne Postfach"
+
+msgid "Owner deleted, shared feeds without a mailbox (managers)"
+msgstr "Besitzer gelöscht, geteilte Feeds ohne Postfach (Manager)"
+
+msgid "Owner leaves a group, their shared feeds become private (managers)"
+msgstr "Besitzer verlässt Gruppe, seine geteilten Feeds werden privat (Manager)"
+
+msgid "Owner leaves one of my groups, their feeds become private"
+msgstr "Besitzer verlässt eine meiner Gruppen, seine Feeds werden privat"
+
+msgid "PNG, JPG, WEBP or GIF. Looks best when square. Detected automatically from the sender domain if no image is uploaded."
+msgstr "PNG, JPG, WEBP oder GIF. Wird quadratisch am besten dargestellt. Wird automatisch vom Absender-Domain erkannt, wenn kein Bild hochgeladen."
+
+msgid "Password"
+msgstr "Passwort"
+
+msgid "Pause"
+msgstr "Pausieren"
+
+msgid "Pause all feeds"
+msgstr "Alle Feeds pausieren"
+
+#, python-format
+msgid "Pause or activate all feeds of %(name)s"
+msgstr "Alle Feeds von %(name)s pausieren oder aktivieren"
+
+msgid "Pause/activate all feeds"
+msgstr "Alle Feeds pausieren/aktivieren"
+
+msgid "Paused"
+msgstr "Pausiert"
+
+msgid "Paused (errors)"
+msgstr "Pausiert (Fehler)"
+
+msgid "Please wait a moment and try again."
+msgstr "Bitte warte kurz und versuche es erneut."
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+#, python-format
+msgid "Preview: %(title)s"
+msgstr "Vorschau: %(title)s"
+
+msgid "Private"
+msgstr "Privat"
+
+msgid "Private & self-hosted"
+msgstr "Privat & selbstgehostet"
+
+msgid "Private – only me"
+msgstr "Privat – nur für mich"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Quick actions"
+msgstr "Schnellzugriff"
+
+msgid "RSS URL"
+msgstr "RSS-URL"
+
+msgid "RSS feed"
+msgstr "RSS-Feed"
+
+msgid "RSS link for your feed reader"
+msgstr "RSS-Link für deinen Feed-Reader"
+
+msgid "Reactivate"
+msgstr "Reaktivieren"
+
+msgid "Reactivate all"
+msgstr "Alle reaktivieren"
+
+msgid "Reader"
+msgstr "Reader"
+
+msgid "Reader name"
+msgstr "Name des Readers"
+
+msgid "Ready for <em>better newsletters</em>?"
+msgstr "Bereit für <em>bessere Newsletter</em>?"
+
+msgid "Reappears when a new feed address turns up"
+msgstr "Erscheint wieder, wenn eine neue Feed-Adresse auftaucht"
+
+msgid "Recent articles"
+msgstr "Letzte Artikel"
+
+msgid "Recently registered users"
+msgstr "Zuletzt registrierte Nutzer"
+
+msgid "Registered"
+msgstr "Registriert"
+
+msgid "Reload folders"
+msgstr "Ordner neu laden"
+
+msgid "Remove custom favicon? The bundled one is used again afterwards."
+msgstr "Eigenes Favicon entfernen? Danach gilt wieder das mitgelieferte."
+
+msgid "Remove custom logo? The bundled one is used again afterwards."
+msgstr "Eigenes Logo entfernen? Danach gilt wieder das mitgelieferte."
+
+msgid "Remove favicon"
+msgstr "Favicon entfernen"
+
+msgid "Remove from group"
+msgstr "Aus Gruppe nehmen"
+
+msgid "Remove image"
+msgstr "Bild entfernen"
+
+msgid "Remove logo"
+msgstr "Logo entfernen"
+
+msgid "Replaces icon and name in the header."
+msgstr "Ersetzt Symbol und Namen im Kopf."
+
+msgid "Reset API token"
+msgstr "API-Token zurücksetzen"
+
+msgid "Reset token"
+msgstr "Token zurücksetzen"
+
+msgid "Restart fetching immediately; the error counter starts again at zero"
+msgstr "Abruf sofort neu starten; der Fehlerzähler beginnt wieder bei null"
+
+msgid "Role"
+msgstr "Rolle"
+
+#, python-format
+msgid "Role of %(name)s"
+msgstr "Rolle von %(name)s"
+
+msgid "Routing uses Apprise tags: the admin tag below for instance-wide problems and one individual tag per user (see profile or Admin → user details)."
+msgstr "Routing erfolgt über Apprise-Tags: der Admin-Tag unten für instanzweite Probleme und je ein individueller Tag pro User (siehe Profil bzw. Admin → User-Details)."
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Save note"
+msgstr "Notiz speichern"
+
+msgid "Save tag"
+msgstr "Tag speichern"
+
+msgid "Saved in your profile and applies on all devices."
+msgstr "Wird in deinem Profil gespeichert und gilt auf allen Geräten."
+
+msgid "Search feeds…"
+msgstr "Feed suchen…"
+
+msgid "Security"
+msgstr "Sicherheit"
+
+msgid "Select a mailbox first"
+msgstr "Erst Postfach wählen"
+
+msgid "Select folder"
+msgstr "Ordner wählen"
+
+msgid "Select mailbox"
+msgstr "Postfach wählen"
+
+msgid "Send test message"
+msgstr "Testnachricht senden"
+
+msgid "Server error"
+msgstr "Serverfehler"
+
+msgid "Server not found – check the address."
+msgstr "Server nicht gefunden – Adresse prüfen."
+
+msgid "Set at login from the OIDC group or ADMIN_EMAILS"
+msgstr "Wird beim Login aus der OIDC-Gruppe bzw. ADMIN_EMAILS gesetzt"
+
+msgid "Set it up once, then everything runs by itself."
+msgstr "Einmal einrichten, danach läuft alles von selbst."
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Settings saved."
+msgstr "Einstellungen gespeichert."
+
+msgid "Settings saved. Enter an Apprise URL first to be able to test."
+msgstr "Einstellungen gespeichert. Erst eine Apprise-URL eintragen, um testen zu können."
+
+#, python-format
+msgid "Settings saved. Test message failed: %(error)s"
+msgstr "Einstellungen gespeichert. Testnachricht fehlgeschlagen: %(error)s"
+
+#, python-format
+msgid "Settings saved. Test message sent to tag '%(tag)s'."
+msgstr "Einstellungen gespeichert. Testnachricht an Tag '%(tag)s' gesendet."
+
+#, python-format
+msgid "Share with group %(name)s"
+msgstr "Mit Gruppe %(name)s teilen"
+
+msgid "Shared feeds are visible to all members of the group. You can stop sharing at any time."
+msgstr "Geteilte Feeds sehen alle Mitglieder der Gruppe. Du kannst das Teilen jederzeit beenden."
+
+#, python-format
+msgid "Shared with the group %(name)s"
+msgstr "Geteilt mit der Gruppe %(name)s"
+
+msgid "Short description of the feed"
+msgstr "Kurze Beschreibung des Feeds"
+
+msgid "Shown at the bottom of the page."
+msgstr "Angezeigt am unteren Seitenrand."
+
+msgid "Shown in RSS readers. Leave empty = feed name is used."
+msgstr "Wird in RSS-Readern angezeigt. Leer lassen = Feed-Name wird verwendet."
+
+msgid "Shown in the browser tab and, without a custom logo, next to the icon in the header."
+msgstr "Steht im Browser-Tab und, ohne eigenes Logo, neben dem Symbol im Kopf."
+
+msgid "Site title"
+msgstr "Site-Titel"
+
+msgid "Something went wrong."
+msgstr "Etwas ist schiefgelaufen."
+
+msgid "Sorts the feed in the OPML export; readers such as freshRSS adopt this as the category."
+msgstr "Ordnet den Feed im OPML-Export ein; Reader wie freshRSS übernehmen das als Kategorie."
+
+msgid "Source"
+msgstr "Quelle"
+
+msgid "Statistics"
+msgstr "Statistik"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Stop sharing the feed with the group"
+msgstr "Feed nicht mehr mit der Gruppe teilen"
+
+msgid "Stop sharing the feed with the group? It becomes private again for the owner of the mailbox."
+msgstr "Feed nicht mehr mit der Gruppe teilen? Er wird wieder privat für den Besitzer des Postfachs."
+
+msgid "Stored encrypted."
+msgstr "Wird verschlüsselt gespeichert."
+
+msgid "Subscribe button"
+msgstr "Abonnieren-Knopf"
+
+#, python-format
+msgid "Subscribe in %(reader)s"
+msgstr "In %(reader)s abonnieren"
+
+msgid "Subscribe in your feed reader"
+msgstr "Im Feed-Reader abonnieren"
+
+msgid "Subscribe link"
+msgstr "Abonnieren-Link"
+
+msgid "Tag saved (empty). Enter a tag first to be able to test."
+msgstr "Tag gespeichert (leer). Erst einen Tag eintragen, um testen zu können."
+
+#, python-format
+msgid "Tag saved. Test message failed: %(error)s"
+msgstr "Tag gespeichert. Testnachricht fehlgeschlagen: %(error)s"
+
+#, python-format
+msgid "Tag saved. Test message sent to tag '%(tag)s'."
+msgstr "Tag gespeichert. Testnachricht an Tag '%(tag)s' gesendet."
+
+msgid "Tag saved. The admin has not configured an Apprise URL yet."
+msgstr "Tag gespeichert. Der Admin hat noch keine Apprise-URL konfiguriert."
+
+msgid "Target for messages about your feeds; you choose below which ones you get."
+msgstr "Ziel für Meldungen zu deinen Feeds; welche du bekommst, wählst du darunter."
+
+msgid "Test connection"
+msgstr "Verbindung testen"
+
+msgid "Test message"
+msgstr "Testnachricht"
+
+#, python-format
+msgid "Test message from %(app)s (tag: %(tag)s)"
+msgstr "Testnachricht von %(app)s (Tag: %(tag)s)"
+
+msgid "Testing…"
+msgstr "Teste…"
+
+#, python-format
+msgid "The Apprise API endpoint <code>%(endpoint)s</code> of this instance."
+msgstr "Der Apprise-API-Endpunkt <code>%(endpoint)s</code> dieser Instanz."
+
+msgid "The articles are added with every fetch."
+msgstr "Die Artikel kommen mit jedem Abruf dazu."
+
+msgid "The bookmark itself does not work, only the link taken from it."
+msgstr "Das Lesezeichen selbst geht nicht, nur der Link daraus."
+
+msgid "The feed has no mailbox"
+msgstr "Feed hat kein Postfach"
+
+msgid "The feed is on a group mailbox and therefore belongs to the group."
+msgstr "Der Feed liegt auf einem Gruppen-Postfach und gehört deshalb der Gruppe."
+
+msgid "The feed is paused"
+msgstr "Feed ist pausiert"
+
+msgid "The feed is paused when the worker fails N times in a row."
+msgstr "Feed wird pausiert, wenn der Worker N-mal hintereinander scheitert."
+
+msgid "The feed is paused."
+msgstr "Der Feed ist pausiert."
+
+msgid "The first fetch runs within a minute at the latest. Reload the page afterwards."
+msgstr "Der erste Abruf läuft in spätestens einer Minute. Lade die Seite danach neu."
+
+msgid "The link has to start with http:// or https://. A bookmarklet with javascript: does not work directly, only the link inside it."
+msgstr "Der Link muss mit http:// oder https:// beginnen. Ein Lesezeichen mit javascript: geht nicht direkt, nur der Link daraus."
+
+msgid "The link is too long or contains spaces."
+msgstr "Der Link ist zu lang oder enthält Leerzeichen."
+
+#, python-format
+msgid "The link lacks %(placeholder)s where the feed address should go."
+msgstr "Im Link fehlt %(placeholder)s an der Stelle, an der die Feed-Adresse stehen soll."
+
+#, python-format
+msgid "The mailbox is used by %(num)d feed – change the feed first."
+msgid_plural "The mailbox is used by %(num)d feeds – change the feeds first."
+msgstr[0] "Postfach wird von %(num)d Feed verwendet – erst die Feeds anpassen."
+msgstr[1] "Postfach wird von %(num)d Feeds verwendet – erst die Feeds anpassen."
+
+#, python-format
+msgid "The owner of the mailbox was deleted. The feeds keep all their articles but stay paused until they are moved to a group mailbox: %(feeds)s"
+msgstr "Der Besitzer des Postfachs wurde gelöscht. Die Feeds bleiben mit allen Artikeln erhalten, sind aber pausiert, bis sie auf ein Gruppen-Postfach umgehängt werden: %(feeds)s"
+
+msgid "The page could not be loaded."
+msgstr "Die Seite konnte nicht geladen werden."
+
+msgid "The server does not answer – check address and port."
+msgstr "Der Server antwortet nicht – Adresse und Port prüfen."
+
+msgid "The server refuses the connection – check the port (IMAPS usually 993)."
+msgstr "Der Server lehnt die Verbindung ab – Port prüfen (IMAPS meist 993)."
+
+msgid "The server's certificate is invalid."
+msgstr "Das Zertifikat des Servers ist ungültig."
+
+msgid "The tag must be linked to a real target in Apprise (Ntfy, Discord, …) – by the admin or by yourself, if you have your own Apprise access."
+msgstr "Der Tag muss in Apprise mit einem echten Ziel (Ntfy, Discord, …) verknüpft sein – vom Admin oder selbst, falls eigener Apprise-Zugriff besteht."
+
+msgid "Theme"
+msgstr "Theme"
+
+#, python-format
+msgid "There is no mail in the folder “%(folder)s” yet. New newsletters there appear with the next fetch."
+msgstr "Im Ordner „%(folder)s“ liegt noch keine Mail. Neue Newsletter dort erscheinen mit dem nächsten Abruf."
+
+#, python-format
+msgid "These feeds were paused automatically after too many errors: %(feeds)s"
+msgstr "Folgende Feeds wurden nach zu vielen Fehlern automatisch pausiert: %(feeds)s"
+
+#, python-format
+msgid "These newsletters offer a feed of their own: %(feeds)s. The feed page shows the suggestion."
+msgstr "Diese Newsletter bieten einen eigenen Feed an: %(feeds)s. Den Vorschlag zeigt die Feed-Seite."
+
+#, python-format
+msgid "This feed still uses a manual mailbox (%(user)s) – please select a mailbox."
+msgstr "Dieser Feed nutzt noch ein manuelles Postfach (%(user)s) – bitte ein Postfach auswählen."
+
+msgid "This mailbox is preselected when you create a new feed."
+msgstr "Dieses Postfach wird beim Erstellen eines neuen Feeds vorausgewählt."
+
+msgid "This newsletter has its own feed."
+msgstr "Dieser Newsletter hat einen eigenen Feed."
+
+msgid "This page doesn't exist or has been moved."
+msgstr "Diese Seite existiert nicht oder wurde verschoben."
+
+msgid "Threshold for mass outage message"
+msgstr "Schwelle für Massenausfall-Meldung"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "To"
+msgstr "Bis"
+
+msgid "Toggling failed."
+msgstr "Umschalten fehlgeschlagen."
+
+msgid "Token"
+msgstr "Token"
+
+msgid "Too many requests"
+msgstr "Zu viele Anfragen"
+
+msgid "Total articles"
+msgstr "Artikel gesamt"
+
+msgid "Total feeds"
+msgstr "Feeds gesamt"
+
+msgid "Trend"
+msgstr "Verlauf"
+
+msgid "Turn your newsletter emails into RSS feeds automatically — simple, private and self-hosted."
+msgstr "Wandle deine Newsletter-E-Mails automatisch in RSS-Feeds um — einfach, privat und selbstgehostet."
+
+msgid "Type"
+msgstr "Art"
+
+msgid "Unhide"
+msgstr "Einblenden"
+
+msgid "Universally compatible"
+msgstr "Universell kompatibel"
+
+msgid "Unknown"
+msgstr "Unbekannt"
+
+msgid "Unlimited"
+msgstr "Unbegrenzt"
+
+msgid "Unsaved changes"
+msgstr "Ungespeicherte Änderungen"
+
+msgid "Upload a new file to replace it."
+msgstr "Neue Datei hochladen zum Ersetzen."
+
+#, python-format
+msgid "Used by %(num)d feed:"
+msgid_plural "Used by %(num)d feeds:"
+msgstr[0] "Verwendet von %(num)d Feed:"
+msgstr[1] "Verwendet von %(num)d Feeds:"
+
+msgid "Used when a user has chosen no language and the browser asks for neither English nor German."
+msgstr "Gilt, wenn ein Nutzer keine Sprache gewählt hat und der Browser weder Englisch noch Deutsch verlangt."
+
+msgid "User"
+msgstr "User"
+
+#, python-format
+msgid "User %(email)s deleted."
+msgstr "User %(email)s gelöscht."
+
+msgid "User accounts"
+msgstr "Benutzer"
+
+msgid "Username"
+msgstr "Benutzername"
+
+msgid "Users"
+msgstr "Nutzer"
+
+msgid "View statistics"
+msgstr "Zur Statistik"
+
+msgid "Visibility"
+msgstr "Sichtbarkeit"
+
+msgid "Warning: In the inbox every mail becomes an article, including private ones."
+msgstr "Achtung: Im Posteingang wird jede Mail zum Artikel, auch private."
+
+msgid "What do you want to hear about?"
+msgstr "Was möchtest du erfahren?"
+
+msgid "When do the newsletters arrive?"
+msgstr "Wann kommen die Newsletter?"
+
+msgid "When inactive, the user is logged out automatically after this time. Applies from the next login."
+msgstr "Bei Inaktivität wird der User nach dieser Zeit automatisch abgemeldet. Gilt ab dem nächsten Login."
+
+#, python-format
+msgid "With a link, every feed page shows “Subscribe in %(name)s”. Without a link there is only “Open”."
+msgstr "Mit Link erscheint auf jeder Feed-Seite „In %(name)s abonnieren“. Ohne Link gibt es nur „Öffnen“."
+
+msgid "With the token you can query and control your own feeds via the REST API."
+msgstr "Mit dem Token lassen sich die eigenen Feeds per REST-API abfragen und steuern."
+
+msgid "Without a custom favicon, the Newskill favicon is used."
+msgstr "Ohne eigenes Favicon gilt das Newskill-Favicon."
+
+msgid "Without a custom logo, the Newskill icon and site title are shown in the header."
+msgstr "Ohne eigenes Logo stehen Newskill-Symbol und Site-Titel im Kopf."
+
+msgid "Works with any RSS reader — Reeder, NetNewsWire, FreshRSS, Miniflux and more."
+msgstr "Funktioniert mit jedem RSS-Reader — Reeder, NetNewsWire, FreshRSS, Miniflux und mehr."
+
+msgid "You"
+msgstr "Du"
+
+msgid "You are not in any group you can share with."
+msgstr "Du bist in keiner Gruppe, mit der du teilen kannst."
+
+msgid "You are not in any group. Groups are assigned in the login provider."
+msgstr "Du bist in keiner Gruppe. Gruppen werden im Login-Anbieter vergeben."
+
+msgid "You assign managers on the group's page (pencil at the right of the row), admins automatically have all rights; hidden groups are not offered later when sharing."
+msgstr "Manager vergibst du auf der Seite der Gruppe (Stift rechts in der Zeile), Admins haben automatisch alle Rechte; ausgeblendete Gruppen stehen später beim Teilen nicht zur Auswahl."
+
+msgid "You can subscribe to it directly and then unsubscribe from the newsletter."
+msgstr "Den kannst du direkt abonnieren und dann den Newsletter abbestellen."
+
+msgid "You cannot delete yourself."
+msgstr "Du kannst dich nicht selbst löschen."
+
+msgid "You cannot disable your own account"
+msgstr "Eigenen Account nicht sperrbar"
+
+msgid "You don't have permission to access this page."
+msgstr "Du hast keine Berechtigung für diese Seite."
+
+msgid "Your account is managed via OIDC. Name and email can only be changed in the identity provider."
+msgstr "Dein Konto wird über OIDC verwaltet. Name und E-Mail können nur im Identity-Provider geändert werden."
+
+msgid "Your data stays on your server, with no cloud service in between."
+msgstr "Deine Daten bleiben auf deinem Server, ohne Cloud-Dienst dazwischen."
+
+msgid "Your groups come from the login provider and are synced at every login."
+msgstr "Deine Gruppen kommen aus dem Login-Anbieter und werden bei jedem Login abgeglichen."
+
+msgid "active"
+msgstr "aktiv"
+
+#, python-format
+msgid "by %(name)s"
+msgstr "von %(name)s"
+
+msgid "day"
+msgstr "Tag"
+
+msgid "dormant"
+msgstr "eingeschlafen"
+
+msgid "e.g. FreshRSS"
+msgstr "z. B. FreshRSS"
+
+msgid "e.g. My Gmail"
+msgstr "z.B. Mein Gmail"
+
+msgid "e.g. Tech, News, Finance"
+msgstr "z.B. Tech, News, Finance"
+
+msgid "e.g. The Pragmatic Engineer"
+msgstr "z.B. The Pragmatic Engineer"
+
+msgid "e.g. your-name"
+msgstr "z. B. dein-name"
+
+#, python-format
+msgid "from the mailbox of %(name)s"
+msgstr "aus dem Postfach von %(name)s"
+
+msgid "less"
+msgstr "weniger"
+
+msgid "limit must be a number"
+msgstr "limit muss eine Zahl sein"
+
+msgid "limit must be between 1 and 100"
+msgstr "limit muss zwischen 1 und 100 liegen"
+
+msgid "local time"
+msgstr "Ortszeit"
+
+msgid "month"
+msgstr "Monat"
+
+msgid "more"
+msgstr "mehr"
+
+msgid "none"
+msgstr "keiner"
+
+#, python-format
+msgid "nothing for %(num)d week"
+msgid_plural "nothing for %(num)d weeks"
+msgstr[0] "seit %(num)d Woche nichts"
+msgstr[1] "seit %(num)d Wochen nichts"
+
+msgid "orphaned"
+msgstr "verwaist"
+
+msgid "role must be manager or user"
+msgstr "role muss manager oder user sein"
+
+msgid "since must be an ISO 8601 timestamp"
+msgstr "since muss ein ISO-8601-Zeitstempel sein"
+
+msgid "status must be active, paused or all"
+msgstr "status muss active, paused oder all sein"
+
+msgid "week"
+msgstr "Woche"
+
+#, python-brace-format
+msgid "{n} article"
+msgstr "{n} Artikel"
+
+#, python-brace-format
+msgid "{n} articles"
+msgstr "{n} Artikel"
+
+msgid "— Select group —"
+msgstr "— Gruppe wählen —"
+

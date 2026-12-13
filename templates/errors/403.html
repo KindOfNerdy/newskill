@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}403 – {{ _("No access") }}{% endblock %}
+{% block content %}
+<div class="container container-sm error-page">
+  <div style="color:var(--highlight)" class="error-code">403</div>
+  <div class="error-icon"><i class="mdi mdi-shield-lock-outline" style="color:var(--highlight)"></i></div>
+  <h1 class="text-highlight">{{ _("No access") }}</h1>
+  <p class="error-text">{{ _("You don't have permission to access this page.") }}</p>
+  <a href="{{ url_for('dashboard') if current_user else url_for('index') }}" class="btn btn-secondary">← {{ _("Back") }}</a>
+</div>
+{% endblock %}

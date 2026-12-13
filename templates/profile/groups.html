@@ -1,0 +1,39 @@
+{% extends "profile/_layout.html" %}
+{% block title %}{{ _("Groups") }} – {{ _("Profile") }} – {{ site_title }}{% endblock %}
+{% block profile_content %}
+<h1>{{ _("Groups") }}</h1>
+<p style="color:var(--text-muted);margin-bottom:var(--space-4)">
+  {{ _("Your groups come from the login provider and are synced at every login.") }}
+  {{ _("Managers are appointed by an admin. The OPML link brings all feeds of a group into your RSS reader.") }}
+</p>
+{% if memberships %}
+<div class="profile-section">
+  <div class="profile-section-title"><span>{{ _("Member of") }}</span></div>
+  <table>
+    <thead><tr><th>{{ _("Group") }}</th><th>{{ _("Role") }}</th><th>{{ _("Members") }}</th><th>{{ _("Feeds") }}</th><th></th></tr></thead>
+    <tbody>
+      {% for m in memberships %}
+      <tr>
+        <td>{{ m.group.display_name }}</td>
+        <td>{% if current_user.is_admin %}<span class="badge badge-orange">{{ _("Admin") }}</span>{% elif m.is_manager %}<span class="badge badge-orange">{{ _("Manager") }}</span>{% else %}<span class="badge badge-gray">{{ _("User") }}</span>{% endif %}</td>
+        <td>{{ m.group.members|length }}</td>
+        <td>{{ m.group.feeds|length }}</td>
+        <td class="row-actions">
+          <div class="row-actions-inner">
+            <button type="button" class="btn btn-secondary btn-sm" title="{{ _("Copy the group's OPML link") }}"
+              onclick="copyText(this,'{{ url_for('public_group_opml', group_uuid=m.group.group_uuid, _external=True) }}')"><i class="mdi mdi-link-variant"></i> {{ _("OPML link") }}</button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="profile-notice">
+  <i class="mdi mdi-account-group-outline"></i>
+  <span>{{ _("You are not in any group. Groups are assigned in the login provider.") }}</span>
+</div>
+{% endif %}
+{% endblock %}
+

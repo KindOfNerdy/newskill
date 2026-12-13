@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}{{ site_title }}{% endblock %}
+
+{% block header %}
+<header class="header">
+  {% include "_brand.html" %}
+  <a href="{{ url_for('auth_login') }}" class="btn btn-primary">
+    <i class="mdi mdi-login"></i> {{ _("Log in") }}
+  </a>
+</header>
+{% endblock %}
+
+{% block head %}
+<style>
+  /* ─── RESET FOR LANDING ─── */
+  main{padding:0;flex:1}
+  body{overflow-x:hidden}
+
+  /* ─── HERO ─── */
+  .lp-hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:120px var(--space-6) 80px;position:relative;overflow:hidden}
+  .lp-hero::before{content:'';position:absolute;top:20%;left:50%;transform:translateX(-50%);
+    width:700px;height:500px;
+    background:radial-gradient(ellipse,var(--accent-tint) 0%,transparent 65%);
+    pointer-events:none}
+  .lp-hero::after{content:'';position:absolute;inset:0;
+    background-image:linear-gradient(var(--accent-tint) 1px,transparent 1px),
+      linear-gradient(90deg,var(--accent-tint) 1px,transparent 1px);
+    background-size:48px 48px;pointer-events:none;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 40%,black,transparent)}
+
+  .lp-eyebrow{display:inline-flex;align-items:center;gap:var(--space-2);
+    background:var(--accent-tint);border:1px solid var(--accent-tint-status);
+    border-radius:100px;padding:var(--space-1-5) var(--space-3-5);font-size:.75rem;font-weight:600;
+    color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin-bottom:var(--space-7)}
+
+  .lp-title{font-size:clamp(2.6rem,6vw,4.2rem);font-weight:800;line-height:1.1;
+    letter-spacing:-.04em;margin-bottom:var(--space-5);max-width:720px}
+  .lp-title .line2{color:var(--accent)}
+
+  .lp-sub{font-size:1.2rem;color:var(--text-muted);max-width:480px;margin:0 auto var(--space-10);
+    line-height:1.7;font-weight:400}
+
+  .lp-cta{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;justify-content:center;margin-bottom:60px}
+
+  .btn-lg{padding:var(--space-3) 32px;font-size:1rem;border-radius:var(--radius-lg)}
+  .btn-ghost-lp{background:none;border:1px solid var(--card-border);color:var(--text-muted);
+    border-radius:var(--radius-lg);padding:var(--space-3) 32px;font-size:1rem;font-weight:600;cursor:pointer;
+    text-decoration:none;display:inline-flex;align-items:center;gap:var(--space-1-5);font-family:inherit;
+    transition:all var(--motion-fast)}
+  .btn-ghost-lp:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* flow diagram */
+  .lp-flow{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;justify-content:center;
+    background:var(--surface);border:1px solid var(--card-border);
+    border-radius:var(--radius-lg);padding:var(--space-4) var(--space-7)}
+  .lp-flow-step{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);border-radius:var(--radius-md);
+    background:var(--card-bg);border:1px solid var(--card-border);font-size:.875rem;font-weight:600}
+  .lp-flow-step i{color:var(--accent);font-size:var(--icon-sm)}
+  .lp-flow-step.highlight{border-color:var(--accent);color:var(--accent)}
+  .lp-flow-arrow{color:var(--accent);font-size:1.2rem;opacity:.6}
+
+  /* ─── FEATURES ─── */
+  .lp-features{max-width:1000px;margin:0 auto;padding:0 var(--space-6) 100px}
+  .lp-features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4)}
+  .lp-feature-card{background:var(--surface);border:1px solid var(--card-border);
+    border-radius:var(--radius-lg);padding:var(--space-7) var(--space-6);position:relative;overflow:hidden;
+    transition:border-color var(--motion-fast),transform var(--motion-fast)}
+  .lp-feature-card:hover{border-color:var(--card-hover);transform:translateY(-2px)}
+  .lp-feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.4}
+  .lp-feature-icon{width:44px;height:44px;border-radius:var(--radius-lg);
+    background:var(--accent-tint-strong);border:1px solid var(--accent-tint-status);
+    display:flex;align-items:center;justify-content:center;
+    font-size:var(--icon-md);color:var(--accent);margin-bottom:var(--space-4)}
+  .lp-feature-title{font-size:1rem;font-weight:700;color:var(--text);
+    margin-bottom:var(--space-2);letter-spacing:-.01em}
+  .lp-feature-desc{font-size:.875rem;color:var(--text-muted);line-height:1.65}
+
+  /* ─── HOW IT WORKS ─── */
+  .lp-how{max-width:700px;margin:0 auto;padding:0 var(--space-6) 100px;text-align:center}
+  .lp-section-title{font-size:2rem;font-weight:700;letter-spacing:-.03em;margin-bottom:var(--space-2)}
+  .lp-section-sub{color:var(--text-muted);font-size:1rem;margin-bottom:48px}
+  .lp-steps{display:flex;flex-direction:column;gap:0;text-align:left}
+  .lp-step{display:flex;gap:var(--space-5);padding:var(--space-5) 0;position:relative}
+  .lp-step:not(:last-child)::after{content:'';position:absolute;left:19px;top:52px;bottom:0;
+    width:1px;background:linear-gradient(var(--card-border),transparent)}
+  .lp-step-num{width:40px;height:40px;border-radius:var(--radius-full);background:var(--card-bg);
+    border:1px solid var(--card-border);display:flex;align-items:center;justify-content:center;
+    font-size:.8125rem;font-weight:700;color:var(--accent);
+    font-family:var(--font-mono);flex-shrink:0}
+  .lp-step-body h3{font-size:1rem;font-weight:600;margin-bottom:var(--space-1);color:var(--text)}
+  .lp-step-body p{font-size:.875rem;color:var(--text-muted);line-height:1.6}
+
+  /* ─── CTA BAND ─── */
+  .lp-cta-band{background:var(--surface);border-top:1px solid var(--card-border);
+    border-bottom:1px solid var(--card-border);padding:64px var(--space-6);text-align:center;
+    position:relative;overflow:hidden}
+  .lp-cta-band::before{content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse 60% 80% at 50% 50%,var(--accent-tint),transparent);
+    pointer-events:none}
+  .lp-cta-band h2{font-size:2rem;font-weight:800;letter-spacing:-.03em;margin-bottom:var(--space-2-5)}
+  .lp-cta-band h2 em{color:var(--accent);font-style:normal}
+  .lp-cta-band p{color:var(--text-muted);margin-bottom:var(--space-7);font-size:1rem}
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .lp-eyebrow{animation:heroIn .4s ease both}
+  .lp-title{animation:heroIn .45s .08s ease both}
+  .lp-sub{animation:heroIn .45s .14s ease both}
+  .lp-cta{animation:heroIn .45s .2s ease both}
+  .lp-flow{animation:heroIn .45s .28s ease both}
+
+  @media(max-width:700px){
+    .lp-features-grid{grid-template-columns:1fr}
+    .lp-flow{padding:var(--space-3-5) var(--space-4)}
+    /* Flow vertical, arrows point down instead of hanging at the end of the line */
+    .lp-flow{flex-direction:column;flex-wrap:nowrap}
+    .lp-flow-step{width:100%;max-width:240px;justify-content:center}
+    .lp-flow-arrow{transform:rotate(90deg)}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="lp-hero">
+  <div class="lp-eyebrow"><i class="mdi mdi-rss"></i> {{ _("Newsletters as RSS feeds") }}</div>
+  <h1 class="lp-title">
+    {{ _("Newsletters.") }} <span style="white-space:nowrap">{{ _("As RSS.") }}</span><br>
+    <span class="line2">{{ _("Done.") }}</span>
+  </h1>
+  <p class="lp-sub">
+    {{ _("Turn your newsletter emails into RSS feeds automatically — simple, private and self-hosted.") }}
+  </p>
+  <div class="lp-cta">
+    <a href="{{ url_for('auth_login') }}" class="btn btn-primary btn-lg">
+      <i class="mdi mdi-login"></i> {{ _("Log in now") }}
+    </a>
+    <a href="#how" class="btn-ghost-lp">
+      {{ _("How does it work?") }} <i class="mdi mdi-arrow-down"></i>
+    </a>
+  </div>
+  <div class="lp-flow">
+    <div class="lp-flow-step"><i class="mdi mdi-email-outline"></i> {{ _("Newsletter") }}</div>
+    <i class="mdi mdi-arrow-right lp-flow-arrow"></i>
+    <div class="lp-flow-step"><i class="mdi mdi-inbox-outline"></i> {{ _("IMAP mailbox") }}</div>
+    <i class="mdi mdi-arrow-right lp-flow-arrow"></i>
+    <div class="lp-flow-step"><i class="mdi mdi-cog-outline"></i> {{ site_title }}</div>
+    <i class="mdi mdi-arrow-right lp-flow-arrow"></i>
+    <div class="lp-flow-step highlight"><i class="mdi mdi-rss"></i> {{ _("RSS feed") }}</div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="lp-features">
+  <div class="lp-features-grid">
+    <div class="lp-feature-card">
+      <div class="lp-feature-icon"><i class="mdi mdi-shield-lock-outline"></i></div>
+      <div class="lp-feature-title">{{ _("Private & self-hosted")|forceescape }}</div>
+      <div class="lp-feature-desc">{{ _("Your data stays on your server, with no cloud service in between.") }} {{ _("%(site)s filters out the newsletters' tracking pixels.", site=site_title) }}</div>
+    </div>
+    <div class="lp-feature-card">
+      <div class="lp-feature-icon"><i class="mdi mdi-sync"></i></div>
+      <div class="lp-feature-title">{{ _("Fully automatic") }}</div>
+      <div class="lp-feature-desc">{{ _("Set it up once, then everything runs by itself.") }} {{ _("New emails appear as articles in the feed with the next fetch.") }}</div>
+    </div>
+    <div class="lp-feature-card">
+      <div class="lp-feature-icon"><i class="mdi mdi-rss"></i></div>
+      <div class="lp-feature-title">{{ _("Universally compatible") }}</div>
+      <div class="lp-feature-desc">{{ _("Works with any RSS reader — Reeder, NetNewsWire, FreshRSS, Miniflux and more.") }}</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="lp-how" id="how">
+  <div class="lp-section-title">{{ _("It's that easy") }}</div>
+  <p class="lp-section-sub">{{ _("From inbox to feed in three steps") }}</p>
+  <div class="lp-steps">
+    <div class="lp-step">
+      <div class="lp-step-num">01</div>
+      <div class="lp-step-body">
+        <h3>{{ _("Connect mailbox") }}</h3>
+        <p>{{ _("Enter your IMAP credentials.") }} {{ _("%(site)s connects to your mailbox over an encrypted connection.", site=site_title) }}</p>
+      </div>
+    </div>
+    <div class="lp-step">
+      <div class="lp-step-num">02</div>
+      <div class="lp-step-body">
+        <h3>{{ _("Create feed") }}</h3>
+        <p>{{ _("Choose the folder a filter rule sorts the newsletter into, and give the feed a name.") }}</p>
+      </div>
+    </div>
+    <div class="lp-step">
+      <div class="lp-step-num">03</div>
+      <div class="lp-step-body">
+        <h3>{{ _("Copy RSS URL") }}</h3>
+        <p>{{ _("Copy the RSS link and subscribe to it in your favorite reader.") }} {{ _("The articles are added with every fetch.") }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section class="lp-cta-band">
+  <h2>{% trans %}Ready for <em>better newsletters</em>?{% endtrans %}</h2>
+  <p>{{ _("Log in – three steps to your first feed.") }}</p>
+  <a href="{{ url_for('auth_login') }}" class="btn btn-primary btn-lg">
+    <i class="mdi mdi-login"></i> {{ _("Get started now") }}
+  </a>
+</section>
+
+{% endblock %}

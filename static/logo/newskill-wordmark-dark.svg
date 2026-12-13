@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452 180">
+<g id="mark" transform="translate(8 8)" fill="none" stroke="#7cda24" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter">
+<path d="M4 160 L4 2 L88 160 L88 2"/>
+<path d="M88 100 L404 100"/>
+<path d="M412.36 90.04 A13 13 0 0 1 412.36 109.96"/>
+<path d="M421.36 79.32 A27 27 0 0 1 421.36 120.68"/>
+<path d="M104 100 L104 160 L138 160"/>
+<path d="M104 130 L132 130"/>
+<path d="M152 100 L164 160 L176 118 L188 160 L200 100"/>
+<path d="M248 100 L229 100 A15 15 0 0 0 229 130 L233 130 A15 15 0 0 1 233 160 L214 160"/>
+<path d="M266 100 L266 160"/>
+<path d="M296 100 L266 130 L296 160"/>
+<path d="M312 114 L312 160"/>
+<path d="M328 100 L328 160 L356 160"/>
+<path d="M370 100 L370 160 L398 160"/>
+</g></svg>

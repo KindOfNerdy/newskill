@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Preview: %(title)s", title=feed.title) }} – {{ site_title }}{% endblock %}
+
+{% block head %}
+<style>
+  .preview-header{background:var(--card-bg);border:1px solid var(--card-border);
+    border-radius:var(--radius-lg);padding:var(--space-5) var(--space-6);margin-bottom:var(--space-5)}
+  .preview-meta{display:flex;gap:var(--space-2-5);flex-wrap:wrap;margin-top:var(--space-3)}
+  .preview-chip{display:inline-flex;align-items:center;gap:var(--space-1-5);padding:var(--space-1) var(--space-2-5);
+    border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--card-border);
+    font-size:.75rem;color:var(--text-muted);font-weight:500}
+  .preview-chip i{color:var(--accent);font-size:.875rem}
+  .preview-chip.tone-red{color:var(--danger);border-color:var(--danger-tint)}
+  .preview-chip.tone-red i{color:var(--danger)}
+  .preview-chip.tone-orange,.preview-chip.tone-orange i{color:var(--highlight)}
+  .preview-chip.tone-gray i{color:var(--text-muted)}
+
+  .article-card{background:var(--card-bg);border:1px solid var(--card-border);
+    border-radius:var(--radius-lg);padding:var(--space-3-5) var(--space-5);display:flex;align-items:center;gap:var(--space-4);
+    transition:border-color var(--motion-fast),transform var(--motion-fast),box-shadow var(--motion-fast);text-decoration:none;color:var(--text)}
+  .article-card:hover{border-color:var(--card-hover);transform:translateY(-2px);box-shadow:var(--shadow-card-hover)}
+  .article-card-date{font-size:.75rem;color:var(--text-muted);white-space:nowrap;flex-shrink:0}
+  .article-card-body{flex:1;min-width:0}
+  .article-card-title{font-weight:600;font-size:.875rem;line-height:1.35;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:var(--space-0-5)}
+  .article-card:hover .article-card-title{color:var(--accent)}
+  .article-card-sender{font-size:.75rem;color:var(--text-muted)}
+  .article-card-arrow{color:var(--text-muted);opacity:.6;flex-shrink:0;font-size:var(--icon-sm)}
+
+  .rss-url-row{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-3);flex-wrap:wrap}
+  .rss-url{flex:1 1 240px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-family:var(--font-mono);font-size:.8125rem;color:var(--text-muted);background:var(--surface);
+    border:1px solid var(--card-border);border-radius:var(--radius-sm);padding:var(--space-1-5) var(--space-2-5)}
+
+  .native-feed-list{flex-basis:100%;min-width:0;display:flex;flex-direction:column;gap:var(--space-2)}
+  .native-feed-row{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+  .native-feed-url{flex:1 1 200px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-family:var(--font-mono);font-size:.8125rem;color:var(--text-muted)}
+  .native-feed-btns{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-left:auto}
+  .native-feed-actions{flex-basis:100%;display:flex;justify-content:flex-end;gap:var(--space-2);flex-wrap:wrap}
+  .native-feed-actions form{display:contents}
+
+</style>
+{% endblock %}
+
+{% block content %}
+{% import "_feed_status.html" as fs %}
+<div class="container">
+
+  <div class="preview-header">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap">
+      <div>
+        <nav class="breadcrumb" aria-label="{{ _("Back") }}">
+          <a href="{{ url_for('feeds_manage') }}"><i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ _("Feeds") }}</a>
+        </nav>
+        <h1 style="font-size:1.6rem;font-weight:700;color:var(--text);margin:0;letter-spacing:-.02em">{{ feed.title }}</h1>
+      </div>
+      <div style="display:flex;gap:var(--space-2);flex-wrap:wrap">
+        <a href="{{ feed.public_url }}" target="_blank" class="btn btn-secondary btn-sm"><i class="mdi mdi-rss"></i> {{ _("Open RSS") }}</a>
+        {% set sub = current_user.subscribe_link(feed.public_url) %}
+        {% if sub %}<a href="{{ sub }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm"><i class="mdi mdi-plus"></i> {{ _("Subscribe in %(reader)s", reader=current_user.reader_label) }}</a>{% endif %}
+        {% if feed_can(feed).edit %}<a href="{{ url_for('feed_edit', fid=feed.id) }}" class="btn btn-secondary btn-sm"><i class="mdi mdi-pencil-outline"></i> {{ _("Edit") }}</a>{% endif %}
+      </div>
+    </div>
+    <div class="rss-url-row">
+      <span class="rss-url" title="{{ _("RSS link for your feed reader") }}">{{ feed.public_url }}</span>
+      <button type="button" class="btn btn-primary btn-sm" data-url="{{ feed.public_url }}" onclick="copyText(this, this.dataset.url)"><i class="mdi mdi-content-copy"></i> {{ _("Copy RSS link") }}</button>
+    </div>
+    <div class="preview-meta">
+      <span class="preview-chip"><i class="mdi mdi-inbox-outline"></i> {{ feed.imap_folder }}</span>
+      <span class="preview-chip"><i class="mdi mdi-mailbox-outline"></i> {{ feed.display_account }}</span>
+      <span class="preview-chip"><i class="mdi mdi-newspaper-variant-outline"></i> {{ ngettext("%(num)d article", "%(num)d articles", feed.article_count) }}</span>
+      {{ fs.status_badge(feed, chip=True) }}
+      {% if feed.error_text %}
+        <span class="preview-chip tone-red"><i class="mdi mdi-alert-circle-outline"></i> {{ feed.error_text[:60] }}{% if feed.error_text|length > 60 %}…{% endif %}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if feed.show_native_feeds %}
+  {% set perms = feed_can(feed) %}
+  <div class="notice-bar notice-accent" role="status">
+    <i class="mdi mdi-rss" aria-hidden="true"></i>
+    <div class="notice-text"><strong>{{ _("This newsletter has its own feed.") }}</strong>
+      {{ _("You can subscribe to it directly and then unsubscribe from the newsletter.") }}</div>
+    <div class="native-feed-list">
+      {% for nf in feed.native_feed_list %}
+      <div class="native-feed-row">
+        <span class="badge badge-green">{{ nf.type|upper }}</span>
+        <span class="native-feed-url" title="{{ nf.url }}">{{ nf.url }}</span>
+        <div class="native-feed-btns">
+        {% set link = current_user.subscribe_link(nf.url) %}
+        {% if link %}
+        <a href="{{ link }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="mdi mdi-plus"></i> {{ _("Subscribe in %(reader)s", reader=current_user.reader_label) }}</a>
+        {% else %}
+        <a href="{{ nf.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"><i class="mdi mdi-open-in-new"></i> {{ _("Open") }}</a>
+        {% endif %}
+        <button type="button" class="btn btn-secondary btn-sm" data-url="{{ nf.url }}" onclick="copyText(this, this.dataset.url)"><i class="mdi mdi-content-copy"></i> {{ _("Copy") }}</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if perms.delete or perms.edit %}
+    <div class="native-feed-actions">
+      {% if perms.delete %}
+      <form method="post" action="{{ url_for('feed_delete', fid=feed.id) }}" onsubmit="return confirm({{ _("Delete feed and all articles? Remember to unsubscribe from the newsletter in the mailbox.")|tojson|forceescape }})">
+        <button class="btn btn-delete btn-sm"><i class="mdi mdi-delete-outline"></i> {{ _("Delete feed") }}</button>
+      </form>
+      {% endif %}
+      {% if perms.edit %}
+      <form method="post" action="{{ url_for('feed_native_dismiss', fid=feed.id) }}">
+        <button class="btn btn-ghost btn-sm" title="{{ _("Reappears when a new feed address turns up") }}"><i class="mdi mdi-eye-off-outline"></i> {{ _("Hide") }}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if articles %}
+  <div style="display:flex;flex-direction:column;gap:var(--space-2)">
+    {% for art in articles %}
+    <a href="{{ art.public_url }}" target="_blank" class="article-card">
+      <div class="article-card-date">
+        {% if art.received_at %}{{ art.received_at|local('%d.%m. %H:%M') }}{% else %}—{% endif %}
+      </div>
+      <div class="article-card-body">
+        <div class="article-card-title">{{ art.subject or _('(no subject)') }}</div>
+        <div class="article-card-sender">{{ art.sender or '—' }}</div>
+      </div>
+      <i class="mdi mdi-chevron-right article-card-arrow"></i>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon"><i class="mdi mdi-inbox-outline"></i></div>
+    <p>{{ _("No articles in this feed yet.") }}</p>
+    {% if not feed.is_active %}
+    <p class="text-meta">{{ _("The feed is paused.") }}</p>
+    {% elif not feed.last_fetched %}
+    <p class="text-meta">{{ _("The first fetch runs within a minute at the latest. Reload the page afterwards.") }}</p>
+    {% else %}
+    <p class="text-meta">{{ _("There is no mail in the folder “%(folder)s” yet. New newsletters there appear with the next fetch.", folder=feed.imap_folder) }}</p>
+    {% if feed_can(feed).fetch %}
+    <form method="post" action="{{ url_for('feed_fetch_now', fid=feed.id) }}" style="margin-top:var(--space-3)">
+      <input type="hidden" name="back" value="preview">
+      <button class="btn btn-secondary btn-sm"><i class="mdi mdi-refresh"></i> {{ _("Fetch now") }}</button>
+    </form>
+    {% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

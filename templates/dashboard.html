@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Dashboard") }} – {{ site_title }}{% endblock %}
+
+{% block head %}
+<style>
+  /* ─── TOP BAR ─── */
+  .top-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-7);flex-wrap:wrap}
+  .greeting{font-size:1.6rem;font-weight:700;color:var(--text);letter-spacing:-.02em;line-height:1.2}
+  .greeting em{color:var(--accent);font-style:normal}
+
+  /* ─── STATS ─── */
+  .stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-3);margin-bottom:var(--space-7)}
+  .stat-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);
+    padding:var(--space-4) var(--space-5);position:relative;overflow:hidden;transition:border-color var(--motion-fast)}
+  .stat-card:hover{border-color:var(--card-hover)}
+  .stat-icon{font-size:var(--icon-md);color:var(--accent);opacity:.6;position:absolute;top:var(--space-3-5);right:var(--space-4)}
+  .stat-value{font-size:2rem;font-weight:700;color:var(--accent);line-height:1;letter-spacing:-.04em}
+  .stat-label{font-size:.75rem;color:var(--text-muted);margin-top:var(--space-1);font-weight:500;
+    text-transform:uppercase;letter-spacing:.06em}
+
+  /* ─── MAIN GRID ─── */
+  .dash-main-grid{display:grid;grid-template-columns:1fr var(--layout-side-column);gap:var(--space-5);align-items:start}
+  .dash-single{grid-template-columns:1fr}
+
+  /* ─── FEED GRID ─── */
+  .feed-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2-5)}
+  .feed-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);
+    padding:var(--space-3-5) var(--space-4);transition:border-color var(--motion-fast),transform var(--motion-fast),box-shadow var(--motion-fast);position:relative}
+  .feed-card:hover{border-color:var(--card-hover);transform:translateY(-2px);box-shadow:var(--shadow-card-hover)}
+  .feed-card-name{font-weight:600;color:var(--accent);font-size:1rem;margin-bottom:var(--space-0-5);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .feed-card-meta{font-size:.75rem;color:var(--text-muted);margin-bottom:var(--space-2-5);display:flex;gap:var(--space-2);flex-wrap:wrap}
+  .feed-card-actions{display:flex;gap:var(--space-1-5);flex-wrap:wrap;align-items:center}
+  .feed-trend{margin-bottom:var(--space-2-5)}
+
+  /* ─── ARTICLE LIST ─── */
+  .article-list{list-style:none;margin:0;padding:0}
+  .article-item{border-bottom:1px solid var(--accent-tint);border-radius:var(--radius-sm);
+    padding:var(--space-2) var(--space-2-5);margin:0 calc(-1 * var(--space-2-5));transition:background var(--motion-fast)}
+  .article-item:last-child{border-bottom:none}
+  .article-item:hover{background:var(--accent-tint)}
+  .article-item a{color:var(--text);font-size:.875rem;font-weight:500;display:block;
+    text-decoration:none;line-height:1.4;margin-bottom:var(--space-0-5)}
+  .article-item a:hover{color:var(--accent)}
+  .article-meta{font-size:.75rem;color:var(--text-muted);display:flex;justify-content:space-between;gap:var(--space-1-5)}
+  .article-feed-badge{background:var(--accent-tint);color:var(--accent);padding:var(--space-0-5) var(--space-1-5);
+    border-radius:var(--radius-xs);font-size:.6875rem;font-weight:600;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;max-width:160px}
+
+  /* ─── SIDE CARD ─── */
+  .side-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);
+    padding:var(--space-5);margin-bottom:var(--space-5)}
+
+  /* ─── QUICK ACTIONS ─── */
+  .quick-actions{display:flex;flex-direction:column;gap:var(--space-1-5)}
+  .quick-action{display:flex;align-items:center;gap:var(--space-2-5);padding:var(--space-2-5) var(--space-3);border-radius:var(--radius-md);
+    background:var(--surface);border:1px solid var(--card-border);text-decoration:none;
+    color:var(--text);font-size:.875rem;font-weight:500;transition:border-color var(--motion-fast),color var(--motion-fast)}
+  .quick-action:hover{border-color:var(--card-hover);color:var(--accent)}
+  .quick-action i.qa-icon{color:var(--accent);font-size:var(--icon-sm);width:var(--icon-md);text-align:center}
+  .quick-action i.qa-arrow{margin-left:auto;color:var(--text-muted);opacity:.6}
+
+  @media(max-width:900px){
+    .dash-main-grid{grid-template-columns:1fr}
+    .feed-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:600px){
+    .stats-row{grid-template-columns:1fr}
+    .greeting{font-size:1.2rem}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% import "_feed_status.html" as fs %}
+{% import "_charts.html" as charts %}
+<div class="container">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div>
+      {% set _hour = now.hour %}
+      <div class="greeting">
+        {% if _hour < 12 %}{{ _("Good morning") }}{% elif _hour < 18 %}{{ _("Good afternoon") }}{% else %}{{ _("Good evening") }}{% endif %}{% if current_user.name %},&ensp;<em>{{ current_user.name.split()[0] }}</em>{% endif %}!
+      </div>
+      <div class="text-meta" style="margin-top:var(--space-0-5)">
+        {{ now | long_date }}
+      </div>
+    </div>
+  </div>
+
+  {{ fs.reactivate_banner(feeds_auto_paused, back='dashboard') }}
+
+  <!-- STATS (only zeros without feeds, so hidden then) -->
+  {% if feeds %}
+  <div class="stats-row">
+    <div class="stat-card">
+      <i class="mdi mdi-rss stat-icon"></i>
+      <div style="display:flex;align-items:baseline;gap:var(--space-2)">
+        <div class="stat-value">{{ feeds|length }}</div>
+        <div class="text-meta" style="font-weight:500">
+          <span style="color:var(--accent);font-weight:600">{{ feeds|selectattr('is_active')|list|length }}</span> {{ _("active") }}
+        </div>
+      </div>
+      <div class="stat-label">{{ _("Feeds") }}</div>
+    </div>
+    <div class="stat-card">
+      <i class="mdi mdi-newspaper-variant-outline stat-icon"></i>
+      <div class="stat-value">{{ total_articles }}</div>
+      <div class="stat-label">{{ _("Total articles") }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- MAIN GRID -->
+  <div class="dash-main-grid{{ ' dash-single' if not feeds }}">
+
+    <!-- LEFT COLUMN -->
+    <div>
+
+      {% if setup %}
+      <!-- FIRST START: three steps to the first feed in the reader -->
+      <div class="setup-card" id="setupCard">
+        <div class="section-label"><span>{{ _("Getting started") }}</span>
+          {% if setup.has_feed %}<button type="button" class="btn btn-ghost btn-sm" onclick="try{localStorage.setItem('nk-setup-hidden-{{ current_user.user_uuid }}','1')}catch(e){};document.getElementById('setupCard').remove()"><i class="mdi mdi-close"></i> {{ _("Hide") }}</button>{% endif %}
+        </div>
+        <ol class="setup-steps">
+          <li class="{{ 'done' if setup.has_account }}">
+            <div class="setup-step-text">
+              <strong>{{ _("Connect mailbox") }}</strong>
+              <p>{{ _("Newskill reads newsletters from a mailbox via IMAP.") }} {{ _("It's best to use a separate address just for newsletters.") }}</p>
+            </div>
+            {% if setup.has_account %}<span class="setup-check"><i class="mdi mdi-check"></i> {{ _("Done") }}</span>
+            {% else %}<a href="{{ url_for('account_create') }}" class="btn btn-primary btn-sm"><i class="mdi mdi-mailbox-outline"></i> {{ _("Connect mailbox") }}</a>{% endif %}
+          </li>
+          <li class="{{ 'done' if setup.has_feed }}">
+            <div class="setup-step-text">
+              <strong>{{ _("Add your first feed") }}</strong>
+              <p>{{ _("A feed is a folder in the mailbox.") }} {{ _("A filter rule at your mail provider sorts the newsletter into this folder.") }}</p>
+            </div>
+            {% if setup.has_feed %}<span class="setup-check"><i class="mdi mdi-check"></i> {{ _("Done") }}</span>
+            {% elif setup.has_account %}<a href="{{ url_for('feed_create') }}" class="btn btn-primary btn-sm"><i class="mdi mdi-plus"></i> {{ _("Add feed") }}</a>{% endif %}
+          </li>
+          <li class="{{ 'done' if setup.has_reader }}">
+            <div class="setup-step-text">
+              <strong>{{ _("Subscribe in your feed reader") }}</strong>
+              <p>{{ _("Every feed has an RSS link to copy, and all of them together are available as OPML.") }} {{ _("If you add your reader to your profile, you subscribe with one click.") }}</p>
+            </div>
+            {% if setup.has_reader %}<span class="setup-check"><i class="mdi mdi-check"></i> {{ current_user.reader_label }}</span>
+            {% else %}<a href="{{ url_for('profile_reader') }}" class="btn btn-secondary btn-sm"><i class="mdi mdi-book-open-outline"></i> {{ _("Add reader") }}</a>{% endif %}
+          </li>
+        </ol>
+      </div>
+      {% if setup.has_feed %}<script>try { if (localStorage.getItem('nk-setup-hidden-{{ current_user.user_uuid }}')) document.getElementById('setupCard').remove(); } catch (e) {}</script>{% endif %}
+      {% endif %}
+
+      {% if activity %}
+      <!-- CHART -->
+      <div class="chart-card">
+        <div class="section-label"><span>{{ _("Activity – last 11 days") }}</span><a href="{{ url_for('stats_page') }}">{{ _("View statistics") }} <i class="mdi mdi-arrow-right"></i></a></div>
+        <div id="activityChart"></div>
+      </div>
+      {% endif %}
+
+      <!-- FEEDS -->
+      {% if feeds %}
+      <div style="margin-bottom:var(--space-5)">
+        <div class="section-label">
+          <span>{{ _("My feeds") }}</span>
+          <a href="{{ url_for('feeds_manage') }}">{{ _("Manage all") }} <i class="mdi mdi-arrow-right"></i></a>
+        </div>
+        <div class="feed-grid">
+          {% for feed in feeds %}
+          <div class="feed-card fc-{{ feed_status(feed) }}" id="dash-feed-{{ feed.id }}" data-href="{{ url_for('feed_preview', fid=feed.id) }}">
+            <a href="{{ url_for('feed_preview', fid=feed.id) }}" class="feed-card-name link-strong">{{ feed.title }}</a>
+            <div class="feed-card-meta">
+              {% if feed.group %}<span title="{{ _("Shared with the group %(name)s", name=feed.group.display_name) }}"><i class="mdi mdi-account-group-outline"></i> {{ feed.group.display_name }}</span>{% endif %}
+              {% if feed.category %}<span><i class="mdi mdi-tag-outline"></i> {{ feed.category }}</span>{% endif %}
+              <span><i class="mdi mdi-inbox-outline"></i> {{ feed.imap_folder }}</span>
+              <span><i class="mdi mdi-newspaper-variant-outline"></i> {{ feed.article_count }}</span>
+              {% if feed.last_article_at %}
+              <span title="{{ _("Latest article") }}"><i class="mdi mdi-email-arrow-left-outline"></i> {{ feed.last_article_at|local('%d.%m. %H:%M') }}</span>
+              {% endif %}
+              <span title="{{ _("Last successful fetch") }}"><i class="mdi mdi-cloud-sync-outline"></i> {{ fs.fetched_label(feed) }}</span>
+            </div>
+            {{ charts.feed_trend(feed) }}
+            <div class="feed-card-actions">
+              {{ fs.status_badge(feed) }}
+              <span style="margin-left:auto"></span>
+              {% if feed_can(feed).edit %}<a href="{{ url_for('feed_edit', fid=feed.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit") }}"><i class="mdi mdi-pencil-outline"></i></a>{% endif %}
+              <a href="{{ url_for('feed_preview', fid=feed.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Preview") }}"><i class="mdi mdi-eye-outline"></i></a>
+              <button onclick="copyText(this,'{{ feed.public_url }}')" class="btn btn-secondary btn-sm" title="{{ _("Copy RSS URL") }}"><i class="mdi mdi-rss"></i></button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+
+    {% if feeds %}
+    <!-- RIGHT COLUMN -->
+    <div>
+
+      {# Quick actions only once there are feeds; on first start the card above guides the user #}
+      <div class="side-card">
+        <div class="section-label"><span>{{ _("Quick actions") }}</span></div>
+        <div class="quick-actions">
+          <a href="{{ url_for('feed_create') }}" class="quick-action">
+            <i class="mdi mdi-plus-circle-outline qa-icon"></i>
+            <span>{{ _("Create feed") }}</span>
+            <i class="mdi mdi-chevron-right qa-arrow"></i>
+          </a>
+          <a href="{{ url_for('accounts_manage') }}" class="quick-action">
+            <i class="mdi mdi-mailbox-outline qa-icon"></i>
+            <span>{{ _("Manage mailboxes") }}</span>
+            <i class="mdi mdi-chevron-right qa-arrow"></i>
+          </a>
+          <a href="{{ url_for('feeds_opml') }}" class="quick-action">
+            <i class="mdi mdi-export-variant qa-icon"></i>
+            <span>{{ _("Export OPML") }}</span>
+            <i class="mdi mdi-chevron-right qa-arrow"></i>
+          </a>
+          <button type="button" class="quick-action" onclick="copyText(this.querySelector('span'), '{{ url_for('public_opml', user_uuid=current_user.user_uuid, _external=True) }}')">
+            <i class="mdi mdi-link-variant qa-icon"></i>
+            <span>{{ _("Copy OPML link") }}</span>
+            <i class="mdi mdi-content-copy qa-arrow"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- RECENT ARTICLES -->
+      {% if recent_articles %}
+      <div class="side-card">
+        <div class="section-label"><span>{{ _("Recent articles") }}</span></div>
+        <ul class="article-list">
+          {% for art in recent_articles %}
+          <li class="article-item">
+            <a href="{{ art.public_url }}" target="_blank">{{ art.subject or _('(no subject)') }}</a>
+            <div class="article-meta">
+              <span class="article-feed-badge">{{ art.feed.title }}</span>
+              <span>{% if art.received_at %}{{ art.received_at|local('%d.%m.') }}{% endif %}</span>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/charts.js"></script>
+<script>
+// ── CHART ─────────────────────────────────────────
+lineChart(document.getElementById('activityChart'), {{ activity | tojson }}, {height: 90, label: {{ _("Articles per day, last 11 days")|tojson }}});
+</script>
+{% endblock %}

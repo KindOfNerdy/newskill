@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ site_title }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/vendor/mdi/css/materialdesignicons.min.css">
+  <link rel="stylesheet" href="/static/vendor/fonts/webfonts.css">
+  {% if has_favicon %}<link rel="icon" href="/static/branding/favicon.png" type="image/png">
+  {% else %}<link rel="icon" href="/static/icons/favicon-32.png" type="image/png">{% endif %}
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="{{ site_title }}">
+  <meta name="theme-color" content="#0d1a11">
+  <link rel="stylesheet" href="/static/nerd-grove.css">
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% block header %}
+  <div class="header">
+    {% include "_brand.html" %}
+    <div class="header-right">
+      <nav>
+        {% if current_user %}
+          <a href="{{ url_for('dashboard') }}" class="nav-item {{ 'active' if request.endpoint == 'dashboard' }}" title="{{ _("Dashboard") }}">
+            <i class="mdi mdi-home-outline"></i><span class="nav-label">{{ _("Home") }}</span>
+          </a>
+          <a href="{{ url_for('feeds_manage') }}" class="nav-item {{ 'active' if request.endpoint in ('feeds_manage','feed_create','feed_edit','feed_preview') }}" title="{{ _("Feeds") }}">
+            <i class="mdi mdi-rss"></i><span class="nav-label">{{ _("Feeds") }}</span>
+          </a>
+          <a href="{{ url_for('accounts_manage') }}" class="nav-item {{ 'active' if 'account' in (request.endpoint or '') }}" title="{{ _("Mailboxes") }}">
+            <i class="mdi mdi-mailbox-outline"></i><span class="nav-label">{{ _("Mailboxes") }}</span>
+          </a>
+          <a href="{{ url_for('stats_page') }}" class="nav-item {{ 'active' if request.endpoint == 'stats_page' }}" title="{{ _("Statistics") }}">
+            <i class="mdi mdi-chart-box-outline"></i><span class="nav-label">{{ _("Statistics") }}</span>
+          </a>
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin_index') }}" class="nav-item {{ 'active' if 'admin' in (request.endpoint or '') }}" title="{{ _("Admin") }}">
+              <i class="mdi mdi-cog-outline"></i><span class="nav-label">{{ _("Admin") }}</span>
+            </a>
+          {% endif %}
+          <div class="nav-sep"></div>
+          <a href="{{ url_for('profile') }}" class="nav-avatar-item {{ 'active' if (request.endpoint or '').startswith('profile') }}" title="{{ _("Profile") }}">
+            <span class="nav-avatar">
+              {% if current_user.picture_url %}
+                <img src="{{ current_user.picture_url }}" alt="" style="width:100%;height:100%;border-radius:var(--radius-full);object-fit:cover">
+              {% else %}<i class="mdi mdi-account-outline"></i>{% endif %}
+            </span>
+            <span class="nav-label">{{ _("Profile") }}</span>
+          </a>
+          <a href="{{ url_for('auth_logout') }}" class="nav-item" title="{{ _("Log out") }}">
+            <i class="mdi mdi-logout"></i><span class="nav-label">{{ _("Log out") }}</span>
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth_login') }}" class="btn btn-primary"><i class="mdi mdi-login"></i> {{ _("Log in") }}</a>
+        {% endif %}
+      </nav>
+    </div>
+  </div>
+  {% endblock %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+        {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>{% block content %}{% endblock %}</main>
+  <footer>{% if footer_text %}{{ footer_text }} &mdash; {% endif %}{% if app_version_url %}<a href="{{ app_version_url }}" target="_blank" rel="noopener" class="footer-version">{{ app_version }}</a>{% else %}<span class="footer-version">{{ app_version }}</span>{% endif %}</footer>
+
+  <script>
+    const THEMES=[
+      {id:'',                name:'Green Dark',    bg:'#102015',accent:'#7cda24'},
+      {id:'theme-green-light',name:'Green Light',  bg:'#f0f2f5',accent:'#3b6d11'},
+      {id:'theme-nord',      name:'Nord',           bg:'#2e3440',accent:'#88c0d0'},
+      {id:'theme-dracula',   name:'Dracula',        bg:'#282a36',accent:'#bd93f9'},
+      {id:'theme-solarized', name:'Solarized Dark', bg:'#002b36',accent:'#268bd2'},
+      {id:'theme-catppuccin',name:'Catppuccin',     bg:'#1e1e2e',accent:'#cba6f7'},
+    ];
+    const _userTheme={{ user_theme | tojson }};
+    localStorage.removeItem("nerdGrove_light");
+    let _theme=_userTheme!==null?_userTheme:'';
+    function applyTheme(t){
+      THEMES.forEach(th=>{if(th.id)document.body.classList.remove(th.id);});
+      if(t)document.body.classList.add(t);
+      _theme=t;
+      localStorage.setItem("nerdGrove_theme",t);
+      document.querySelectorAll(".theme-swatch").forEach(s=>
+        s.classList.toggle("active",s.dataset.theme===t));
+    }
+    applyTheme(_theme);
+    const _csrf=document.querySelector('meta[name="csrf-token"]').content;
+    document.querySelectorAll("form").forEach(f=>{
+      if(!f.querySelector('[name="csrf_token"]')){
+        const h=document.createElement("input");h.type="hidden";h.name="csrf_token";h.value=_csrf;f.appendChild(h)}});
+    // Unsaved changes: forms with input fields remember whether the user changed
+    // something (real input only – fields filled by script, such as the IMAP folders, do not count).
+    // Then a hint appears at the save button and the browser asks before leaving the page.
+    (function(){
+      const dirty=new Set();
+      const editable='input:not([type=hidden]):not([type=submit]):not([type=button]),select,textarea';
+      function markDirty(e){
+        if(!e.isTrusted)return;
+        const f=e.target.closest&&e.target.closest('form[method="post"]');
+        if(!f||!e.target.matches(editable)||f.hasAttribute('data-no-unsaved')||dirty.has(f))return;
+        dirty.add(f);
+        const btn=f.querySelector('button[type=submit].btn-primary,button:not([type]).btn-primary');
+        if(btn){
+          const hint=document.createElement('span');
+          hint.className='unsaved-hint';
+          hint.innerHTML='<i class="mdi mdi-content-save-alert-outline"></i> '+{{ _("Unsaved changes")|tojson }};
+          btn.parentElement.appendChild(hint);   // at the end of the button row, does not shift anything
+        }
+      }
+      document.addEventListener('input',markDirty,true);
+      document.addEventListener('change',markDirty,true);
+      document.addEventListener('submit',e=>{dirty.delete(e.target)},true);
+      window.addEventListener('beforeunload',e=>{
+        if(dirty.size&&!window._skipUnsavedCheck){e.preventDefault();e.returnValue='';}
+      });
+    })();
+    const _origFetch=window.fetch;
+    window.fetch=(url,opts={})=>{opts.headers=opts.headers||{};opts.headers["X-CSRFToken"]=_csrf;return _origFetch(url,opts)};
+    {% if current_user and session_expires_ms %}
+    (function(){
+      let _expiresMs={{ session_expires_ms }};
+      let _timer=null;
+      let _active=false;
+      function _schedule(){
+        if(_timer)clearTimeout(_timer);
+        const d=_expiresMs-Date.now();
+        if(d>0)_timer=setTimeout(()=>{window._skipUnsavedCheck=true;location.href='/auth/logout?oidc=0'},d);
+      }
+      _schedule();
+      ['keydown','click','touchstart','scroll'].forEach(e=>
+        document.addEventListener(e,()=>{_active=true},{passive:true}));
+      setInterval(async()=>{
+        if(!_active)return;
+        _active=false;
+        try{
+          const r=await fetch('/auth/ping',{method:'POST'});
+          if(r.ok){const d=await r.json();if(d.expires_ms){_expiresMs=d.expires_ms;_schedule();}}
+        }catch(e){}
+      },2*60*1000);
+    })();
+    {% endif %}
+  </script>
+  <script>
+    // Texts for the scripts in /static (they cannot call the translation functions themselves)
+    const NK_TEXT = {{ {"copied": _("Copied!"), "address": _("Address:"),
+                        "article_one": _("{n} article"), "article_many": _("{n} articles")}|tojson }};
+  </script>
+  <script src="/static/copy.js"></script>
+  <script>
+    // Tiles with data-href are clickable as a whole; buttons, links and selected text keep their effect
+    document.addEventListener('click', e => {
+      const card = e.target.closest('[data-href]');
+      if (!card || e.target.closest('a,button,form,input,select,label') || String(window.getSelection())) return;
+      location.href = card.dataset.href;
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

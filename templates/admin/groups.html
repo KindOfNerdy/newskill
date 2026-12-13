@@ -1,0 +1,49 @@
+{% extends "admin/_layout.html" %}
+{% block title %}{{ _("Groups") }} – {{ _("Admin") }}{% endblock %}
+{% block admin_content %}
+<h1>{{ _("Groups") }}</h1>
+<p class="form-hint" style="margin-bottom:var(--space-4)">
+  {% trans %}Groups come from the <code>groups</code> claim of the login provider and are synced at every login.{% endtrans %}
+  {% if group_prefix %}{% trans prefix=group_prefix %}Only groups with the prefix <code>{{ prefix }}</code> are imported.{% endtrans %}{% else %}{% trans %}All groups are imported (<code>OIDC_GROUP_PREFIX</code> is not set).{% endtrans %}{% endif %}
+  {{ _("You assign managers on the group's page (pencil at the right of the row), admins automatically have all rights; hidden groups are not offered later when sharing.") }}
+</p>
+{% if groups %}
+<div class="table-wrap">
+<table>
+  <thead><tr>
+    <th>{{ _("Group") }}</th>
+    <th>{{ _("Members") }}</th>
+    <th class="col-hide-mobile">{{ _("Managers") }}</th>
+    <th class="col-hide-mobile">{{ _("Feeds") }}</th>
+    <th>{{ _("Status") }}</th>
+    <th></th>
+  </tr></thead>
+  <tbody>
+    {% for grp in groups %}
+    <tr>
+      <td>
+        <a href="{{ url_for('admin_group_detail', gid=grp.id) }}" class="link-strong">{{ grp.display_name }}</a>
+        {% if grp.name != grp.display_name %}<div class="font-mono" style="font-size:.75rem;color:var(--text-muted)">{{ grp.name }}</div>{% endif %}
+      </td>
+      <td>{{ grp.members|length }}</td>
+      <td class="col-hide-mobile text-sm">
+        {% for m in grp.managers %}{{ m.user.name or m.user.email }}{% if m.user.is_admin %} <span class="muted">({{ _("Admin") }})</span>{% endif %}{% if not loop.last %}, {% endif %}{% else %}<span class="muted">—</span>{% endfor %}
+      </td>
+      <td class="col-hide-mobile">{{ grp.feeds|length }}</td>
+      <td>
+        {% if not grp.members %}<span class="badge badge-red">{{ _("Orphaned") }}</span>{% endif %}
+        {% if grp.hidden %}<span class="badge badge-gray">{{ _("Hidden") }}</span>{% endif %}
+        {% if grp.members and not grp.hidden %}<span class="badge badge-green">{{ _("Active") }}</span>{% endif %}
+      </td>
+      <td class="row-actions">
+        <a href="{{ url_for('admin_group_detail', gid=grp.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit group") }}" aria-label="{{ _("Edit group %(name)s", name=grp.display_name) }}"><i class="mdi mdi-pencil-outline" aria-hidden="true"></i></a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">{% trans %}No groups yet. They are created automatically as soon as someone logs in with groups in the <code>groups</code> claim.{% endtrans %}</p>
+{% endif %}
+{% endblock %}

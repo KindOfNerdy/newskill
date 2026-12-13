@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}{{ article.subject }} – {{ site_title }}{% endblock %}
+
+{% block header %}
+<div class="header">
+  {% include "_brand.html" %}
+  {% if current_user %}
+  <div class="header-right">
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="nav-item" title="{{ _("Dashboard") }}"><i class="mdi mdi-home-outline"></i></a>
+      <a href="{{ url_for('feeds_manage') }}" class="nav-item active" title="{{ _("Feeds") }}"><i class="mdi mdi-rss"></i></a>
+      <a href="{{ url_for('accounts_manage') }}" class="nav-item" title="{{ _("Mailboxes") }}"><i class="mdi mdi-mailbox-outline"></i></a>
+      <div class="nav-sep"></div>
+      <a href="{{ url_for('profile') }}" class="nav-avatar-item" title="{{ _("Profile") }}">
+        <span class="nav-avatar">
+          {% if current_user.picture_url %}
+            <img src="{{ current_user.picture_url }}" alt="" style="width:100%;height:100%;border-radius:var(--radius-full);object-fit:cover">
+          {% else %}<i class="mdi mdi-account-outline"></i>{% endif %}
+        </span>
+      </a>
+      <a href="{{ url_for('auth_logout') }}" class="nav-item" title="{{ _("Log out") }}"><i class="mdi mdi-logout"></i></a>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block head %}
+<style>
+  main{padding:0 0 var(--space-10)}
+
+  /* ─── ARTICLE STRIP ─── */
+  .article-strip{background:var(--surface);border-bottom:1px solid var(--card-border);padding:var(--space-5) var(--space-6) var(--space-6)}
+  .article-strip-inner{max-width:800px;margin:0 auto}
+
+  .art-breadcrumb{display:flex;align-items:center;gap:var(--space-1-5);margin-bottom:var(--space-4);flex-wrap:wrap}
+  .art-breadcrumb a{color:var(--text-muted);text-decoration:none;font-size:.8125rem;font-weight:500;
+    display:flex;align-items:center;gap:var(--space-1);transition:color var(--motion-fast)}
+  .art-breadcrumb a:hover{color:var(--accent)}
+  .art-breadcrumb .sep{color:var(--text-muted);opacity:.3;font-size:.8125rem}
+
+  .article-title{font-size:1.6rem;font-weight:700;color:var(--text);line-height:1.3;
+    letter-spacing:-.02em;margin:0 0 var(--space-4);text-wrap:pretty}
+
+  .article-meta-row{display:flex;align-items:center;gap:var(--space-2-5);flex-wrap:wrap}
+  .meta-chip{display:inline-flex;align-items:center;gap:var(--space-1-5);padding:var(--space-1) var(--space-2-5);border-radius:var(--radius-sm);
+    background:var(--card-bg);border:1px solid var(--card-border);font-size:.75rem;
+    color:var(--text-muted);font-weight:500}
+  .meta-chip i{color:var(--accent);font-size:.875rem}
+  .meta-chip.sender{color:var(--highlight)}
+  .meta-chip.sender i{color:var(--highlight)}
+
+  .article-actions{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-4);flex-wrap:wrap}
+  .mode-toggle{background:none;border:1px solid var(--card-border);color:var(--text-muted);
+    border-radius:var(--radius-sm);padding:var(--space-1-5) var(--space-2-5);cursor:pointer;font-size:.8125rem;font-family:inherit;
+    display:inline-flex;align-items:center;gap:var(--space-1-5);transition:all var(--motion-fast)}
+  .mode-toggle:hover{border-color:var(--accent);color:var(--accent)}
+  .mode-toggle.active{background:var(--accent-tint);border-color:var(--accent);color:var(--accent)}
+
+  /* ─── BODY ─── */
+  .article-body-wrap{max-width:800px;margin:var(--space-7) auto;padding:0 var(--space-6)}
+
+  .article-body-box{border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-card-hover)}
+  /* Original view: deliberately shows the mail as in a mail client (white, fixed colours), independent of the theme */
+  .article-body-box.raw-mode{background:#fff}
+
+  .article-body-box.raw-mode .article-body{background:#fff;padding:var(--space-7)}
+  .article-body-box.raw-mode .article-body *:not(img):not(svg):not(video){
+    background-color:transparent!important;color:#1a1a1a!important;border-color:#ddd!important}
+  .article-body-box.raw-mode .article-body a[href]{color:#0055cc!important;text-decoration:underline!important;text-underline-offset:2px}
+  .article-body-box.raw-mode .article-body a[href]:hover{text-decoration-thickness:2px!important}
+
+  .article-body-box.app-mode{background:var(--card-bg);border:1px solid var(--card-border)}
+  .article-body-box.app-mode .article-body{padding:var(--space-7)}
+  .article-body-box.app-mode .article-body *:not(img):not(svg):not(video){
+    background-color:transparent!important;color:var(--text)!important;border-color:var(--card-border)!important}
+  .article-body-box.app-mode .article-body div[style*="background"]{background:var(--surface)!important}
+  /* Links with a[href]: must be more specific in both modes than the *:not(img):not(svg):not(video) rule */
+  .article-body-box.app-mode .article-body a[href]{color:var(--accent)!important;font-weight:inherit!important;text-decoration:underline!important;text-underline-offset:2px}
+  .article-body-box.app-mode .article-body a[href]:hover{text-decoration-thickness:2px!important}
+  .article-body-box.app-mode .article-body div[style*="border-left"]{
+    border-left-color:var(--accent)!important;background:var(--card-bg)!important}
+
+  .article-body{overflow-x:auto;width:fit-content;max-width:100%;margin:0 auto}
+  .article-body img{max-width:100%!important;height:auto!important}
+  .article-body td,.article-body th{word-break:break-word}
+
+  /* ─── NAV ─── */
+  .art-nav{max-width:800px;margin:0 auto;padding:0 var(--space-6);display:flex;
+    justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
+  .art-nav a{display:inline-flex;align-items:center;gap:var(--space-1-5);padding:var(--space-2) var(--space-3-5);border-radius:var(--radius-md);
+    background:var(--surface);border:1px solid var(--card-border);color:var(--text-muted);
+    text-decoration:none;font-size:.8125rem;font-weight:500;transition:border-color var(--motion-fast),color var(--motion-fast)}
+  .art-nav a:hover{border-color:var(--card-hover);color:var(--accent)}
+
+  .article-strip,.article-body-wrap,.art-nav{animation:pageIn var(--motion-base) ease}
+
+  @media(max-width:600px){
+    .article-title{font-size:1.2rem}
+    .article-body-box.raw-mode .article-body,
+    .article-body-box.app-mode .article-body{padding:var(--space-4)}
+    .article-body-wrap,.art-nav{padding:0 var(--space-3)}
+    .article-strip{padding:var(--space-3-5) var(--space-4) var(--space-4)}
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ARTICLE STRIP -->
+<div class="article-strip">
+  <div class="article-strip-inner">
+    <div class="art-breadcrumb">
+      {% if current_user %}
+      <a href="{{ url_for('dashboard') }}"><i class="mdi mdi-home-outline"></i> {{ _("Dashboard") }}</a>
+      <span class="sep">/</span>
+      <a href="{{ url_for('feed_preview', fid=feed.id) }}"><i class="mdi mdi-rss"></i> {{ feed.title }}</a>
+      <span class="sep">/</span>
+      {% else %}
+      <span style="color:var(--text-muted);font-size:.8125rem;display:flex;align-items:center;gap:var(--space-1)"><i class="mdi mdi-rss"></i> {{ feed.title }}</span>
+      <span class="sep">/</span>
+      {% endif %}
+      <span style="color:var(--text-muted);font-size:.8125rem;white-space:nowrap;overflow:hidden;
+        text-overflow:ellipsis;max-width:220px">{{ (article.subject or _("(no subject)"))[:40] }}{% if (article.subject or '')|length > 40 %}…{% endif %}</span>
+    </div>
+
+    <h1 class="article-title">{{ article.subject or _("(no subject)") }}</h1>
+
+    <div class="article-meta-row">
+      <span class="meta-chip sender">
+        <i class="mdi mdi-account-outline"></i>
+        {{ article.sender or _("Unknown") }}
+      </span>
+      {% if article.received_at %}
+      <span class="meta-chip">
+        <i class="mdi mdi-calendar-outline"></i>
+        {{ article.received_at|local('%d.%m.%Y %H:%M') }}
+      </span>
+      {% endif %}
+      <span class="meta-chip">
+        <i class="mdi mdi-rss"></i>
+        {{ feed.title }}
+      </span>
+    </div>
+
+    <div class="article-actions">
+      {% if current_user %}
+      <a href="{{ url_for('feed_preview', fid=feed.id) }}" class="btn btn-secondary btn-sm">
+        <i class="mdi mdi-arrow-left"></i> {{ _("Back to feed") }}
+      </a>
+      {% endif %}
+      <button id="toggleMode" type="button" class="mode-toggle active">
+        <i class="mdi mdi-email-outline"></i> {{ _("Email view") }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="article-body-wrap">
+  <div id="articleBox" class="article-body-box app-mode">
+    <div class="article-body">{{ article.body_html|safe }}</div>
+  </div>
+</div>
+
+<!-- NAV -->
+{% if prev_article or next_article %}
+<div class="art-nav">
+  {% if prev_article %}
+  <a href="{{ prev_article.public_url }}"><i class="mdi mdi-chevron-left"></i> {{ (prev_article.subject or _("(no subject)"))[:35] }}{% if (prev_article.subject or '')|length > 35 %}…{% endif %}</a>
+  {% else %}<span></span>{% endif %}
+  {% if next_article %}
+  <a href="{{ next_article.public_url }}">{{ (next_article.subject or _("(no subject)"))[:35] }}{% if (next_article.subject or '')|length > 35 %}…{% endif %} <i class="mdi mdi-chevron-right"></i></a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const _box = document.getElementById('articleBox');
+const _btn = document.getElementById('toggleMode');
+let _mode = 'app';
+
+function setMode(m) {
+  _mode = m;
+  _box.className = 'article-body-box ' + (m === 'raw' ? 'raw-mode' : 'app-mode');
+  _btn.classList.toggle('active', m === 'app');
+  _btn.innerHTML = m === 'raw'
+    ? '<i class="mdi mdi-theme-light-dark"></i> ' + {{ _("App view")|tojson }}
+    : '<i class="mdi mdi-email-outline"></i> ' + {{ _("Email view")|tojson }};
+  localStorage.setItem('nerdGrove_articleMode', m);
+}
+
+_btn.addEventListener('click', () => setMode(_mode === 'raw' ? 'app' : 'raw'));
+
+// restore last used mode
+const _artMode = localStorage.getItem('nerdGrove_articleMode');
+if(_artMode) setMode(_artMode);
+</script>
+{% endblock %}

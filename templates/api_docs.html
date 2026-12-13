@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}API – {{ site_title }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/vendor/swagger-ui/swagger-ui.css">
+<style>
+  /* Adapt Swagger UI to Nerd Grove – variables only, no hex values */
+  .api-docs-wrap{max-width:960px;margin:0 auto}
+  .swagger-ui{font-family:var(--font-sans);color:var(--text)}
+  .swagger-ui .info .title,.swagger-ui .info h1,.swagger-ui .info h2,.swagger-ui .info h3,
+  .swagger-ui .info p,.swagger-ui .info li,.swagger-ui .info table,
+  .swagger-ui .opblock-tag,.swagger-ui .opblock .opblock-summary-description,
+  .swagger-ui .opblock .opblock-summary-path,.swagger-ui .opblock .opblock-summary-operation-id,
+  .swagger-ui .opblock-description-wrapper p,.swagger-ui .opblock-external-docs-wrapper p,
+  .swagger-ui .opblock .opblock-section-header h4,.swagger-ui .tab li,
+  .swagger-ui .parameter__name,.swagger-ui .parameter__type,.swagger-ui .parameter__in,
+  .swagger-ui .parameter__extension,.swagger-ui .parameter__deprecated,
+  .swagger-ui table thead tr td,.swagger-ui table thead tr th,
+  .swagger-ui .response-col_status,.swagger-ui .response-col_links,.swagger-ui .responses-inner h4,
+  .swagger-ui .responses-inner h5,.swagger-ui .response-col_description__inner p,
+  .swagger-ui .renderedMarkdown p,.swagger-ui label,.swagger-ui .btn,
+  .swagger-ui section.models h4,.swagger-ui .model-title,.swagger-ui .model,
+  .swagger-ui .prop-type,.swagger-ui .prop-format,.swagger-ui .model .property.primitive,
+  .swagger-ui .scheme-container .schemes>label,.swagger-ui .servers>label,
+  .swagger-ui .dialog-ux .modal-ux-header h3,.swagger-ui .dialog-ux .modal-ux-content p,
+  .swagger-ui .dialog-ux .modal-ux-content h4{color:var(--text)}
+  .swagger-ui .info .title small{background:var(--accent-dim)}
+  .swagger-ui .info .title small pre{color:var(--btn-text)}
+  .swagger-ui a,.swagger-ui .info a{color:var(--link)}
+  .swagger-ui .scheme-container{background:var(--surface);box-shadow:none;
+    border:1px solid var(--card-border);border-radius:var(--radius-md)}
+  .swagger-ui .opblock-tag{border-bottom-color:var(--card-border)}
+  .swagger-ui .opblock,.swagger-ui .opblock.opblock-get,.swagger-ui .opblock.opblock-post{
+    background:var(--surface);border-color:var(--card-border);box-shadow:none}
+  .swagger-ui .opblock.is-open{border-color:var(--card-hover)}
+  .swagger-ui .opblock-tag svg,.swagger-ui .opblock-tag button svg{fill:var(--text-muted)}
+  .swagger-ui .opblock .opblock-summary{border-color:var(--card-border)}
+  .swagger-ui .opblock.opblock-get .opblock-summary-method{background:var(--accent-dim)}
+  .swagger-ui .opblock.opblock-post .opblock-summary-method{background:var(--highlight)}
+  .swagger-ui .opblock .opblock-summary-method{color:var(--btn-text)}
+  .swagger-ui .opblock .opblock-section-header{background:var(--card-bg);box-shadow:none}
+  .swagger-ui .opblock-body pre.microlight,.swagger-ui .highlight-code>.microlight,
+  .swagger-ui .model-box,.swagger-ui section.models,.swagger-ui section.models .model-container{
+    background:var(--bg)!important;border-color:var(--card-border);font-family:var(--font-mono)}
+  .swagger-ui section.models .model-container:hover{background:var(--card-bg)!important}
+  .swagger-ui input[type=text],.swagger-ui select,.swagger-ui textarea{
+    background:var(--bg);color:var(--text);border:1px solid var(--card-border)}
+  .swagger-ui .btn{border-color:var(--card-border);background:transparent;box-shadow:none}
+  .swagger-ui .btn.authorize{color:var(--accent);border-color:var(--accent)}
+  .swagger-ui .btn.authorize svg,.swagger-ui .authorization__btn svg,.swagger-ui .expand-operation svg,
+  .swagger-ui .opblock-control-arrow svg,.swagger-ui .models-control svg,.swagger-ui .model-toggle:after{fill:var(--text-muted)}
+  .swagger-ui .btn.execute{background:var(--accent);border-color:var(--accent);color:var(--btn-text)}
+  .swagger-ui .btn.cancel{color:var(--danger);border-color:var(--danger)}
+  .swagger-ui .dialog-ux .modal-ux{background:var(--surface);border-color:var(--card-border)}
+  .swagger-ui .dialog-ux .modal-ux-header{border-bottom-color:var(--card-border)}
+  .swagger-ui .dialog-ux .modal-ux-header .close-modal svg{fill:var(--text)}
+  .swagger-ui .response-col_status .response-undocumented,.swagger-ui .parameter__name.required:after{color:var(--danger)}
+  .swagger-ui table tbody tr td,.swagger-ui .responses-inner{border-color:var(--card-border)}
+  .swagger-ui .markdown code,.swagger-ui .renderedMarkdown code{background:var(--card-bg);color:var(--accent);
+    font-family:var(--font-mono)}
+  .swagger-ui .loading-container .loading:after{color:var(--text-muted)}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="api-docs-wrap">
+  <div id="swagger-ui"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/vendor/swagger-ui/swagger-ui-bundle.js"></script>
+<script>
+  SwaggerUIBundle({
+    url: "/static/openapi.yaml",
+    dom_id: "#swagger-ui",
+    deepLinking: true,
+    persistAuthorization: false,
+    tryItOutEnabled: false,
+    defaultModelsExpandDepth: 0,
+    validatorUrl: null,
+  });
+</script>
+{% endblock %}

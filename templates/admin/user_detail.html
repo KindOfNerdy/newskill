@@ -1,0 +1,133 @@
+{% extends "admin/_layout.html" %}
+{% block title %}{{ u.name or u.email }} – {{ _("Admin") }}{% endblock %}
+{% block admin_content %}
+{% import "_feed_status.html" as fs %}
+  <nav class="breadcrumb" aria-label="{{ _("Back") }}">
+    <a href="{{ url_for('admin_users') }}"><i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ _("Users") }}</a>
+  </nav>
+  <h1>{{ u.name or u.email }}</h1>
+
+  <div style="display:flex;gap:var(--space-2-5);flex-wrap:wrap;margin-bottom:var(--space-6)">
+    {% if u.id != g.user.id %}
+    <button class="btn {{ 'btn-danger' if u.is_active else 'btn-primary' }}"
+      id="activeBtn" onclick="toggleActive()">
+      {{ _('Disable') if u.is_active else _('Enable') }}
+    </button>
+    {% if u.feeds %}
+    <button class="btn btn-secondary" id="feedsBtn" onclick="toggleFeeds()">
+      {{ _('Pause all feeds') if u.feeds|selectattr('is_active')|list else _('Activate all feeds') }}
+    </button>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin_user_delete', uid=u.id) }}"
+      onsubmit="return confirm({{ _("Delete %(email)s and all feeds permanently?", email=u.email).unescape()|tojson|forceescape }})" style="margin:0">
+      <button class="btn btn-delete"><i class="mdi mdi-delete-outline"></i></button>
+    </form>
+    {% endif %}
+    {% if u.api_token %}
+    <form method="post" action="{{ url_for('admin_user_revoke_api_token', uid=u.id) }}"
+      onsubmit="return confirm({{ _("Invalidate the API token of %(email)s? Automations using this token will stop working afterwards.", email=u.email).unescape()|tojson|forceescape }})" style="margin:0">
+      <button class="btn btn-secondary"><i class="mdi mdi-key-remove"></i> {{ _("Reset API token") }}</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--space-4);margin-bottom:var(--space-6)">
+    <div class="card">
+      <div class="card-title">{{ _("Profile") }}</div>
+      <table class="text-sm">
+        <tr><td class="kv-key">{{ _("Name") }}</td><td>{{ u.name or '—' }}</td></tr>
+        <tr><td class="kv-key">{{ _("Email") }}</td><td>{{ u.email }}</td></tr>
+        <tr><td class="kv-key">UUID</td><td class="font-mono" style="word-break:break-all">{{ u.user_uuid }}</td></tr>
+        <tr><td class="kv-key">{{ _("Registered") }}</td><td>{{ u.created_at|local('%d.%m.%Y %H:%M') }}</td></tr>
+        <tr><td class="kv-key">{{ _("Role") }}</td>
+          <td><span id="roleBadge" class="badge {{ 'badge-orange' if u.is_admin else 'badge-gray' }}">{{ _('Admin') if u.is_admin else _('User') }}</span></td></tr>
+        <tr><td class="kv-key">{{ _("Status") }}</td>
+          <td><span id="statusBadge" class="badge {{ 'badge-green' if u.is_active else 'badge-red' }}">{% if u.is_active %}<i class="mdi mdi-check-circle"></i> {{ _("Active") }}{% else %}<i class="mdi mdi-cancel"></i> {{ _("Disabled") }}{% endif %}</span></td></tr>
+        <tr><td style="vertical-align:top" class="kv-key">{{ _("Groups") }}</td>
+          <td>{% if u.memberships %}<div class="chip-list">{% for m in u.memberships|sort(attribute='group.display_name') %}
+            <a href="{{ url_for('admin_group_detail', gid=m.group.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Open group %(name)s", name=m.group.display_name) }}">
+              <i class="mdi mdi-account-group-outline" aria-hidden="true"></i>{{ m.group.display_name }}
+              {% if u.is_admin %}<span class="badge badge-orange">{{ _("Admin") }}</span>{% elif m.is_manager %}<span class="badge badge-orange">{{ _("Manager") }}</span>{% endif %}
+            </a>{% endfor %}</div>
+          {% else %}<span class="muted">—</span>{% endif %}</td></tr>
+        <tr><td class="kv-key">{{ _("API token") }}</td>
+          <td>{% if u.api_token %}<span class="font-mono">••••{{ u.api_token_hint or '' }}</span>{% else %}<span class="muted">{{ _("none") }}</span>{% endif %}</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">{{ _("Statistics") }}</div>
+      <div class="stats" style="margin:0;gap:var(--space-2-5)">
+        <div class="stat-card"><div class="stat-value">{{ u.feeds|length }}</div><div class="stat-label">{{ _("Feeds") }}</div></div>
+        <div class="stat-card"><div class="stat-value">{{ u.feeds|selectattr('is_active')|list|length }}</div><div class="stat-label">{{ _("Active feeds") }}</div></div>
+        <div class="stat-card"><div class="stat-value">{{ total_articles }}</div><div class="stat-label">{{ _("Articles") }}</div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>{{ _("Internal note") }}</h2>
+  <form method="post" action="{{ url_for('admin_user_note', uid=u.id) }}" style="margin-bottom:var(--space-7)">
+    <div class="form-group" style="margin-bottom:var(--space-2)">
+      <textarea name="note" rows="3" maxlength="500" style="resize:vertical">{{ u.note or '' }}</textarea>
+      <p class="form-hint">{{ _("Max. 500 characters. Only visible to admins.") }}</p>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ _("Save note") }}</button>
+  </form>
+
+  <h2>{{ _("Apprise tag") }}</h2>
+  <form method="post" action="{{ url_for('admin_user_apprise_tag', uid=u.id) }}" style="margin-bottom:var(--space-7)">
+    <div class="form-group" style="margin-bottom:var(--space-2)">
+      <input type="text" name="apprise_tag" value="{{ u.apprise_tag or '' }}" maxlength="128">
+      <p class="form-hint">{{ _("Apprise tag for notifications about this user's automatically paused feeds. Empty = no notifications.") }}</p>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ _("Save tag") }}</button>
+  </form>
+
+  <h2>{{ _("Feeds") }} <span id="feedsLabel" style="font-size:.875rem;font-weight:400;color:var(--text-muted)">({{ u.feeds|length }})</span></h2>
+  {% if u.feeds %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr>
+      <th>{{ _("Title") }}</th>
+      <th class="col-hide-mobile">{{ _("Mailbox") }}</th>
+      <th>{{ _("Articles") }}</th>
+      <th class="col-hide-mobile">{{ _("Last fetch") }}</th>
+      <th>{{ _("Status") }}</th>
+    </tr></thead>
+    <tbody>
+      {% for f in u.feeds %}
+      <tr>
+        <td>
+          <a href="{{ url_for('feed_edit', fid=f.id) }}">{{ f.title }}</a>
+          <div class="col-detail-mobile cell-sub">{{ f.display_account }}</div>
+        </td>
+        <td class="col-hide-mobile text-label">{{ f.display_account }}</td>
+        <td>{{ f.article_count }}</td>
+        <td class="col-hide-mobile text-label">
+          {% if f.last_fetched %}{{ f.last_fetched|local('%d.%m.%Y %H:%M') }}{% else %}—{% endif %}</td>
+        <td>
+          {{ fs.status_badge(f) }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">{{ _("No feeds available.") }}</p>
+  {% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+const uid = {{ u.id }};
+async function toggleActive(){
+  const r=await fetch(`/admin/users/${uid}/toggle-active`,{method:'POST'});
+  const d=await r.json();if(d.error)return alert(d.error);
+  document.getElementById('statusBadge').className=`badge ${d.active?'badge-green':'badge-red'}`;
+  document.getElementById('statusBadge').innerHTML=d.active?'<i class="mdi mdi-check-circle"></i> '+{{ _("Active")|tojson }}:'<i class="mdi mdi-cancel"></i> '+{{ _("Disabled")|tojson }};
+  document.getElementById('activeBtn').className=`btn ${d.active?'btn-danger':'btn-primary'}`;
+  document.getElementById('activeBtn').textContent=d.active?{{ _("Disable")|tojson }}:{{ _("Enable")|tojson }}}
+async function toggleFeeds(){
+  const r=await fetch(`/admin/users/${uid}/toggle-feeds`,{method:'POST'});
+  if(r.ok)location.reload()}
+</script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Mailboxes") }} – {{ site_title }}{% endblock %}
+
+{% block head %}
+<style>
+
+  .acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:var(--space-3-5)}
+  .acc-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);
+    padding:var(--space-5);display:flex;flex-direction:column;gap:var(--space-3);
+    transition:border-color var(--motion-fast),transform var(--motion-fast),box-shadow var(--motion-fast)}
+  .acc-card:hover{border-color:var(--card-hover);transform:translateY(-2px);box-shadow:var(--shadow-card-hover)}
+  .acc-card-name{font-size:1rem;font-weight:700;color:var(--accent);letter-spacing:-.01em}
+  .acc-card-meta{display:flex;flex-direction:column;gap:var(--space-1-5)}
+  .acc-meta-row{display:flex;align-items:center;gap:var(--space-1-5);font-size:.8125rem;color:var(--text-muted)}
+  .acc-meta-row i{color:var(--accent);opacity:.6;font-size:.875rem;flex-shrink:0}
+  .acc-meta-row span{font-family:var(--font-mono);font-size:.75rem;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acc-card-footer{display:flex;align-items:center;gap:var(--space-1-5);padding-top:var(--space-2-5);
+    border-top:1px solid var(--card-border)}
+  /* Badge pattern from Nerd Grove (like .badge-green / .badge-orange) */
+  .acc-feeds-badge,.default-badge{border-radius:var(--radius-xs);padding:var(--space-0-5) var(--space-1-5);
+    font-size:.75rem;font-weight:600;display:inline-flex;align-items:center;gap:var(--space-0-5)}
+  .acc-feeds-badge{background:var(--accent-tint-status);color:var(--accent)}
+  .default-badge{background:var(--highlight-tint);color:var(--highlight)}
+
+  @media(max-width:600px){.acc-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <div class="page-header">
+    <h1 class="page-title">{{ _("Mailboxes") }}</h1>
+    <a href="{{ url_for('account_create') }}" class="btn btn-primary"><i class="mdi mdi-plus"></i> {{ _("New mailbox") }}</a>
+  </div>
+  <p class="page-intro">{{ _("Newskill reads the newsletters from these mailboxes via IMAP. You create feeds on their folders.") }}</p>
+
+  {% if accounts %}
+  <div class="acc-grid">
+    {% for acc in accounts %}
+    <div class="acc-card" data-href="{{ url_for('account_edit', aid=acc.id) }}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-2)">
+        <a href="{{ url_for('account_edit', aid=acc.id) }}" class="acc-card-name link-strong">{{ acc.name }}</a>
+        {% if acc.group %}
+        <span class="badge badge-gray" title="{{ _("Group mailbox") }}"><i class="mdi mdi-account-group-outline"></i> {{ acc.group.display_name }}</span>
+        {% elif acc.is_default %}
+        <span class="default-badge"><i class="mdi mdi-star" style="font-size:.75rem"></i> {{ _("Default") }}</span>
+        {% endif %}
+      </div>
+      <div class="acc-card-meta">
+        <div class="acc-meta-row"><i class="mdi mdi-server-outline"></i><span>{{ acc.imap_host }}:{{ acc.imap_port }}</span></div>
+        <div class="acc-meta-row"><i class="mdi mdi-account-outline"></i><span>{{ acc.imap_user }}</span></div>
+        <div class="acc-meta-row"><i class="mdi mdi-timer-outline"></i>
+          <span>{% if acc.fetch_interval == 900 %}{{ _("Every 15 minutes") }}
+          {% elif acc.fetch_interval == 1800 %}{{ _("Every half hour") }}
+          {% elif acc.fetch_interval == 3600 %}{{ _("Hourly") }}
+          {% elif acc.fetch_interval == 7200 %}{{ _("Every 2 hours") }}
+          {% else %}{{ ngettext("%(num)d minute", "%(num)d minutes", acc.fetch_interval // 60) }}{% endif %}</span>
+        </div>
+      </div>
+      <div class="acc-card-footer">
+        <span class="acc-feeds-badge"><i class="mdi mdi-rss" style="font-size:.75rem"></i> {{ ngettext("%(num)d feed", "%(num)d feeds", acc.feeds|length) }}</span>
+        <div style="margin-left:auto;display:flex;gap:var(--space-1-5)">
+          <a href="{{ url_for('account_edit', aid=acc.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit mailbox") }}" aria-label="{{ _("Edit mailbox %(name)s", name=acc.name) }}"><i class="mdi mdi-pencil-outline"></i></a>
+          <form method="post" action="{{ url_for('account_delete', aid=acc.id) }}"
+            onsubmit="return confirm({{ _("Delete mailbox?")|tojson|forceescape }})" style="display:contents">
+            <button class="btn btn-delete btn-sm" title="{{ _("Delete mailbox") }}" aria-label="{{ _("Delete mailbox %(name)s", name=acc.name) }}"><i class="mdi mdi-delete-outline"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon"><i class="mdi mdi-email-outline"></i></div>
+    <p>{{ _("No mailboxes created yet.") }}</p>
+    <a href="{{ url_for('account_create') }}" class="btn btn-primary" style="margin-top:var(--space-3)">{{ _("Add your first mailbox") }}</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

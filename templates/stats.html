@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Statistics") }} – {{ site_title }}{% endblock %}
+
+{% block head %}
+<style>
+  .range-form{display:contents}
+  .range-field{display:inline-flex;align-items:center;gap:var(--space-1-5);margin:0;font-size:.8125rem;color:var(--text-muted);font-weight:600}
+  .stats-feed{color:var(--accent);font-weight:600;text-decoration:none}
+  .stats-feed:hover{text-decoration:underline}
+  .stats-table td.num{font-variant-numeric:tabular-nums}
+  .stats-table .spark-cell{width:160px;min-width:120px}
+
+  /* Heatmap weekday × hour: intensity via color-mix from the accent */
+  .heatmap{display:grid;grid-template-columns:28px repeat(24,minmax(14px,1fr));gap:3px;min-width:560px;font-size:.6875rem;color:var(--text-muted)}
+  .heatmap .hm-cell{height:20px;border-radius:var(--radius-2xs);background:var(--surface);border:1px solid var(--card-border)}
+  .heatmap .hm-cell.has{border-color:transparent}
+  .heatmap .hm-cell.is-hover{outline:2px solid var(--text);outline-offset:1px}
+  .heatmap .hm-day{display:flex;align-items:center;font-weight:600}
+  .heatmap .hm-hour{text-align:center}
+  .heat-legend{display:flex;align-items:center;gap:var(--space-1-5);margin-top:var(--space-3);font-size:.6875rem;color:var(--text-muted)}
+  .heat-legend .hm-cell{width:12px;height:12px;border-radius:var(--radius-2xs)}
+</style>
+{% endblock %}
+
+{% block content %}
+{% import "_feed_status.html" as fs %}
+{% import "_charts.html" as charts %}
+{% set range_q = 'start=' ~ start.isoformat() ~ '&end=' ~ end.isoformat() %}
+<div class="container">
+
+  <div class="page-header">
+    <h1 class="page-title">{{ _("Statistics") }}</h1>
+  </div>
+
+  <div class="stats-mini">
+    <div class="stat-pill"><span class="val">{{ n_total }}</span><span class="lbl">{{ _("Articles in period") }}</span></div>
+    <div class="stat-pill"><span class="val">{{ per_week }}</span><span class="lbl">{{ _("Avg. per week") }}</span></div>
+    <div class="stat-pill"><span class="val">{{ n_with_articles }}</span><span class="lbl">{{ ngettext("Feed with articles", "Feeds with articles", n_with_articles) }}</span></div>
+    {% if n_quiet %}
+    <div class="stat-pill has-warning" title="{{ _("Active, but no new article for at least 4 weeks") }}"><span class="val">{{ n_quiet }}</span><span class="lbl">{{ _("dormant") }}</span></div>
+    {% endif %}
+  </div>
+
+  <!-- FILTER: quick selection, custom period, groups -->
+  <div class="toolbar">
+    {% for name, s, e, active in presets %}
+    <a href="?start={{ s.isoformat() }}&end={{ e.isoformat() }}&group={{ group_filter }}" class="filter-btn {{ 'active' if active }}">{{ name }}</a>
+    {% endfor %}
+    <span class="toolbar-sep"></span>
+    <form method="get" class="range-form">
+      <label class="range-field">{{ _("From") }} <input type="date" name="start" value="{{ start.isoformat() }}" max="{{ today.isoformat() }}" required></label>
+      <label class="range-field">{{ _("To") }} <input type="date" name="end" value="{{ end.isoformat() }}" max="{{ today.isoformat() }}" required></label>
+      <input type="hidden" name="group" value="{{ group_filter }}">
+      <button class="btn btn-secondary btn-sm"><i class="mdi mdi-check"></i> {{ _("Apply") }}</button>
+    </form>
+    {% if my_groups %}
+    <span class="toolbar-sep"></span>
+    <a href="?{{ range_q }}" class="filter-btn {{ 'active' if not group_filter }}">{{ _("All groups") }}</a>
+    <a href="?{{ range_q }}&group=private" class="filter-btn {{ 'active' if group_filter == 'private' }}"><i class="mdi mdi-lock-outline"></i> {{ _("Private") }}</a>
+    {% for grp in my_groups %}
+    <a href="?{{ range_q }}&group={{ grp.group_uuid }}" class="filter-btn {{ 'active' if group_filter == grp.group_uuid }}"><i class="mdi mdi-account-group-outline"></i> {{ grp.display_name }}</a>
+    {% endfor %}
+    {% endif %}
+  </div>
+
+  {% if table %}
+  <div class="chart-card">
+    <div class="section-label"><span>{{ _("Articles per %(unit)s", unit=unit_label) }} – {{ range_label }}</span></div>
+    <div id="statsChart"></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="section-label"><span>{{ _("Feeds compared") }}</span></div>
+    <div class="table-wrap">
+      <table class="stats-table">
+        <thead><tr>
+          <th>{{ _("Feed") }}</th><th>{{ _("Articles") }} <i class="mdi mdi-arrow-down"></i></th><th>{{ _("Avg. interval") }}</th><th>{{ _("Last article") }}</th>
+          <th>{{ _("Trend") }}</th><th>{{ _("Status") }}</th>
+        </tr></thead>
+        <tbody>
+        {% for r in table %}
+          <tr>
+            <td><a href="{{ url_for('feed_preview', fid=r.feed.id) }}" class="stats-feed">{{ r.feed.title }}</a></td>
+            <td class="num">{{ r.count }}</td>
+            <td>{{ r.gap }}</td>
+            <td>
+              {%- if r.last -%}
+              <span class="{{ 'text-highlight' if r.quiet }}">{{ r.last|local('%d.%m.%Y') }}{% if r.quiet %} · {{ ngettext("nothing for %(num)d week", "nothing for %(num)d weeks", r.idle_weeks) }}{% endif %}</span>
+              {%- else %}<span class="muted">–</span>{% endif -%}
+            </td>
+            <td class="spark-cell">{{ charts.sparkline_svg(r.series, size='sm', label=_("Articles per %(unit)s", unit=unit_label) ~ ': ' ~ r.series|join(', ')) }}</td>
+            <td>{{ fs.status_badge(r.feed) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="chart-card" id="heatCard">
+    <div class="section-label"><span>{{ _("When do the newsletters arrive?") }}</span></div>
+    <div class="table-wrap">
+      <div class="heatmap" role="img" aria-label="{{ _("Articles by weekday and time of day") }}">
+        <span></span>
+        {% for h in range(24) %}<span class="hm-hour">{{ h if h % 3 == 0 else '' }}</span>{% endfor %}
+        {% for row in heat %}
+          <span class="hm-day">{{ weekdays[loop.index0] }}</span>
+          {% set day = weekdays[loop.index0] %}
+          {% for n in row %}
+            {% set pct = (15 + 85 * n / heat_max)|round|int if n and heat_max else 0 %}
+            <span class="hm-cell {{ 'has' if n }}" data-title="{{ _("%(day)s, %(start)s:00–%(end)s:00", day=day, start=loop.index0, end=loop.index0 + 1) }}" data-count="{{ n }}"
+              {%- if n %} style="background:color-mix(in srgb,var(--accent) {{ pct }}%,var(--surface))"{% endif %}></span>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+    <div class="heat-legend">
+      <span>{{ _("less") }}</span>
+      {% for pct in (15, 43, 72, 100) %}<span class="hm-cell" style="background:color-mix(in srgb,var(--accent) {{ pct }}%,var(--surface))"></span>{% endfor %}
+      <span>{{ _("more") }}</span>
+      <span class="muted">· {{ _("local time") }}</span>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon"><i class="mdi mdi-chart-box-outline"></i></div>
+    <p>{% if group_filter %}{{ _("No feeds for this filter.") }}{% else %}{{ _("No feeds created yet.") }}{% endif %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/charts.js"></script>
+<script>
+lineChart(document.getElementById('statsChart'), {{ chart | tojson }}, {height: 200, label: {{ _("Articles per %(unit)s", unit=unit_label)|tojson }}});
+heatmapTips(document.getElementById('heatCard'));
+</script>
+{% endblock %}

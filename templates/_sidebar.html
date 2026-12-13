@@ -1,0 +1,6 @@
+{# Sidebar entry (Nerd Grove "sidebar" pattern) #}
+{% macro sidebar_item(href, icon, text, active=False) -%}
+<a class="sidebar-item{{ ' active' if active }}" href="{{ href }}"{% if active %} aria-current="page"{% endif %}>
+  <i class="mdi {{ icon }}" aria-hidden="true"></i>{{ text }}
+</a>
+{%- endmacro %}

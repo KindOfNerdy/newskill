@@ -1,0 +1,19 @@
+{# "Test connection" button in create/edit mailbox; expects #imap-result in the form #}
+<script>
+async function testImap(btn){
+  const f=btn.closest('form');
+  const data=new FormData();
+  data.append('imap_host',f.querySelector('[name=imap_host]').value);
+  data.append('imap_port',f.querySelector('[name=imap_port]').value);
+  data.append('imap_user',f.querySelector('[name=imap_user]').value);
+  data.append('imap_pass',f.querySelector('[name=imap_pass]').value||'');
+  const aid=f.querySelector('[name=account_id]');
+  if(aid)data.append('account_id',aid.value);   // when editing: empty password = the stored one
+  btn.disabled=true;btn.innerHTML='<i class="mdi mdi-loading mdi-spin"></i> '+{{ _("Testing…")|tojson }};
+  const r=await fetch('/accounts/test-imap',{method:'POST',body:data});
+  const d=await r.json();
+  const res=document.getElementById('imap-result');
+  res.style.color=d.ok?'var(--accent)':'var(--danger)';
+  res.textContent=d.ok?'✓ '+{{ _("Connection successful")|tojson }}:'✗ '+d.error;
+  btn.disabled=false;btn.innerHTML={{ _("Test connection")|tojson }}}
+</script>

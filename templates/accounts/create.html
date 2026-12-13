@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Add mailbox") }} – {{ site_title }}{% endblock %}
+{% block content %}
+<div class="container container-sm">
+  <h1>{{ _("New mailbox") }}</h1>
+  <p class="page-intro">{{ _("Newskill reads newsletters from this mailbox via IMAPS (encrypted). It marks fetched mails as read and deletes nothing. Ideally, use a separate address just for newsletters.") }}</p>
+  <form method="post">
+    <div class="form-group">
+      <label>{{ _("Name") }}</label>
+      <input type="text" name="name" placeholder="{{ _("e.g. My Gmail") }}" required>
+      <p class="form-hint">{{ _("Display name shown for selection when creating feeds.") }}</p>
+    </div>
+    <div class="form-group">
+      <label>{{ _("IMAP host") }}</label>
+      <input type="text" name="imap_host" placeholder="imap.example.com" required>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>{{ _("Port") }}</label>
+        <input type="number" name="imap_port" value="993">
+        <p class="form-hint">{{ _("IMAPS, usually 993") }}</p>
+      </div>
+      <div class="form-group">
+        <label>{{ _("Username") }}</label>
+        <input type="text" name="imap_user" placeholder="user@example.com" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>{{ _("Password") }}</label>
+      <input type="password" name="imap_pass" required>
+      <p class="form-hint">{{ _("Stored encrypted.") }} {{ _("Gmail, Outlook, GMX and others usually require an app password instead of your regular one.")|forceescape }}</p>
+    </div>
+    {% if groups %}
+    <div class="form-group">
+      <label>{{ _("Visibility") }}</label>
+      <select name="group_id">
+        <option value="">{{ _("Private – only me") }}</option>
+        {% for grp in groups %}<option value="{{ grp.id }}">{{ _("Group %(name)s", name=grp.display_name) }}</option>{% endfor %}
+      </select>
+      <p class="form-hint">{{ _("A group mailbox is visible only to the group's managers and admins. Feeds on it always belong to the group.") }}</p>
+    </div>
+    {% endif %}
+    <div class="form-group">
+      <label>{{ _("Fetch interval") }}</label>
+      <select name="fetch_interval">
+        <option value="900">{{ _("Every 15 minutes") }}</option>
+        <option value="1800">{{ _("Every half hour") }}</option>
+        <option value="3600">{{ _("Hourly") }}</option>
+        <option value="7200">{{ _("Every 2 hours") }}</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:var(--space-2-5);margin-top:var(--space-2);flex-wrap:wrap">
+      <button type="submit" class="btn btn-primary">{{ _("Add mailbox") }}</button>
+      <button type="button" class="btn btn-secondary" onclick="testImap(this)">{{ _("Test connection") }}</button>
+      <a href="{{ url_for('accounts_manage') }}" class="btn btn-secondary">{{ _("Cancel") }}</a>
+    </div>
+    <p id="imap-result" style="margin-top:var(--space-2-5);font-size:.875rem"></p>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+{% include "accounts/_test_imap.html" %}
+{% endblock %}

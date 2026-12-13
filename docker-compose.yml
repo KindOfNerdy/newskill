@@ -1,0 +1,12 @@
+services:
+  newskill:
+    build: .
+    image: ghcr.io/kindofnerdy/newskill:latest
+    container_name: newskill
+    restart: unless-stopped
+    ports:
+      - "8236:8000"
+    volumes:
+      - ./data:/data
+    env_file:
+      - .env

@@ -1,0 +1,48 @@
+{% extends "profile/_layout.html" %}
+{% block profile_content %}
+  <!-- Hero -->
+  <div class="profile-hero">
+    <div class="profile-avatar">
+      {% if current_user.picture_url %}
+        <img src="{{ current_user.picture_url }}" alt="">
+      {% else %}
+        <i class="mdi mdi-account-outline"></i>
+      {% endif %}
+    </div>
+    <div>
+      <div class="profile-name">{{ current_user.name or current_user.email }}</div>
+      <div class="profile-email">{{ current_user.email }}</div>
+      {% if current_user.is_admin %}
+        <span class="badge badge-orange" style="margin-top:var(--space-1-5)"><i class="mdi mdi-shield-account-outline"></i> {{ _("Admin") }}</span>
+      {% endif %}
+      <div class="profile-since">
+        <i class="mdi mdi-calendar-outline"></i>
+        {{ _("Member since %(date)s", date=current_user.created_at|local('%d.%m.%Y')) }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats (only zeros without feeds) -->
+  {% if feed_count %}
+  <div class="profile-stats">
+    <div class="profile-stat">
+      <div class="profile-stat-val">{{ feed_count }}</div>
+      <div class="profile-stat-lbl">{{ _("Feeds") }}</div>
+    </div>
+    <div class="profile-stat">
+      <div class="profile-stat-val">{{ active_feeds }}</div>
+      <div class="profile-stat-lbl">{{ _("Active") }}</div>
+    </div>
+    <div class="profile-stat">
+      <div class="profile-stat-val">{{ total_articles }}</div>
+      <div class="profile-stat-lbl">{{ _("Articles") }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Notice -->
+  <div class="profile-notice">
+    <i class="mdi mdi-shield-lock-outline"></i>
+    <span>{{ _("Your account is managed via OIDC. Name and email can only be changed in the identity provider.") }}</span>
+  </div>
+{% endblock %}

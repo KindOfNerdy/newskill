@@ -1,0 +1,16 @@
+.env
+*.db
+*.db-shm
+*.db-wal
+instance/
+*_bak.html
+*.pyc
+__pycache__/
+.venv/
+*.egg-info/
+dist/
+.DS_Store
+branding/
+CLAUDE.md
+*.mo
+messages.pot
