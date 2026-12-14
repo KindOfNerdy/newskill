@@ -234,10 +234,68 @@ def test_handing_account_to_group_moves_feeds(team, login, db):
     db.GroupMember.query.filter_by(user_id=_user(db, "kim").id).first().is_manager = True
     db.db.session.commit()
     r = team["c"]["kim"].post(f"/accounts/{team['kim_acc'].id}/edit", data={
-        "name": "Postfach", "imap_host": "h", "imap_user": "u", "group_id": team["grp"].id})
+        "name": "Postfach", "imap_host": "imap.example.com", "imap_user": "kim@example.com",
+        "group_id": team["grp"].id})
     assert r.status_code == 302
     _refresh(db)
     assert {f.group_id for f in db.db.session.get(db.MailAccount, team["kim_acc"].id).feeds} == {team["grp"].id}
+
+
+# --- Stored password stays with its server ----------------------------------
+
+def _test_imap(client, acc, host="imap.example.com", user="max@example.com", pw=""):
+    with patch("imaplib.IMAP4_SSL") as imap:
+        r = client.post("/accounts/test-imap", data={
+            "account_id": acc.id, "imap_host": host, "imap_port": "993", "imap_user": user, "imap_pass": pw})
+    return r.get_json(), imap
+
+
+def test_connection_test_uses_stored_password_for_same_server(team):
+    data, imap = _test_imap(team["c"]["alex"], team["grp_acc"])
+    assert data["ok"] is True
+    imap.return_value.login.assert_called_once_with("max@example.com", "geheim")
+
+
+@pytest.mark.parametrize("change", [{"host": "evil.example"}, {"user": "other@example.com"}])
+def test_connection_test_needs_password_for_other_server(team, change):
+    data, imap = _test_imap(team["c"]["alex"], team["grp_acc"], **change)
+    assert data["ok"] is False
+    imap.assert_not_called()
+
+
+def test_connection_test_with_typed_password_may_use_any_server(team):
+    data, imap = _test_imap(team["c"]["alex"], team["grp_acc"], host="new.example", pw="typed")
+    assert data["ok"] is True
+    imap.return_value.login.assert_called_once_with("max@example.com", "typed")
+
+
+def _edit(client, acc, **form):
+    data = {"name": acc.name, "imap_host": "imap.example.com", "imap_port": "993",
+            "imap_user": "max@example.com", **form}
+    return client.post(f"/accounts/{acc.id}/edit", data=data)
+
+
+def test_edit_new_server_without_password_is_refused(team, db):
+    r = _edit(team["c"]["alex"], team["grp_acc"], imap_host="evil.example")
+    assert r.status_code == 302 and r.headers["Location"].endswith(f"/accounts/{team['grp_acc'].id}/edit")
+    _refresh(db)
+    acc = db.db.session.get(db.MailAccount, team["grp_acc"].id)
+    assert acc.imap_host == "imap.example.com" and acc.imap_pass == "geheim"
+
+
+def test_edit_new_server_with_password(team, db):
+    r = _edit(team["c"]["alex"], team["grp_acc"], imap_host="new.example", imap_pass="neu")
+    assert r.headers["Location"].endswith("/accounts")
+    _refresh(db)
+    acc = db.db.session.get(db.MailAccount, team["grp_acc"].id)
+    assert acc.imap_host == "new.example" and acc.imap_pass == "neu"
+
+
+def test_edit_same_server_keeps_password(team, db):
+    _edit(team["c"]["alex"], team["grp_acc"], name="Umbenannt")
+    _refresh(db)
+    acc = db.db.session.get(db.MailAccount, team["grp_acc"].id)
+    assert acc.name == "Umbenannt" and acc.imap_pass == "geheim"
 
 
 # --- Special cases ------------------------------------------------------------

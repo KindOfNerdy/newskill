@@ -563,6 +563,9 @@ msgstr "E-Mail-Ansicht"
 msgid "Enable"
 msgstr "Entsperren"
 
+msgid "Enter the password again when you change the server, port or user name."
+msgstr "Gib das Passwort erneut ein, wenn du Server, Port oder Benutzername änderst."
+
 msgid "Enter your IMAP credentials."
 msgstr "Trage deine IMAP-Zugangsdaten ein."
 

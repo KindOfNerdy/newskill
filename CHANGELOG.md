@@ -2,6 +2,12 @@
 
 All notable changes to Newskill. Versions before 14.0 were developed in a private repository.
 
+## [Unreleased]
+- Mailboxes: changing the server, port or user name, or testing the connection against another server, now asks for the password again
+- Connection test and folder list give up after 15 seconds instead of waiting for an unreachable server
+- Worker log lines are labelled as worker output again
+- Code split from one large `app.py` into the `newskill/` package, no change in behaviour
+
 ## [14.0]
 - Interface in English and German: follows the browser language, every user can change it under Profile › Appearance, admins set the fallback under Admin › General
 - Notifications are sent in the recipient's language

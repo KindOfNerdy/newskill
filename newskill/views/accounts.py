@@ -20,6 +20,20 @@ bp = Blueprint("accounts", __name__)
 def accounts_manage():
     return render_template("accounts/manage.html", accounts=_usable_accounts(g.user))
 
+IMAP_UI_TIMEOUT = 15  # seconds; an unreachable host must not block a web worker
+
+
+def _server_changed(account, host, port, user):
+    """The stored password only goes to the server and user it was entered for. Whoever
+    points a mailbox elsewhere has to type the password again, otherwise a group manager
+    could send the owner's password to a server of their choice."""
+    return (host, port, user) != (account.imap_host, account.imap_port, account.imap_user)
+
+
+def _password_again_text():
+    return _("Enter the password again when you change the server, port or user name.")
+
+
 @bp.route("/accounts/test-imap", methods=["POST"])
 @login_required
 @limiter.limit("10 per minute")
@@ -33,9 +47,11 @@ def account_test_imap():
     if aid and not pw:
         acc = db.session.get(MailAccount, int(aid))
         if acc and _can_manage_account(g.user, acc):
+            if _server_changed(acc, host, port, user):
+                return jsonify({"ok": False, "error": _password_again_text()})
             pw = acc.imap_pass
     try:
-        M = imaplib.IMAP4_SSL(host, port)
+        M = imaplib.IMAP4_SSL(host, port, timeout=IMAP_UI_TIMEOUT)
         M.login(user, pw)
         M.logout()
         return jsonify({"ok": True})
@@ -93,6 +109,11 @@ def account_edit(aid):
     # its feeds then belong to the group. Going back to private is not possible.
     groups = _managed_groups(g.user) if account.is_private and account.user_id == g.user.id else []
     if request.method == "POST":
+        if not request.form.get("imap_pass") and _server_changed(
+                account, request.form["imap_host"], int(request.form.get("imap_port", 993)),
+                request.form["imap_user"]):
+            flash(_password_again_text(), "error")
+            return redirect(url_for("accounts.account_edit", aid=account.id))
         if groups and request.form.get("group_id"):
             account.group_id = _form_group_id(groups)
             account.is_default = False
@@ -134,7 +155,7 @@ def account_folders(aid):
     from imapclient import IMAPClient
     account = _account_or_404(aid)
     try:
-        with IMAPClient(account.imap_host, port=account.imap_port, ssl=True) as client:
+        with IMAPClient(account.imap_host, port=account.imap_port, ssl=True, timeout=IMAP_UI_TIMEOUT) as client:
             client.login(account.imap_user, account.imap_pass)
             # list_folders() decodes modified UTF-7 names back to Unicode automatically
             raw_folders = client.list_folders()
