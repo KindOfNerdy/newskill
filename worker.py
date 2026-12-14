@@ -16,7 +16,8 @@ from newskill.models import Feed, Article, User
 from newskill.notifications import send_notification
 from newskill.settings import get_setting
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+# force: importing app has already configured logging with the web label "[app]"
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", force=True)
 log = logging.getLogger("worker")
 CHECK_INTERVAL = 60
 DEFAULT_FETCH_INTERVAL = int(os.environ.get("FETCH_INTERVAL", 900))
