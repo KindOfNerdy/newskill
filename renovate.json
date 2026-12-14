@@ -5,29 +5,22 @@
     ":dependencyDashboard"
   ],
   "timezone": "Europe/Berlin",
-  "labels": ["dependencies"],
+  "labels": [
+    "dependencies"
+  ],
   "prConcurrentLimit": 20,
   "prHourlyLimit": 0,
   "packageRules": [
     {
       "description": "All non-major updates in one weekly pull request",
-      "matchUpdateTypes": ["minor", "patch", "digest", "pin"],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin"
+      ],
       "groupName": "non-major dependencies",
       "groupSlug": "non-major"
-    },
-    {
-      "description": "Forgejo act_runner only supports node20 - keep actions/checkout on v4 there",
-      "matchManagers": ["github-actions"],
-      "matchFileNames": [".forgejo/**"],
-      "matchDepNames": ["actions/checkout"],
-      "allowedVersions": "<5"
-    },
-    {
-      "description": "Forgejo job container node:20-bookworm is pinned on purpose (act_runner)",
-      "matchManagers": ["github-actions"],
-      "matchFileNames": [".forgejo/**"],
-      "matchDepNames": ["node"],
-      "enabled": false
     }
   ]
 }
