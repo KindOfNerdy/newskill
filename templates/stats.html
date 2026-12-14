@@ -80,7 +80,7 @@
         <tbody>
         {% for r in table %}
           <tr>
-            <td><a href="{{ url_for('feed_preview', fid=r.feed.id) }}" class="stats-feed">{{ r.feed.title }}</a></td>
+            <td><a href="{{ url_for('feeds.feed_preview', fid=r.feed.id) }}" class="stats-feed">{{ r.feed.title }}</a></td>
             <td class="num">{{ r.count }}</td>
             <td>{{ r.gap }}</td>
             <td>

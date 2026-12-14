@@ -1,7 +1,8 @@
 """First start (dashboard steps, redirects), group elements only with groups, article HTML."""
 import pytest
 
-from sanitize import sanitize_html
+from newskill.sanitize import sanitize_html
+from newskill import config, settings
 
 
 def _user(db, sub):
@@ -223,7 +224,7 @@ def test_feed_image_skips_tracking_pixel(db):
 # ── Data migration ──────────────────────────────────────────
 
 def test_migration_renames_default_title_and_resanitizes(db):
-    from sanitize import SANITIZE_VERSION
+    from newskill.sanitize import SANITIZE_VERSION
     owner = db.User(oidc_sub="mig", email="mig@example.com")
     db.db.session.add(owner)
     db.db.session.commit()
@@ -236,7 +237,7 @@ def test_migration_renames_default_title_and_resanitizes(db):
     db.set_setting("sanitize_version", "1")
     db.db.session.commit()
     db.run_migrations()
-    db._settings_cache_ts = 0.0
+    settings._settings_cache_ts = 0.0
     assert db.get_setting("site_title") == "Newskill"
     assert db.get_setting("footer_text") == "Meine Instanz"          # custom text stays
     assert db.get_setting("sanitize_version") == str(SANITIZE_VERSION)
@@ -254,7 +255,7 @@ def test_migration_renames_default_title_and_resanitizes(db):
 
 def test_imap_errors_friendly():
     import socket, ssl
-    import imap_errors as ie
+    from newskill import imap_errors as ie
     from imapclient.exceptions import LoginError, IMAPClientError
     assert ie.friendly(socket.gaierror(8, "nodename nor servname provided, or not known")) == ie.HOST
     assert ie.friendly(ConnectionRefusedError(61, "Connection refused")) == ie.REFUSED
@@ -271,7 +272,7 @@ def test_imap_errors_friendly():
 def test_folder_list_error_is_friendly(login, db):
     import socket
     from unittest.mock import patch
-    import imap_errors as ie
+    from newskill import imap_errors as ie
     c = login("neu")
     acc = _account(db, _user(db, "neu"))
     with patch("imapclient.IMAPClient", side_effect=socket.gaierror(8, "nodename nor servname provided")):
@@ -313,10 +314,10 @@ def test_footer_version_link_and_empty_text(login, db, monkeypatch):
     c = login("neu")
     html = c.get("/dashboard").data.decode()
     assert '<span class="footer-version">dev</span>' in html           # no link without a repo
-    monkeypatch.setattr(db, "REPO_URL", "https://example.com/o/r")
-    monkeypatch.setattr(db, "APP_VERSION", "v13.6")
+    monkeypatch.setattr(config, "REPO_URL", "https://example.com/o/r")
+    monkeypatch.setattr(config, "APP_VERSION", "v13.6")
     assert 'href="https://example.com/o/r/releases/tag/v13.6"' in c.get("/dashboard").data.decode()
-    monkeypatch.setattr(db, "APP_VERSION", "edge-c1bbfb9")
+    monkeypatch.setattr(config, "APP_VERSION", "edge-c1bbfb9")
     assert 'href="https://example.com/o/r/commit/c1bbfb9"' in c.get("/dashboard").data.decode()
     db.set_setting("footer_text", "")
     db.db.session.commit()

@@ -143,8 +143,8 @@ def spark_range(today):
 
 def heatmap(rows, start, end, tz):
     """Articles per weekday (Mon=0) and hour in local time: 7 rows of 24 values each."""
-    grid = [[0] * 24 for _ in range(7)]
-    for _, received in rows:
+    grid = [[0] * 24 for _day in range(7)]
+    for _fid, received in rows:
         if received is None:
             continue
         t = to_local(received, tz)

@@ -21,7 +21,7 @@
         <td class="row-actions">
           <div class="row-actions-inner">
             <button type="button" class="btn btn-secondary btn-sm" title="{{ _("Copy the group's OPML link") }}"
-              onclick="copyText(this,'{{ url_for('public_group_opml', group_uuid=m.group.group_uuid, _external=True) }}')"><i class="mdi mdi-link-variant"></i> {{ _("OPML link") }}</button>
+              onclick="copyText(this,'{{ url_for('public.public_group_opml', group_uuid=m.group.group_uuid, _external=True) }}')"><i class="mdi mdi-link-variant"></i> {{ _("OPML link") }}</button>
           </div>
         </td>
       </tr>

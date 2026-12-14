@@ -4,7 +4,7 @@
 <h1>{{ _("Feed reader") }}</h1>
   <div class="profile-section">
     <div class="profile-section-title"><span>{{ _("Subscribe button") }}</span></div>
-    <form method="post" action="{{ url_for('profile_reader') }}">
+    <form method="post" action="{{ url_for('profile.profile_reader') }}">
       <div class="form-group">
         <label for="reader_name">{{ _("Reader name") }}</label>
         <input type="text" id="reader_name" name="reader_name" value="{{ reader_name }}" maxlength="64" placeholder="{{ _("e.g. FreshRSS") }}">

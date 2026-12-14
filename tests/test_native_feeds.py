@@ -5,7 +5,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from feedlinks import find_feed_links
+from newskill.feedlinks import find_feed_links
+from newskill import notifications
 
 
 def _kim(login, db):
@@ -162,7 +163,7 @@ def test_send_notification_admin_and_user_choice(login, db):
     kim.apprise_tag = "kim"
     db.set_setting("notify_apprise_url", "http://apprise/notify")
     db.db.session.commit()
-    with patch.object(db.requests, "post") as post:
+    with patch.object(notifications.requests, "post") as post:
         db.send_notification("feed_first_error", "t", "b", user=kim)
         assert not post.called                                   # user default off
         kim.notify_prefs = '{"feed_first_error": true}'

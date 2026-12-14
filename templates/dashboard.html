@@ -131,7 +131,7 @@
               <p>{{ _("Newskill reads newsletters from a mailbox via IMAP.") }} {{ _("It's best to use a separate address just for newsletters.") }}</p>
             </div>
             {% if setup.has_account %}<span class="setup-check"><i class="mdi mdi-check"></i> {{ _("Done") }}</span>
-            {% else %}<a href="{{ url_for('account_create') }}" class="btn btn-primary btn-sm"><i class="mdi mdi-mailbox-outline"></i> {{ _("Connect mailbox") }}</a>{% endif %}
+            {% else %}<a href="{{ url_for('accounts.account_create') }}" class="btn btn-primary btn-sm"><i class="mdi mdi-mailbox-outline"></i> {{ _("Connect mailbox") }}</a>{% endif %}
           </li>
           <li class="{{ 'done' if setup.has_feed }}">
             <div class="setup-step-text">
@@ -139,7 +139,7 @@
               <p>{{ _("A feed is a folder in the mailbox.") }} {{ _("A filter rule at your mail provider sorts the newsletter into this folder.") }}</p>
             </div>
             {% if setup.has_feed %}<span class="setup-check"><i class="mdi mdi-check"></i> {{ _("Done") }}</span>
-            {% elif setup.has_account %}<a href="{{ url_for('feed_create') }}" class="btn btn-primary btn-sm"><i class="mdi mdi-plus"></i> {{ _("Add feed") }}</a>{% endif %}
+            {% elif setup.has_account %}<a href="{{ url_for('feeds.feed_create') }}" class="btn btn-primary btn-sm"><i class="mdi mdi-plus"></i> {{ _("Add feed") }}</a>{% endif %}
           </li>
           <li class="{{ 'done' if setup.has_reader }}">
             <div class="setup-step-text">
@@ -147,7 +147,7 @@
               <p>{{ _("Every feed has an RSS link to copy, and all of them together are available as OPML.") }} {{ _("If you add your reader to your profile, you subscribe with one click.") }}</p>
             </div>
             {% if setup.has_reader %}<span class="setup-check"><i class="mdi mdi-check"></i> {{ current_user.reader_label }}</span>
-            {% else %}<a href="{{ url_for('profile_reader') }}" class="btn btn-secondary btn-sm"><i class="mdi mdi-book-open-outline"></i> {{ _("Add reader") }}</a>{% endif %}
+            {% else %}<a href="{{ url_for('profile.profile_reader') }}" class="btn btn-secondary btn-sm"><i class="mdi mdi-book-open-outline"></i> {{ _("Add reader") }}</a>{% endif %}
           </li>
         </ol>
       </div>
@@ -157,7 +157,7 @@
       {% if activity %}
       <!-- CHART -->
       <div class="chart-card">
-        <div class="section-label"><span>{{ _("Activity – last 11 days") }}</span><a href="{{ url_for('stats_page') }}">{{ _("View statistics") }} <i class="mdi mdi-arrow-right"></i></a></div>
+        <div class="section-label"><span>{{ _("Activity – last 11 days") }}</span><a href="{{ url_for('dashboard.stats_page') }}">{{ _("View statistics") }} <i class="mdi mdi-arrow-right"></i></a></div>
         <div id="activityChart"></div>
       </div>
       {% endif %}
@@ -167,12 +167,12 @@
       <div style="margin-bottom:var(--space-5)">
         <div class="section-label">
           <span>{{ _("My feeds") }}</span>
-          <a href="{{ url_for('feeds_manage') }}">{{ _("Manage all") }} <i class="mdi mdi-arrow-right"></i></a>
+          <a href="{{ url_for('feeds.feeds_manage') }}">{{ _("Manage all") }} <i class="mdi mdi-arrow-right"></i></a>
         </div>
         <div class="feed-grid">
           {% for feed in feeds %}
-          <div class="feed-card fc-{{ feed_status(feed) }}" id="dash-feed-{{ feed.id }}" data-href="{{ url_for('feed_preview', fid=feed.id) }}">
-            <a href="{{ url_for('feed_preview', fid=feed.id) }}" class="feed-card-name link-strong">{{ feed.title }}</a>
+          <div class="feed-card fc-{{ feed_status(feed) }}" id="dash-feed-{{ feed.id }}" data-href="{{ url_for('feeds.feed_preview', fid=feed.id) }}">
+            <a href="{{ url_for('feeds.feed_preview', fid=feed.id) }}" class="feed-card-name link-strong">{{ feed.title }}</a>
             <div class="feed-card-meta">
               {% if feed.group %}<span title="{{ _("Shared with the group %(name)s", name=feed.group.display_name) }}"><i class="mdi mdi-account-group-outline"></i> {{ feed.group.display_name }}</span>{% endif %}
               {% if feed.category %}<span><i class="mdi mdi-tag-outline"></i> {{ feed.category }}</span>{% endif %}
@@ -187,8 +187,8 @@
             <div class="feed-card-actions">
               {{ fs.status_badge(feed) }}
               <span style="margin-left:auto"></span>
-              {% if feed_can(feed).edit %}<a href="{{ url_for('feed_edit', fid=feed.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit") }}"><i class="mdi mdi-pencil-outline"></i></a>{% endif %}
-              <a href="{{ url_for('feed_preview', fid=feed.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Preview") }}"><i class="mdi mdi-eye-outline"></i></a>
+              {% if feed_can(feed).edit %}<a href="{{ url_for('feeds.feed_edit', fid=feed.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit") }}"><i class="mdi mdi-pencil-outline"></i></a>{% endif %}
+              <a href="{{ url_for('feeds.feed_preview', fid=feed.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Preview") }}"><i class="mdi mdi-eye-outline"></i></a>
               <button onclick="copyText(this,'{{ feed.public_url }}')" class="btn btn-secondary btn-sm" title="{{ _("Copy RSS URL") }}"><i class="mdi mdi-rss"></i></button>
             </div>
           </div>
@@ -207,22 +207,22 @@
       <div class="side-card">
         <div class="section-label"><span>{{ _("Quick actions") }}</span></div>
         <div class="quick-actions">
-          <a href="{{ url_for('feed_create') }}" class="quick-action">
+          <a href="{{ url_for('feeds.feed_create') }}" class="quick-action">
             <i class="mdi mdi-plus-circle-outline qa-icon"></i>
             <span>{{ _("Create feed") }}</span>
             <i class="mdi mdi-chevron-right qa-arrow"></i>
           </a>
-          <a href="{{ url_for('accounts_manage') }}" class="quick-action">
+          <a href="{{ url_for('accounts.accounts_manage') }}" class="quick-action">
             <i class="mdi mdi-mailbox-outline qa-icon"></i>
             <span>{{ _("Manage mailboxes") }}</span>
             <i class="mdi mdi-chevron-right qa-arrow"></i>
           </a>
-          <a href="{{ url_for('feeds_opml') }}" class="quick-action">
+          <a href="{{ url_for('feeds.feeds_opml') }}" class="quick-action">
             <i class="mdi mdi-export-variant qa-icon"></i>
             <span>{{ _("Export OPML") }}</span>
             <i class="mdi mdi-chevron-right qa-arrow"></i>
           </a>
-          <button type="button" class="quick-action" onclick="copyText(this.querySelector('span'), '{{ url_for('public_opml', user_uuid=current_user.user_uuid, _external=True) }}')">
+          <button type="button" class="quick-action" onclick="copyText(this.querySelector('span'), '{{ url_for('public.public_opml', user_uuid=current_user.user_uuid, _external=True) }}')">
             <i class="mdi mdi-link-variant qa-icon"></i>
             <span>{{ _("Copy OPML link") }}</span>
             <i class="mdi mdi-content-copy qa-arrow"></i>

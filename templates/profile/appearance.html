@@ -13,7 +13,7 @@
   <!-- Language -->
   <div class="profile-section">
     <div class="profile-section-title"><span>{{ _("Language") }}</span></div>
-    <form method="post" action="{{ url_for('profile_language') }}" style="display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap">
+    <form method="post" action="{{ url_for('profile.profile_language') }}" style="display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap">
       <select name="language" style="max-width:280px">
         <option value="" {% if not current_user.language %}selected{% endif %}>{{ _("Automatic (browser language)") }}</option>
         {% for code, name in languages.items() %}

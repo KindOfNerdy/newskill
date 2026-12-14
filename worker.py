@@ -3,12 +3,18 @@ from imapclient import IMAPClient
 import imapclient
 from datetime import datetime, timezone, timedelta
 from email.header import decode_header
-from sanitize import sanitize_html, is_tracking_img
-from feedlinks import find_feed_links
-import imap_errors
+from newskill.sanitize import sanitize_html, is_tracking_img
+from newskill.feedlinks import find_feed_links
+from newskill import imap_errors
 from flask_babel import gettext as _, ngettext, force_locale
-from app import (app, db, Feed, Article, User, get_setting, resanitize_pending, send_notification, plural, BASE_URL,
-                 user_language, default_language)
+from app import app
+from newskill.config import BASE_URL
+from newskill.extensions import db
+from newskill.i18n import plural, user_language, default_language
+from newskill.migrations import resanitize_pending
+from newskill.models import Feed, Article, User
+from newskill.notifications import send_notification
+from newskill.settings import get_setting
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("worker")
@@ -195,7 +201,7 @@ def _feed_interval(feed):
 
 def _is_due(feed):
     """Due once the fetch interval has passed since the last attempt – also after errors, so that a failing
-    mailbox does not get new logins every minute. last_attempt = NULL (app._queue_fetch) fetches right away."""
+    mailbox does not get new logins every minute. last_attempt = NULL (permissions._queue_fetch) fetches right away."""
     if feed.last_attempt is None:
         return True
     elapsed = (datetime.now(timezone.utc) - feed.last_attempt.replace(tzinfo=timezone.utc)).total_seconds()
@@ -309,7 +315,7 @@ def run_cycle():
 def run():
     log.info(f"Worker started. Check interval: {CHECK_INTERVAL}s, default fetch interval: {DEFAULT_FETCH_INTERVAL}s")
     # Re-sanitizing of articles in the background – holds up neither the worker loop nor the web.
-    threading.Thread(target=resanitize_pending, name="resanitize", daemon=True).start()
+    threading.Thread(target=resanitize_pending, args=(app,), name="resanitize", daemon=True).start()
     while True:
         with app.app_context():
             run_cycle()

@@ -51,7 +51,7 @@
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap">
       <div>
         <nav class="breadcrumb" aria-label="{{ _("Back") }}">
-          <a href="{{ url_for('feeds_manage') }}"><i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ _("Feeds") }}</a>
+          <a href="{{ url_for('feeds.feeds_manage') }}"><i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ _("Feeds") }}</a>
         </nav>
         <h1 style="font-size:1.6rem;font-weight:700;color:var(--text);margin:0;letter-spacing:-.02em">{{ feed.title }}</h1>
       </div>
@@ -59,7 +59,7 @@
         <a href="{{ feed.public_url }}" target="_blank" class="btn btn-secondary btn-sm"><i class="mdi mdi-rss"></i> {{ _("Open RSS") }}</a>
         {% set sub = current_user.subscribe_link(feed.public_url) %}
         {% if sub %}<a href="{{ sub }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm"><i class="mdi mdi-plus"></i> {{ _("Subscribe in %(reader)s", reader=current_user.reader_label) }}</a>{% endif %}
-        {% if feed_can(feed).edit %}<a href="{{ url_for('feed_edit', fid=feed.id) }}" class="btn btn-secondary btn-sm"><i class="mdi mdi-pencil-outline"></i> {{ _("Edit") }}</a>{% endif %}
+        {% if feed_can(feed).edit %}<a href="{{ url_for('feeds.feed_edit', fid=feed.id) }}" class="btn btn-secondary btn-sm"><i class="mdi mdi-pencil-outline"></i> {{ _("Edit") }}</a>{% endif %}
       </div>
     </div>
     <div class="rss-url-row">
@@ -103,12 +103,12 @@
     {% if perms.delete or perms.edit %}
     <div class="native-feed-actions">
       {% if perms.delete %}
-      <form method="post" action="{{ url_for('feed_delete', fid=feed.id) }}" onsubmit="return confirm({{ _("Delete feed and all articles? Remember to unsubscribe from the newsletter in the mailbox.")|tojson|forceescape }})">
+      <form method="post" action="{{ url_for('feeds.feed_delete', fid=feed.id) }}" onsubmit="return confirm({{ _("Delete feed and all articles? Remember to unsubscribe from the newsletter in the mailbox.")|tojson|forceescape }})">
         <button class="btn btn-delete btn-sm"><i class="mdi mdi-delete-outline"></i> {{ _("Delete feed") }}</button>
       </form>
       {% endif %}
       {% if perms.edit %}
-      <form method="post" action="{{ url_for('feed_native_dismiss', fid=feed.id) }}">
+      <form method="post" action="{{ url_for('feeds.feed_native_dismiss', fid=feed.id) }}">
         <button class="btn btn-ghost btn-sm" title="{{ _("Reappears when a new feed address turns up") }}"><i class="mdi mdi-eye-off-outline"></i> {{ _("Hide") }}</button>
       </form>
       {% endif %}
@@ -143,7 +143,7 @@
     {% else %}
     <p class="text-meta">{{ _("There is no mail in the folder “%(folder)s” yet. New newsletters there appear with the next fetch.", folder=feed.imap_folder) }}</p>
     {% if feed_can(feed).fetch %}
-    <form method="post" action="{{ url_for('feed_fetch_now', fid=feed.id) }}" style="margin-top:var(--space-3)">
+    <form method="post" action="{{ url_for('feeds.feed_fetch_now', fid=feed.id) }}" style="margin-top:var(--space-3)">
       <input type="hidden" name="back" value="preview">
       <button class="btn btn-secondary btn-sm"><i class="mdi mdi-refresh"></i> {{ _("Fetch now") }}</button>
     </form>

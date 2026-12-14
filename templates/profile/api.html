@@ -3,7 +3,7 @@
 {% block profile_content %}
 <h1>{{ _("API access") }}</h1>
 <p style="color:var(--text-muted);margin-bottom:var(--space-4)">{{ _("With the token you can query and control your own feeds via the REST API.") }}
-  <a href="{{ url_for('api_docs') }}" target="_blank"><i class="mdi mdi-book-open-variant"></i> {{ _("Open API docs") }}</a></p>
+  <a href="{{ url_for('public.api_docs') }}" target="_blank"><i class="mdi mdi-book-open-variant"></i> {{ _("Open API docs") }}</a></p>
   <!-- API access -->
   <div class="profile-section">
     <div class="profile-section-title"><span>{{ _("Token") }}</span></div>

@@ -13,7 +13,7 @@
    back: page to return to after reactivating ('dashboard' or feeds) #}
 {% macro reactivate_banner(count, back='feeds') -%}
 {% if count %}
-<form method="post" action="{{ url_for('feeds_reactivate_all') }}" class="notice-bar">
+<form method="post" action="{{ url_for('feeds.feeds_reactivate_all') }}" class="notice-bar">
   <input type="hidden" name="back" value="{{ back }}">
   <i class="mdi mdi-pause-circle-outline"></i>
   <span class="notice-text">{{ ngettext("%(num)d feed was paused after repeated fetch errors.", "%(num)d feeds were paused after repeated fetch errors.", count) }}</span>

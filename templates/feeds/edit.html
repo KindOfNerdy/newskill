@@ -24,7 +24,7 @@
         {{ _("This feed still uses a manual mailbox (%(user)s) – please select a mailbox.", user=feed.imap_user) }}
       </p>
       {% endif %}
-      <p class="form-hint">{% trans url=url_for('accounts_manage') %}Manage under <a href="{{ url }}">Mailboxes</a>.{% endtrans %}</p>
+      <p class="form-hint">{% trans url=url_for('accounts.accounts_manage') %}Manage under <a href="{{ url }}">Mailboxes</a>.{% endtrans %}</p>
     </div>
     <div class="form-group">
       <label>{{ _("IMAP folder") }}</label>
@@ -108,11 +108,11 @@
     </div>
     <div style="display:flex;gap:var(--space-2-5);margin-top:var(--space-2)">
       <button type="submit" class="btn btn-primary" id="submitBtn" {% if perms.source %}disabled{% endif %}>{{ _("Save") }}</button>
-      <a href="{{ url_for('feeds_manage') }}" class="btn btn-secondary">{{ _("Cancel") }}</a>
+      <a href="{{ url_for('feeds.feeds_manage') }}" class="btn btn-secondary">{{ _("Cancel") }}</a>
     </div>
   </form>
   {% if perms.unshare %}
-  <form method="post" action="{{ url_for('feed_unshare', fid=feed.id) }}" id="unshareForm"
+  <form method="post" action="{{ url_for('feeds.feed_unshare', fid=feed.id) }}" id="unshareForm"
     onsubmit="return confirm({{ _("Stop sharing the feed with the group? It becomes private again for the owner of the mailbox.")|tojson|forceescape }})"></form>
   {% endif %}
 </div>

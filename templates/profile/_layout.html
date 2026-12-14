@@ -69,13 +69,13 @@
   <div class="layout">
     <nav class="sidebar" aria-label="{{ _("Profile") }}">
       <div class="sidebar-label">{{ _("My account") }}</div>
-      {{ sidebar_item(url_for('profile'),               'mdi-account-outline',       _("Overview"),     ep == 'profile') }}
-      {% if current_user.memberships %}{{ sidebar_item(url_for('profile_groups'), 'mdi-account-group-outline', _("Groups"), ep == 'profile_groups') }}{% endif %}
+      {{ sidebar_item(url_for('profile.profile'),               'mdi-account-outline',       _("Overview"),     ep == 'profile.profile') }}
+      {% if current_user.memberships %}{{ sidebar_item(url_for('profile.profile_groups'), 'mdi-account-group-outline', _("Groups"), ep == 'profile.profile_groups') }}{% endif %}
       <div class="sidebar-label">{{ _("Settings") }}</div>
-      {{ sidebar_item(url_for('profile_appearance'),    'mdi-palette-outline',       _("Appearance"),   ep == 'profile_appearance') }}
-      {{ sidebar_item(url_for('profile_api'),           'mdi-key-outline',           _("API access"),   ep == 'profile_api') }}
-      {{ sidebar_item(url_for('profile_notifications'), 'mdi-bell-outline',          _("Notifications"), ep == 'profile_notifications') }}
-      {{ sidebar_item(url_for('profile_reader'),        'mdi-rss',                   _("Feed reader"),  ep == 'profile_reader') }}
+      {{ sidebar_item(url_for('profile.profile_appearance'),    'mdi-palette-outline',       _("Appearance"),   ep == 'profile.profile_appearance') }}
+      {{ sidebar_item(url_for('profile.profile_api'),           'mdi-key-outline',           _("API access"),   ep == 'profile.profile_api') }}
+      {{ sidebar_item(url_for('profile.profile_notifications'), 'mdi-bell-outline',          _("Notifications"), ep == 'profile.profile_notifications') }}
+      {{ sidebar_item(url_for('profile.profile_reader'),        'mdi-rss',                   _("Feed reader"),  ep == 'profile.profile_reader') }}
     </nav>
     <div class="layout-main profile-main">
       {% block profile_content %}{% endblock %}

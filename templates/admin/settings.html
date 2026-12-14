@@ -3,7 +3,7 @@
 {% block admin_content %}
   <h1>{{ section_title }}</h1>
 
-  <form method="post" action="{{ url_for('admin_settings', section=section) }}" enctype="multipart/form-data">
+  <form method="post" action="{{ url_for('admin.admin_settings', section=section) }}" enctype="multipart/form-data">
 
     {% if section == 'general' %}
     <h2>{{ _("Branding") }}</h2>
@@ -159,7 +159,7 @@
     <div style="margin-top:var(--space-6);display:flex;align-items:center;gap:var(--space-2-5);flex-wrap:wrap">
       <button type="submit" class="btn btn-primary">{{ _("Save") }}</button>
       {% if section == 'notifications' %}
-      <button type="submit" formaction="{{ url_for('admin_test_notification') }}" formnovalidate class="btn btn-secondary btn-sm">
+      <button type="submit" formaction="{{ url_for('admin.admin_test_notification') }}" formnovalidate class="btn btn-secondary btn-sm">
         <i class="mdi mdi-bell-ring-outline"></i> {{ _("Send test message") }}
       </button>
       {% endif %}

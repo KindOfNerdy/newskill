@@ -26,25 +26,25 @@
     <div class="header-right">
       <nav>
         {% if current_user %}
-          <a href="{{ url_for('dashboard') }}" class="nav-item {{ 'active' if request.endpoint == 'dashboard' }}" title="{{ _("Dashboard") }}">
+          <a href="{{ url_for('dashboard.dashboard') }}" class="nav-item {{ 'active' if request.endpoint == 'dashboard.dashboard' }}" title="{{ _("Dashboard") }}">
             <i class="mdi mdi-home-outline"></i><span class="nav-label">{{ _("Home") }}</span>
           </a>
-          <a href="{{ url_for('feeds_manage') }}" class="nav-item {{ 'active' if request.endpoint in ('feeds_manage','feed_create','feed_edit','feed_preview') }}" title="{{ _("Feeds") }}">
+          <a href="{{ url_for('feeds.feeds_manage') }}" class="nav-item {{ 'active' if request.endpoint in ('feeds.feeds_manage','feeds.feed_create','feeds.feed_edit','feeds.feed_preview') }}" title="{{ _("Feeds") }}">
             <i class="mdi mdi-rss"></i><span class="nav-label">{{ _("Feeds") }}</span>
           </a>
-          <a href="{{ url_for('accounts_manage') }}" class="nav-item {{ 'active' if 'account' in (request.endpoint or '') }}" title="{{ _("Mailboxes") }}">
+          <a href="{{ url_for('accounts.accounts_manage') }}" class="nav-item {{ 'active' if request.blueprint == 'accounts' }}" title="{{ _("Mailboxes") }}">
             <i class="mdi mdi-mailbox-outline"></i><span class="nav-label">{{ _("Mailboxes") }}</span>
           </a>
-          <a href="{{ url_for('stats_page') }}" class="nav-item {{ 'active' if request.endpoint == 'stats_page' }}" title="{{ _("Statistics") }}">
+          <a href="{{ url_for('dashboard.stats_page') }}" class="nav-item {{ 'active' if request.endpoint == 'dashboard.stats_page' }}" title="{{ _("Statistics") }}">
             <i class="mdi mdi-chart-box-outline"></i><span class="nav-label">{{ _("Statistics") }}</span>
           </a>
           {% if current_user.is_admin %}
-            <a href="{{ url_for('admin_index') }}" class="nav-item {{ 'active' if 'admin' in (request.endpoint or '') }}" title="{{ _("Admin") }}">
+            <a href="{{ url_for('admin.admin_index') }}" class="nav-item {{ 'active' if request.blueprint == 'admin' }}" title="{{ _("Admin") }}">
               <i class="mdi mdi-cog-outline"></i><span class="nav-label">{{ _("Admin") }}</span>
             </a>
           {% endif %}
           <div class="nav-sep"></div>
-          <a href="{{ url_for('profile') }}" class="nav-avatar-item {{ 'active' if (request.endpoint or '').startswith('profile') }}" title="{{ _("Profile") }}">
+          <a href="{{ url_for('profile.profile') }}" class="nav-avatar-item {{ 'active' if request.blueprint == 'profile' }}" title="{{ _("Profile") }}">
             <span class="nav-avatar">
               {% if current_user.picture_url %}
                 <img src="{{ current_user.picture_url }}" alt="" style="width:100%;height:100%;border-radius:var(--radius-full);object-fit:cover">
@@ -52,11 +52,11 @@
             </span>
             <span class="nav-label">{{ _("Profile") }}</span>
           </a>
-          <a href="{{ url_for('auth_logout') }}" class="nav-item" title="{{ _("Log out") }}">
+          <a href="{{ url_for('auth.auth_logout') }}" class="nav-item" title="{{ _("Log out") }}">
             <i class="mdi mdi-logout"></i><span class="nav-label">{{ _("Log out") }}</span>
           </a>
         {% else %}
-          <a href="{{ url_for('auth_login') }}" class="btn btn-primary"><i class="mdi mdi-login"></i> {{ _("Log in") }}</a>
+          <a href="{{ url_for('auth.auth_login') }}" class="btn btn-primary"><i class="mdi mdi-login"></i> {{ _("Log in") }}</a>
         {% endif %}
       </nav>
     </div>

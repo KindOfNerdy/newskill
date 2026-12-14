@@ -60,9 +60,9 @@
   <div class="page-header">
     <h1 class="page-title">{{ _("My feeds") }}</h1>
     <div style="display:flex;gap:var(--space-2);flex-wrap:wrap">
-      {% if feeds %}<a href="{{ url_for('feeds_opml') }}" class="btn btn-secondary btn-sm"><i class="mdi mdi-export"></i> {{ _("OPML export") }}</a>
-      <button type="button" class="btn btn-secondary btn-sm" id="opmlCopyBtn" onclick="copyText(this, '{{ url_for('public_opml', user_uuid=current_user.user_uuid, _external=True) }}')"><i class="mdi mdi-link-variant"></i> {{ _("Copy OPML link") }}</button>{% endif %}
-      <a href="{{ url_for('feed_create') }}" class="btn btn-primary"><i class="mdi mdi-plus"></i> {{ _("New feed") }}</a>
+      {% if feeds %}<a href="{{ url_for('feeds.feeds_opml') }}" class="btn btn-secondary btn-sm"><i class="mdi mdi-export"></i> {{ _("OPML export") }}</a>
+      <button type="button" class="btn btn-secondary btn-sm" id="opmlCopyBtn" onclick="copyText(this, '{{ url_for('public.public_opml', user_uuid=current_user.user_uuid, _external=True) }}')"><i class="mdi mdi-link-variant"></i> {{ _("Copy OPML link") }}</button>{% endif %}
+      <a href="{{ url_for('feeds.feed_create') }}" class="btn btn-primary"><i class="mdi mdi-plus"></i> {{ _("New feed") }}</a>
     </div>
   </div>
   <p class="page-intro">{{ _("A feed turns a folder of your mailbox into an RSS feed. Categories structure the OPML file that you import into your reader.") }}</p>
@@ -101,7 +101,7 @@
     {% endfor %}
     {% for grp in my_groups if grp.group_uuid == group_filter %}
     <button type="button" class="btn btn-secondary btn-sm" title="{{ _("Copy OPML link with all feeds of this group") }}"
-      onclick="copyText(this,'{{ url_for('public_group_opml', group_uuid=grp.group_uuid, _external=True) }}')"><i class="mdi mdi-link-variant"></i> {{ _("Group OPML") }}</button>
+      onclick="copyText(this,'{{ url_for('public.public_group_opml', group_uuid=grp.group_uuid, _external=True) }}')"><i class="mdi mdi-link-variant"></i> {{ _("Group OPML") }}</button>
     {% endfor %}
     {% endif %}
   </div>
@@ -110,10 +110,10 @@
   {% macro feed_card(feed) %}
   {% set can = feed_can(feed) %}
   {% set has_error = feed.error_count and feed.error_count > 0 %}
-  <div class="feed-card fc-{{ feed_status(feed) }}" id="fc-{{ feed.id }}" data-href="{{ url_for('feed_preview', fid=feed.id) }}">
+  <div class="feed-card fc-{{ feed_status(feed) }}" id="fc-{{ feed.id }}" data-href="{{ url_for('feeds.feed_preview', fid=feed.id) }}">
     <div class="feed-card-top">
       {% if feed.image_url %}<img src="{{ feed.image_url }}" alt="" class="feed-thumb">{% endif %}
-      <a href="{{ url_for('feed_preview', fid=feed.id) }}" class="feed-card-name link-strong">{{ feed.title }}</a>
+      <a href="{{ url_for('feeds.feed_preview', fid=feed.id) }}" class="feed-card-name link-strong">{{ feed.title }}</a>
       {{ fs.status_badge(feed) }}
     </div>
     {% if feed.group %}
@@ -142,12 +142,12 @@
     {% endif %}
     {{ charts.feed_trend(feed) }}
     <div class="feed-card-actions">
-      {% if can.edit %}<a href="{{ url_for('feed_edit', fid=feed.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit") }}"><i class="mdi mdi-pencil-outline"></i></a>{% endif %}
-      <a href="{{ url_for('feed_preview', fid=feed.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Preview") }}"><i class="mdi mdi-eye-outline"></i></a>
+      {% if can.edit %}<a href="{{ url_for('feeds.feed_edit', fid=feed.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit") }}"><i class="mdi mdi-pencil-outline"></i></a>{% endif %}
+      <a href="{{ url_for('feeds.feed_preview', fid=feed.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Preview") }}"><i class="mdi mdi-eye-outline"></i></a>
       <button onclick="copyText(this,'{{ feed.public_url }}')" class="btn btn-secondary btn-sm" title="{{ _("Copy RSS URL") }}"><i class="mdi mdi-rss"></i></button>
       {% if not feed.account_missing %}
       {% if feed.is_active %}
-      <form method="post" action="{{ url_for('feed_fetch_now', fid=feed.id) }}" style="display:contents">
+      <form method="post" action="{{ url_for('feeds.feed_fetch_now', fid=feed.id) }}" style="display:contents">
         <button class="btn btn-secondary btn-sm" title="{{ _("Fetch now") }}"><i class="mdi mdi-refresh"></i></button>
       </form>
       {% endif %}
@@ -158,7 +158,7 @@
       {% endif %}
       {% endif %}
       {% if can.delete %}
-      <form method="post" action="{{ url_for('feed_delete', fid=feed.id) }}" onsubmit="return confirm({{ _("Delete feed and all articles?")|tojson|forceescape }})" style="display:contents">
+      <form method="post" action="{{ url_for('feeds.feed_delete', fid=feed.id) }}" onsubmit="return confirm({{ _("Delete feed and all articles?")|tojson|forceescape }})" style="display:contents">
         <button class="btn btn-delete btn-sm" title="{{ _("Delete") }}"><i class="mdi mdi-delete-outline"></i></button>
       </form>
       {% endif %}
@@ -209,7 +209,7 @@
   <div class="empty">
     <div class="empty-icon"><i class="mdi mdi-inbox-outline"></i></div>
     <p>{% if active_filter != 'all' %}{{ _("No feeds for this filter.") }}{% else %}{{ _("No feeds created yet.") }}{% endif %}</p>
-    {% if active_filter == 'all' %}<a href="{{ url_for('feed_create') }}" class="btn btn-primary" style="margin-top:var(--space-3)">{{ _("Create your first feed") }}</a>{% endif %}
+    {% if active_filter == 'all' %}<a href="{{ url_for('feeds.feed_create') }}" class="btn btn-primary" style="margin-top:var(--space-3)">{{ _("Create your first feed") }}</a>{% endif %}
   </div>
   {% endif %}
 
@@ -249,7 +249,7 @@ async function toggleFeed(btn, fid) {
   btn.querySelector('i').className = d.active ? 'mdi mdi-pause' : 'mdi mdi-play';
 }
 
-const _opmlBase = '{{ url_for("public_opml", user_uuid=current_user.user_uuid, _external=True) }}';
+const _opmlBase = '{{ url_for("public.public_opml", user_uuid=current_user.user_uuid, _external=True) }}';
 function copyCatOpml(btn) {
   copyText(btn, _opmlBase + '?category=' + encodeURIComponent(btn.dataset.cat));
 }

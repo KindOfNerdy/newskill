@@ -32,16 +32,16 @@
 
   <div class="page-header">
     <h1 class="page-title">{{ _("Mailboxes") }}</h1>
-    <a href="{{ url_for('account_create') }}" class="btn btn-primary"><i class="mdi mdi-plus"></i> {{ _("New mailbox") }}</a>
+    <a href="{{ url_for('accounts.account_create') }}" class="btn btn-primary"><i class="mdi mdi-plus"></i> {{ _("New mailbox") }}</a>
   </div>
   <p class="page-intro">{{ _("Newskill reads the newsletters from these mailboxes via IMAP. You create feeds on their folders.") }}</p>
 
   {% if accounts %}
   <div class="acc-grid">
     {% for acc in accounts %}
-    <div class="acc-card" data-href="{{ url_for('account_edit', aid=acc.id) }}">
+    <div class="acc-card" data-href="{{ url_for('accounts.account_edit', aid=acc.id) }}">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-2)">
-        <a href="{{ url_for('account_edit', aid=acc.id) }}" class="acc-card-name link-strong">{{ acc.name }}</a>
+        <a href="{{ url_for('accounts.account_edit', aid=acc.id) }}" class="acc-card-name link-strong">{{ acc.name }}</a>
         {% if acc.group %}
         <span class="badge badge-gray" title="{{ _("Group mailbox") }}"><i class="mdi mdi-account-group-outline"></i> {{ acc.group.display_name }}</span>
         {% elif acc.is_default %}
@@ -62,8 +62,8 @@
       <div class="acc-card-footer">
         <span class="acc-feeds-badge"><i class="mdi mdi-rss" style="font-size:.75rem"></i> {{ ngettext("%(num)d feed", "%(num)d feeds", acc.feeds|length) }}</span>
         <div style="margin-left:auto;display:flex;gap:var(--space-1-5)">
-          <a href="{{ url_for('account_edit', aid=acc.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit mailbox") }}" aria-label="{{ _("Edit mailbox %(name)s", name=acc.name) }}"><i class="mdi mdi-pencil-outline"></i></a>
-          <form method="post" action="{{ url_for('account_delete', aid=acc.id) }}"
+          <a href="{{ url_for('accounts.account_edit', aid=acc.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit mailbox") }}" aria-label="{{ _("Edit mailbox %(name)s", name=acc.name) }}"><i class="mdi mdi-pencil-outline"></i></a>
+          <form method="post" action="{{ url_for('accounts.account_delete', aid=acc.id) }}"
             onsubmit="return confirm({{ _("Delete mailbox?")|tojson|forceescape }})" style="display:contents">
             <button class="btn btn-delete btn-sm" title="{{ _("Delete mailbox") }}" aria-label="{{ _("Delete mailbox %(name)s", name=acc.name) }}"><i class="mdi mdi-delete-outline"></i></button>
           </form>
@@ -76,7 +76,7 @@
   <div class="empty">
     <div class="empty-icon"><i class="mdi mdi-email-outline"></i></div>
     <p>{{ _("No mailboxes created yet.") }}</p>
-    <a href="{{ url_for('account_create') }}" class="btn btn-primary" style="margin-top:var(--space-3)">{{ _("Add your first mailbox") }}</a>
+    <a href="{{ url_for('accounts.account_create') }}" class="btn btn-primary" style="margin-top:var(--space-3)">{{ _("Add your first mailbox") }}</a>
   </div>
   {% endif %}
 

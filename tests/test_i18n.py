@@ -3,6 +3,7 @@
 
 from flask import has_app_context
 from flask_babel import refresh
+from newskill import notifications, settings
 
 
 def _nav(client, **headers):
@@ -26,7 +27,7 @@ def test_unknown_browser_language_falls_back_to_instance_default(login, db):
     assert "Postfächer" in _nav(c, **{"Accept-Language": "fr-FR"})          # suite default: de
     db.set_setting("default_language", "en")
     db.db.session.commit()
-    db._settings_cache_ts = 0.0
+    settings._settings_cache_ts = 0.0
     assert "Mailboxes" in _nav(c, **{"Accept-Language": "fr-FR"})
     assert "Mailboxes" in _nav(c)                                            # no header at all
 
@@ -52,10 +53,10 @@ def test_language_pickers(login, db):
     assert "Automatic (browser language)" in page and ">Deutsch</option>" in page and ">English</option>" in page
     r = c.post("/admin/settings/general", data={"site_title": "Newskill", "footer_text": "", "default_language": "en"})
     assert r.status_code == 302
-    db._settings_cache_ts = 0.0
+    settings._settings_cache_ts = 0.0
     assert db.get_setting("default_language") == "en"
     c.post("/admin/settings/general", data={"site_title": "Newskill", "footer_text": "", "default_language": "xx"})
-    db._settings_cache_ts = 0.0
+    settings._settings_cache_ts = 0.0
     assert db.get_setting("default_language") == "en"                       # unknown code is ignored
 
 
@@ -101,7 +102,7 @@ def test_api_errors_follow_the_token_owners_language(login, db, client):
 
 
 def test_stored_imap_error_is_shown_in_the_readers_language(login, db):
-    import imap_errors
+    from newskill import imap_errors
     from imapclient.exceptions import LoginError
     assert imap_errors.stored(LoginError("[AUTHENTICATIONFAILED]")) == "@imap/login"
     assert imap_errors.stored(ValueError("anything else")) == "anything else"
@@ -134,8 +135,8 @@ def test_notifications_use_the_recipients_language(login, db):
         db.db.session.add(f)
         feeds.append(f)
     db.db.session.commit()
-    db._settings_cache_ts = 0.0
-    with patch.object(db.requests, "post") as post:
+    settings._settings_cache_ts = 0.0
+    with patch.object(notifications.requests, "post") as post:
         worker._notify_feeds_disabled(feeds)
     sent = {call.kwargs["json"]["tag"]: call.kwargs["json"] for call in post.call_args_list}
     assert sent["anna"]["title"] == "1 feed paused automatically"
@@ -157,7 +158,7 @@ def test_rss_fallback_texts_use_the_instance_language_not_the_fetchers(login, db
     assert "(kein Betreff)" in xml and "<language>de</language>" in xml        # suite default: de
     db.set_setting("default_language", "en")
     db.db.session.commit()
-    db._settings_cache_ts = 0.0
+    settings._settings_cache_ts = 0.0
     refresh()
     xml = client.get(url, headers={"Accept-Language": "de"}).data.decode()
     assert "(no subject)" in xml and "<language>en</language>" in xml
@@ -192,7 +193,7 @@ def test_regional_and_wildcard_language_tags(login):
 
 def test_dates_and_stats_labels_follow_the_language(db):
     from datetime import date, datetime, timezone
-    import stats
+    from newskill import stats
     assert stats.bucket_label(date(2026, 12, 7), "week", "en") == "W50"
     assert stats.bucket_label(date(2026, 12, 7), "day", "en") == "Dec 7"
     assert stats.bucket_title(date(2026, 12, 6), "day", date(2026, 11, 1), date(2026, 12, 9), "en") == "Sun, Dec 6, 2026"

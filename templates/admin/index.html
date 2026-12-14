@@ -13,7 +13,7 @@
 <div class="flash info" style="margin-bottom:var(--space-5)">
   <i class="mdi mdi-account-group-outline"></i>
   {{ ngettext("%(num)d group without members – e.g. renamed or deleted in the login provider.", "%(num)d groups without members – e.g. renamed or deleted in the login provider.", orphaned_groups) }}
-  <a href="{{ url_for('admin_groups') }}">{{ _("Go to groups") }}</a>
+  <a href="{{ url_for('admin.admin_groups') }}">{{ _("Go to groups") }}</a>
 </div>
 {% endif %}
 <h2>{{ _("Recently registered users") }}</h2>
@@ -29,7 +29,7 @@
     {% for u in users[:5] %}
     <tr>
       <td>
-        <a href="{{ url_for('admin_user_detail', uid=u.id) }}" class="link-strong">{{ u.name or '—' }}</a>
+        <a href="{{ url_for('admin.admin_user_detail', uid=u.id) }}" class="link-strong">{{ u.name or '—' }}</a>
         <div class="col-detail-mobile cell-sub">{{ u.email }}</div>
       </td>
       <td class="col-hide-mobile">{{ u.email }}</td>

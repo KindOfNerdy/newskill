@@ -12,7 +12,7 @@
         <option value="{{ acc.id }}" {% if acc.id == default_account_id %}selected{% endif %}{% if acc.group %} data-group="{{ acc.group.display_name }}"{% endif %}>{{ acc.name }} ({{ acc.imap_user }}){% if acc.group %} – {{ _("Group %(name)s", name=acc.group.display_name) }}{% endif %}</option>
         {% endfor %}
       </select>
-      <p class="form-hint">{% trans url=url_for('accounts_manage') %}Manage under <a href="{{ url }}">Mailboxes</a>.{% endtrans %}</p>
+      <p class="form-hint">{% trans url=url_for('accounts.accounts_manage') %}Manage under <a href="{{ url }}">Mailboxes</a>.{% endtrans %}</p>
     </div>
     <div class="form-group">
       <label>{{ _("IMAP folder") }}</label>
@@ -54,7 +54,7 @@
     </div>
     <div style="display:flex;gap:var(--space-2-5);margin-top:var(--space-2)">
       <button type="submit" class="btn btn-primary" id="submitBtn" disabled>{{ _("Create feed") }}</button>
-      <a href="{{ url_for('feeds_manage') }}" class="btn btn-secondary">{{ _("Cancel") }}</a>
+      <a href="{{ url_for('feeds.feeds_manage') }}" class="btn btn-secondary">{{ _("Cancel") }}</a>
     </div>
   </form>
 </div>

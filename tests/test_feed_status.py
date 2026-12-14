@@ -1,5 +1,6 @@
 """Feed status: one helper for badge, notice bar, toggle and API."""
 import pytest
+from newskill import config
 
 
 @pytest.fixture
@@ -132,7 +133,7 @@ def test_api_me_counts_like_feed_status(login, db):
 def berlin(db, monkeypatch):
     """Time tests independent of the TZ environment variable."""
     from zoneinfo import ZoneInfo
-    monkeypatch.setattr(db, "TZ", ZoneInfo("Europe/Berlin"))
+    monkeypatch.setattr(config, "TZ", ZoneInfo("Europe/Berlin"))
 
 
 def test_local_time_converts_utc(db, berlin):

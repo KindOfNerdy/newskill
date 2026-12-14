@@ -2,6 +2,7 @@
 import re
 
 import pytest
+from newskill import settings
 
 
 def _active_items(html):
@@ -53,7 +54,7 @@ def test_settings_sections_only_save_own_fields(admin, db):
     admin.post("/admin/settings/security", data={"session_lifetime": "60"})
     admin.post("/admin/settings/feeds", data={"max_rss_articles": "25", "max_articles_per_feed": "100",
                                               "max_feed_errors": "3"})
-    db._settings_cache_ts = 0.0
+    settings._settings_cache_ts = 0.0
     assert db.get_setting("notify_event_feed_disabled") == "0"
     assert db.get_setting("notify_admin_tag") == "ops"
     assert db.get_setting("session_lifetime") == "60"
@@ -64,7 +65,7 @@ def test_settings_sections_only_save_own_fields(admin, db):
 def test_settings_general_saves_branding(admin, db):
     admin.post("/admin/settings/general", data={"site_title": "Mein Newskill", "footer_text": "Fuß",
                                                 "default_theme": "theme-nord"})
-    db._settings_cache_ts = 0.0
+    settings._settings_cache_ts = 0.0
     assert db.get_setting("site_title") == "Mein Newskill"
     assert db.get_setting("default_theme") == "theme-nord"
 

@@ -34,7 +34,7 @@
         <td class="row-actions">
           <div class="row-actions-inner">
             <button onclick="copyText(this,'{{ feed.public_url }}')" class="btn btn-secondary btn-sm" title="{{ _("Copy RSS URL") }}"><i class="mdi mdi-rss"></i></button>
-            <form method="post" action="{{ url_for('admin_feed_delete', fid=feed.id) }}"
+            <form method="post" action="{{ url_for('admin.admin_feed_delete', fid=feed.id) }}"
               onsubmit="return confirm({{ _("Delete feed?")|tojson|forceescape }})" style="display:contents">
               <button class="btn btn-delete btn-sm" title="{{ _("Delete feed") }}" aria-label="{{ _("Delete feed %(title)s", title=feed.title) }}"><i class="mdi mdi-delete-outline"></i></button>
             </form>

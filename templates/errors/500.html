@@ -6,6 +6,6 @@
   <div class="error-icon"><i class="mdi mdi-lightning-bolt" style="color:var(--danger)"></i></div>
   <h1 class="text-danger">{{ _("Server error") }}</h1>
   <p class="error-text">{{ _("Something went wrong.") }} {{ _("The page could not be loaded.") }}</p>
-  <a href="{{ url_for('dashboard') if current_user else url_for('index') }}" class="btn btn-secondary">← {{ _("Back") }}</a>
+  <a href="{{ url_for('dashboard.dashboard') if current_user else url_for('public.index') }}" class="btn btn-secondary">← {{ _("Back") }}</a>
 </div>
 {% endblock %}

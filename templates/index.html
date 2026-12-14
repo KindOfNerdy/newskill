@@ -4,7 +4,7 @@
 {% block header %}
 <header class="header">
   {% include "_brand.html" %}
-  <a href="{{ url_for('auth_login') }}" class="btn btn-primary">
+  <a href="{{ url_for('auth.auth_login') }}" class="btn btn-primary">
     <i class="mdi mdi-login"></i> {{ _("Log in") }}
   </a>
 </header>
@@ -135,7 +135,7 @@
     {{ _("Turn your newsletter emails into RSS feeds automatically — simple, private and self-hosted.") }}
   </p>
   <div class="lp-cta">
-    <a href="{{ url_for('auth_login') }}" class="btn btn-primary btn-lg">
+    <a href="{{ url_for('auth.auth_login') }}" class="btn btn-primary btn-lg">
       <i class="mdi mdi-login"></i> {{ _("Log in now") }}
     </a>
     <a href="#how" class="btn-ghost-lp">
@@ -207,7 +207,7 @@
 <section class="lp-cta-band">
   <h2>{% trans %}Ready for <em>better newsletters</em>?{% endtrans %}</h2>
   <p>{{ _("Log in – three steps to your first feed.") }}</p>
-  <a href="{{ url_for('auth_login') }}" class="btn btn-primary btn-lg">
+  <a href="{{ url_for('auth.auth_login') }}" class="btn btn-primary btn-lg">
     <i class="mdi mdi-login"></i> {{ _("Get started now") }}
   </a>
 </section>

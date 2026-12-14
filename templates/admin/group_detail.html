@@ -2,7 +2,7 @@
 {% block title %}{{ grp.display_name }} – {{ _("Groups") }} – {{ _("Admin") }}{% endblock %}
 {% block admin_content %}
 <nav class="breadcrumb" aria-label="{{ _("Back") }}">
-  <a href="{{ url_for('admin_groups') }}"><i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ _("Groups") }}</a>
+  <a href="{{ url_for('admin.admin_groups') }}"><i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ _("Groups") }}</a>
 </nav>
 <h1>{{ grp.display_name }}</h1>
 
@@ -29,7 +29,7 @@
   <tbody>
     {% for m in members %}
     <tr>
-      <td><a href="{{ url_for('admin_user_detail', uid=m.user.id) }}" class="link-strong">{{ m.user.name or '—' }}</a>
+      <td><a href="{{ url_for('admin.admin_user_detail', uid=m.user.id) }}" class="link-strong">{{ m.user.name or '—' }}</a>
         <div class="col-detail-mobile cell-sub">{{ m.user.email }}</div></td>
       <td class="col-hide-mobile">{{ m.user.email }}</td>
       <td>
@@ -78,7 +78,7 @@
 </table>
 </div>
 {% if not grp.members %}
-<form method="post" action="{{ url_for('admin_group_reassign', gid=grp.id) }}" style="margin-top:var(--space-4)"
+<form method="post" action="{{ url_for('admin.admin_group_reassign', gid=grp.id) }}" style="margin-top:var(--space-4)"
   onsubmit="return confirm({{ _("Hand over feeds and mailboxes to the selected group?")|tojson|forceescape }})">
   <div class="form-group" style="max-width:360px">
     <label for="targetGroup">{{ _("Assign to another group") }}</label>
@@ -109,7 +109,7 @@ function cancelRole(uid){
   document.getElementById(`role-view-${uid}`).style.display = '';
 }
 async function saveRole(uid, sel){
-  const r = await fetch(`{{ url_for('admin_group_detail', gid=grp.id) }}/members/${uid}/role`,
+  const r = await fetch(`{{ url_for('admin.admin_group_detail', gid=grp.id) }}/members/${uid}/role`,
     {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({role: sel.value})});
   if (r.ok) {
     const d = await r.json();
@@ -120,7 +120,7 @@ async function saveRole(uid, sel){
   cancelRole(uid);
 }
 async function toggleHidden(){
-  const r = await fetch(`{{ url_for('admin_group_toggle_hidden', gid=grp.id) }}`, {method:'POST'});
+  const r = await fetch(`{{ url_for('admin.admin_group_toggle_hidden', gid=grp.id) }}`, {method:'POST'});
   if (!r.ok) return;
   const d = await r.json();
   document.getElementById('hiddenBadge').style.display = d.hidden ? '' : 'none';

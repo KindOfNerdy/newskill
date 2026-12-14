@@ -17,7 +17,7 @@
       {% for u in users %}
       <tr>
         <td>
-          <a href="{{ url_for('admin_user_detail', uid=u.id) }}" class="link-strong">{{ u.name or '—' }}</a>
+          <a href="{{ url_for('admin.admin_user_detail', uid=u.id) }}" class="link-strong">{{ u.name or '—' }}</a>
           <div class="col-detail-mobile cell-sub">{{ u.email }}</div>
         </td>
         <td class="col-hide-mobile">{{ u.email }}<br><span class="font-mono muted">{{ u.user_uuid[:8] }}…</span></td>
@@ -41,11 +41,11 @@
             {% if u.feeds|selectattr('is_active')|list %}<i class="mdi mdi-pause"></i>{% else %}<i class="mdi mdi-play"></i>{% endif %}
           </button>
           {% endif %}
-          <a href="{{ url_for('admin_user_detail', uid=u.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit details") }}" aria-label="{{ _("Edit %(name)s", name=u.name or u.email) }}"><i class="mdi mdi-pencil-outline" aria-hidden="true"></i></a>
+          <a href="{{ url_for('admin.admin_user_detail', uid=u.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit details") }}" aria-label="{{ _("Edit %(name)s", name=u.name or u.email) }}"><i class="mdi mdi-pencil-outline" aria-hidden="true"></i></a>
           {% if u.id != g.user.id %}
           <button class="btn btn-secondary btn-sm" id="actbtn-{{ u.id }}" onclick="toggleActive({{ u.id }})">
             {% if u.is_active %}<i class="mdi mdi-lock-outline"></i> {{ _("Disable") }}{% else %}<i class="mdi mdi-lock-open-variant-outline"></i> {{ _("Enable") }}{% endif %}</button>
-          <form method="post" action="{{ url_for('admin_user_delete', uid=u.id) }}"
+          <form method="post" action="{{ url_for('admin.admin_user_delete', uid=u.id) }}"
             onsubmit="return confirm({{ _("Delete %(email)s and all feeds?", email=u.email).unescape()|tojson|forceescape }})" style="display:contents">
             <button class="btn btn-delete btn-sm" title="{{ _("Delete user") }}" aria-label="{{ _("Delete %(name)s", name=u.name or u.email) }}"><i class="mdi mdi-delete-outline"></i></button>
           </form>

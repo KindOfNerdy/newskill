@@ -5,7 +5,7 @@
   <!-- Notifications -->
   <div class="profile-section">
     <div class="profile-section-title"><span>Apprise</span></div>
-    <form method="post" action="{{ url_for('profile_apprise_tag') }}">
+    <form method="post" action="{{ url_for('profile.profile_apprise_tag') }}">
       <div class="form-group">
         <label>{{ _("My Apprise tag") }}</label>
         <input type="text" name="apprise_tag" value="{{ current_user.apprise_tag or '' }}" maxlength="128" placeholder="{{ _("e.g. your-name") }}">
@@ -15,14 +15,14 @@
         </p>
       </div>
       <button class="btn btn-primary" type="submit"><i class="mdi mdi-content-save-outline"></i> {{ _("Save") }}</button>
-      <button class="btn btn-secondary" type="submit" formaction="{{ url_for('profile_apprise_tag_test') }}" formnovalidate><i class="mdi mdi-bell-ring-outline"></i> {{ _("Send test message") }}</button>
+      <button class="btn btn-secondary" type="submit" formaction="{{ url_for('profile.profile_apprise_tag_test') }}" formnovalidate><i class="mdi mdi-bell-ring-outline"></i> {{ _("Send test message") }}</button>
     </form>
   </div>
 
   {% if notify_choices %}
   <div class="profile-section">
     <div class="profile-section-title"><span>{{ _("What do you want to hear about?") }}</span></div>
-    <form method="post" action="{{ url_for('profile_notify_events') }}">
+    <form method="post" action="{{ url_for('profile.profile_notify_events') }}">
       <div class="form-group" style="display:flex;flex-direction:column;gap:var(--space-2)">
         {% for key, label, on in notify_choices %}
         <label class="check-row">

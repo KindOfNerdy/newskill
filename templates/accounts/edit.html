@@ -72,7 +72,7 @@
     <div style="display:flex;gap:var(--space-2-5);flex-wrap:wrap">
       <button type="submit" class="btn btn-primary">{{ _("Save") }}</button>
       <button type="button" class="btn btn-secondary" onclick="testImap(this)">{{ _("Test connection") }}</button>
-      <a href="{{ url_for('accounts_manage') }}" class="btn btn-secondary">{{ _("Cancel") }}</a>
+      <a href="{{ url_for('accounts.accounts_manage') }}" class="btn btn-secondary">{{ _("Cancel") }}</a>
     </div>
     <p id="imap-result" style="margin-top:var(--space-2-5);font-size:.875rem"></p>
   </form>

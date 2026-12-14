@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 import pytest
 from sqlalchemy import text
+from newskill import notifications, permissions, settings
 
 
 def _user(db, sub):
@@ -242,7 +243,7 @@ def test_handing_account_to_group_moves_feeds(team, login, db):
 # --- Special cases ------------------------------------------------------------
 
 def test_owner_leaves_group_unshares_feeds(team, login, db):
-    with patch.object(db, "send_notification") as notify:
+    with patch.object(permissions, "send_notification") as notify:
         login("kim", groups=[])
     _refresh(db)
     assert db.db.session.get(db.Feed, team["shared"]).group_id is None
@@ -253,7 +254,7 @@ def test_owner_leaves_group_unshares_feeds(team, login, db):
 
 def test_owner_deleted_keeps_shared_feeds_paused(team, db):
     kim = _user(db, "kim")
-    with patch.object(db, "send_notification") as notify:
+    with patch.object(permissions, "send_notification") as notify:
         assert team["c"]["alex"].post(f"/admin/users/{kim.id}/delete").status_code == 302
     _refresh(db)
     f = db.db.session.get(db.Feed, team["shared"])
@@ -468,10 +469,10 @@ def test_group_event_toggles(team, db, login):
     r = c.post("/admin/settings/notifications", data={"notify_apprise_url": "http://apprise/notify",
                                                       "notify_event_feed_disabled": "on"})
     assert r.status_code == 302
-    db._settings_cache_ts = 0.0
+    settings._settings_cache_ts = 0.0
     assert db.get_setting("notify_event_group_feed_unshared") == "0"
     assert db.get_setting("notify_event_feed_disabled") == "1"
-    with patch.object(db.requests, "post") as post:
+    with patch.object(notifications.requests, "post") as post:
         login("kim", groups=[])            # would otherwise notify the managers
     assert not post.called
 

@@ -22,7 +22,7 @@
     {% for grp in groups %}
     <tr>
       <td>
-        <a href="{{ url_for('admin_group_detail', gid=grp.id) }}" class="link-strong">{{ grp.display_name }}</a>
+        <a href="{{ url_for('admin.admin_group_detail', gid=grp.id) }}" class="link-strong">{{ grp.display_name }}</a>
         {% if grp.name != grp.display_name %}<div class="font-mono" style="font-size:.75rem;color:var(--text-muted)">{{ grp.name }}</div>{% endif %}
       </td>
       <td>{{ grp.members|length }}</td>
@@ -36,7 +36,7 @@
         {% if grp.members and not grp.hidden %}<span class="badge badge-green">{{ _("Active") }}</span>{% endif %}
       </td>
       <td class="row-actions">
-        <a href="{{ url_for('admin_group_detail', gid=grp.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit group") }}" aria-label="{{ _("Edit group %(name)s", name=grp.display_name) }}"><i class="mdi mdi-pencil-outline" aria-hidden="true"></i></a>
+        <a href="{{ url_for('admin.admin_group_detail', gid=grp.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit group") }}" aria-label="{{ _("Edit group %(name)s", name=grp.display_name) }}"><i class="mdi mdi-pencil-outline" aria-hidden="true"></i></a>
       </td>
     </tr>
     {% endfor %}

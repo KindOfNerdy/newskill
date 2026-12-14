@@ -7,10 +7,10 @@
   <div class="layout">
     <nav class="sidebar" aria-label="{{ _("Administration") }}">
       <div class="sidebar-label">{{ _("Management") }}</div>
-      {{ sidebar_item(url_for('admin_index'),  'mdi-view-dashboard-outline',   _('Overview'), ep == 'admin_index') }}
-      {{ sidebar_item(url_for('admin_users'),  'mdi-account-multiple-outline', _('Users'),    ep in ('admin_users', 'admin_user_detail')) }}
-      {{ sidebar_item(url_for('admin_groups'), 'mdi-account-group-outline',    _('Groups'),   ep in ('admin_groups', 'admin_group_detail')) }}
-      {{ sidebar_item(url_for('admin_feeds'),  'mdi-rss',                      _('All feeds'), ep == 'admin_feeds') }}
+      {{ sidebar_item(url_for('admin.admin_index'),  'mdi-view-dashboard-outline',   _('Overview'), ep == 'admin.admin_index') }}
+      {{ sidebar_item(url_for('admin.admin_users'),  'mdi-account-multiple-outline', _('Users'),    ep in ('admin.admin_users', 'admin.admin_user_detail')) }}
+      {{ sidebar_item(url_for('admin.admin_groups'), 'mdi-account-group-outline',    _('Groups'),   ep in ('admin.admin_groups', 'admin.admin_group_detail')) }}
+      {{ sidebar_item(url_for('admin.admin_feeds'),  'mdi-rss',                      _('All feeds'), ep == 'admin.admin_feeds') }}
       <div class="sidebar-label">{{ _("Settings") }}</div>
       {% for key, icon, label in [
           ('general',       'mdi-palette-outline',     _('General')),
@@ -18,7 +18,7 @@
           ('security',      'mdi-shield-lock-outline', _('Security')),
           ('notifications', 'mdi-bell-outline',        _('Notifications')),
         ] %}
-      {{ sidebar_item(url_for('admin_settings', section=key), icon, label, ep == 'admin_settings' and section == key) }}
+      {{ sidebar_item(url_for('admin.admin_settings', section=key), icon, label, ep == 'admin.admin_settings' and section == key) }}
       {% endfor %}
     </nav>
     <div class="layout-main">

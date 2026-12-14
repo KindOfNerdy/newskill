@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-import stats
+from newskill import stats
 
 BERLIN = ZoneInfo("Europe/Berlin")
 

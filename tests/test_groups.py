@@ -1,5 +1,6 @@
 """Groups from the OIDC groups claim: sync on login, manager role, admin management."""
 import pytest
+from newskill import config
 
 
 def _user(db, sub):
@@ -58,7 +59,7 @@ def test_empty_groups_claim_removes_memberships(login, db):
 
 
 def test_prefix_filters_and_strips(login, db, monkeypatch):
-    monkeypatch.setattr(db, "OIDC_GROUP_PREFIX", "newskill-")
+    monkeypatch.setattr(config, "OIDC_GROUP_PREFIX", "newskill-")
     login("kim", groups=["newskill-familie", "immich-users", "newskill-", "admins"])
     assert _groups_of(db, "kim") == {"newskill-familie": False}
     grp = db.Group.query.filter_by(name="newskill-familie").first()
