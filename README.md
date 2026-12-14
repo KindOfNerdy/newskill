@@ -158,7 +158,7 @@ Newskill started from the idea behind [Kill the Newsletter!](https://github.com/
 
 Enjoying the app? A ⭐ on GitHub helps others find it, or [buy me a coffee on Ko-fi](https://ko-fi.com/kindofnerdy) ☕
 
-Found a bug or have an idea? Open an [issue](https://github.com/KindOfNerdy/newskill/issues).
+Found a bug? Open an [issue](https://github.com/KindOfNerdy/newskill/issues). Questions, ideas or want to show your setup? Head over to [Discussions](https://github.com/KindOfNerdy/newskill/discussions).
 
 ## License
 
