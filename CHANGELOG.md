@@ -2,7 +2,7 @@
 
 All notable changes to Newskill. Versions before 14.0 were developed in a private repository.
 
-## [Unreleased]
+## [14.1]
 - Mailboxes: changing the server, port or user name, or testing the connection against another server, now asks for the password again
 - Connection test and folder list give up after 15 seconds instead of waiting for an unreachable server
 - Worker log lines are labelled as worker output again
