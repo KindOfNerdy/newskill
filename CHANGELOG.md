@@ -2,6 +2,9 @@
 
 All notable changes to Newskill. Versions before 14.0 were developed in a private repository.
 
+## [Unreleased]
+- Articles: text the newsletter hides (inbox preview, hidden duplicates) no longer shows up in feed readers; existing articles are cleaned up after the update
+
 ## [14.1]
 - Mailboxes: changing the server, port or user name, or testing the connection against another server, now asks for the password again
 - Connection test and folder list give up after 15 seconds instead of waiting for an unreachable server

@@ -207,6 +207,46 @@ def test_real_images_stay(tag):
     assert "<img" in sanitize_html(tag)
 
 
+@pytest.mark.parametrize("hidden", [
+    '<span style="color:transparent;display:none;height:0">Preview text</span>',
+    '<div style="display: none !important"><p>Preview <b>text</b></p></div>',
+    '<div hidden>Preview text</div>',
+    '<table><tr><td style="display:none">Preview text</td><td>Cell</td></tr></table>',
+])
+def test_hidden_elements_are_removed(hidden):
+    # feed readers drop inline styles and would show hidden text such as the inbox preview
+    out = sanitize_html(f"<p>Before</p>{hidden}<p>After</p>")
+    assert "Preview" not in out and "Before" in out and "After" in out
+
+
+def test_hidden_element_with_nested_same_tag_is_removed_completely():
+    out = sanitize_html('<div style="display:none"><div>a</div><div>b</div></div><div>Visible</div>')
+    assert "a</div>" not in out and ">b<" not in out and "Visible" in out
+
+
+@pytest.mark.parametrize("visible", [
+    '<div style="max-height:200px;overflow:hidden">Teaser</div>',
+    '<div style="font-size:0"><span style="font-size:16px">Teaser</span></div>',
+    '<div style="display:block">Teaser</div>',
+    '<a href="https://example.com/" style="mso-hide:all">Teaser</a>',
+    '<div style="visibility:hidden"><p style="visibility:visible">Teaser</p></div>',
+    '<div style="max-height:0;overflow:hidden">Teaser</div>',
+    '<a href="https://example.com/" title="The hidden costs">Teaser</a>',
+    '<div class="mobile hidden">Teaser</div>',
+    '<div data-x=hidden>Teaser</div>',
+    '<img alt=Don\'t src="https://cdn.example.com/a.png"><p>Teaser</p><span style="display:none">pre</span>',
+])
+def test_visible_elements_stay(visible):
+    assert "Teaser" in sanitize_html(visible)
+
+
+def test_filler_runs_are_removed_but_soft_hyphens_in_words_stay():
+    out = sanitize_html("<p>Intro&#x2007;&#x34f; &#x2007;&#x34f; &#x2007;&#x34f; &#x2007;&#x34f;Text "
+                        "Silben&shy;trennung</p>")
+    assert "&#x34f;" not in out and "\u034f" not in out and "Text" in out
+    assert "Silben&shy;trennung" in out or "Silben\u00adtrennung" in out
+
+
 def test_feed_image_skips_tracking_pixel(db):
     import worker
     owner = db.User(oidc_sub="pix", email="pix@example.com")

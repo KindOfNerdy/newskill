@@ -44,7 +44,7 @@ def _allow_attrs(tag, name, value):
     return True
 
 # Raise this when stored articles should be re-sanitized (see run_migrations)
-SANITIZE_VERSION = 3
+SANITIZE_VERSION = 4
 
 _IMG_TAG = re.compile(r'<img\b[^>]*>', re.IGNORECASE)
 # Tracking pixels: tiny, invisible or under a typical open-tracking URL
@@ -100,6 +100,58 @@ def _absolutize(html, base):
         return f'{m.group(1)}{m.group(2)}{url}{m.group(2)}'
     return _URL_ATTR.sub(fix, html)
 
+# Hidden elements (preheader text, hidden duplicates …): invisible in the mail and the web reader, but feed readers
+# drop inline styles and would show them. Only display:none and the hidden attribute count: other hiding styles
+# (visibility, max-height:0, mso-hide) are revealed by media queries, child styles or non-Outlook clients.
+# Quoted values only after "=", so a stray quote in an unquoted value makes the match fail instead of
+# swallowing the following tags.
+_TAG_ATTRS = r'((?:[^>"\']|=\s*"[^"]*"|=\s*\'[^\']*\')*)>'
+_START_TAG = re.compile(r'<([a-zA-Z][a-zA-Z0-9]*)\b' + _TAG_ATTRS)
+_ANY_TAG = re.compile(r'<(/?)([a-zA-Z][a-zA-Z0-9]*)\b' + _TAG_ATTRS)
+_DISPLAY_NONE = re.compile(r'(?:^|;)\s*display\s*:\s*none\b', re.IGNORECASE)
+_VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+# Filler characters newsletters put behind the preheader so the inbox preview shows nothing else
+_FILLER = (r'(?:[\u034f\u00ad\u2007\u200b-\u200d\u2060\ufeff]|&shy;|&zwn?j;'
+           r'|&#x(?:34f|ad|2007|200[bcd]|2060|feff);|&#(?:847|173|8199|820[345]|8288|65279);)')
+_FILLER_RUN = re.compile(r'(?:' + _FILLER + r'(?:\s|&nbsp;|&#xa0;|&#160;|\u00a0)*){3,}', re.IGNORECASE)
+
+def _is_hidden(attrs):
+    if _DISPLAY_NONE.search(_attr(attrs, 'style') or ''):
+        return True
+    names = re.sub(r'=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'>]+)', '', attrs)    # attribute names only, values removed
+    return bool(re.search(r'(?:^|\s)hidden(?:\s|/|$)', names, re.IGNORECASE))
+
+def _mark_hidden(html):
+    """Gives hidden start tags display:none, the one hiding style bleach keeps."""
+    def mark(m):
+        tag, attrs = m.group(1), m.group(2)
+        if not _is_hidden(attrs) or _DISPLAY_NONE.search(_attr(attrs, 'style') or ''):
+            return m.group(0)
+        attrs = re.sub(r'\sstyle\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'>]+)', '', attrs, flags=re.IGNORECASE)
+        return f'<{tag} style="display:none"{attrs}>'
+    return _START_TAG.sub(mark, html)
+
+def _drop_hidden(html):
+    """Removes elements with display:none including their content; expects balanced HTML (bleach output)."""
+    out, pos, skip = [], 0, None     # skip = [tag name, nesting depth of that name]
+    for m in _ANY_TAG.finditer(html):
+        closing, name = m.group(1), m.group(2).lower()
+        if skip:
+            if name == skip[0] and name not in _VOID:
+                skip[1] += -1 if closing else 1
+                if skip[1] == 0:
+                    skip, pos = None, m.end()
+            continue
+        if not closing and _DISPLAY_NONE.search(_attr(m.group(3), 'style') or ''):
+            out.append(html[pos:m.start()])
+            pos = m.end()
+            if name not in _VOID and not m.group(3).rstrip().endswith('/'):
+                skip = [name, 1]
+    if skip:                         # unclosed hidden element: drop the rest
+        return ''.join(out)
+    out.append(html[pos:])
+    return ''.join(out)
+
 def sanitize_html(html):
     # <base href> lives in the <head>, so read it before the <head> is removed
     base = _BASE_HREF.search(html)
@@ -107,5 +159,6 @@ def sanitize_html(html):
     html = re.sub(r'<(style|script|head)[^>]*>.*?</\1>', '', html, flags=re.DOTALL | re.IGNORECASE)
     html = _IMG_TAG.sub(lambda m: '' if is_tracking_img(m.group(0)) else _promote_lazy(m.group(0)), html)
     html = _absolutize(html, base.group(2) if base else None)
-    return bleach.clean(html, tags=_ALLOWED_TAGS, attributes=_allow_attrs,
+    html = bleach.clean(_mark_hidden(html), tags=_ALLOWED_TAGS, attributes=_allow_attrs,
                         css_sanitizer=_CSS_SANITIZER, strip=True)
+    return _FILLER_RUN.sub(' ', _drop_hidden(html))
