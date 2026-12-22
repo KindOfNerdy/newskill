@@ -10,6 +10,7 @@ All notable changes to Newskill. Versions before 14.0 were developed in a privat
 - `flask reset-password <username>` in the container helps locked-out admins
 - Mailboxes: Newskill introduces itself to the mail server (IMAP `ID`), which providers such as 163.com require
 - New variables `LOCAL_LOGIN` and `OIDC_LOGIN` fix a login method; secure cookies now follow `BASE_URL` unless `HTTPS` is set
+- OIDC: a cancelled or expired login shows a message instead of "Server error"
 - Articles: text the newsletter hides (inbox preview, hidden duplicates) no longer shows up in feed readers; existing articles are cleaned up after the update
 
 ## [14.1]

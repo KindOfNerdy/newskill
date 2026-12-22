@@ -1627,6 +1627,9 @@ msgstr "Steht im Browser-Tab und, ohne eigenes Logo, neben dem Symbol im Kopf."
 msgid "Shown to others in groups."
 msgstr "Sehen andere in gemeinsamen Gruppen."
 
+msgid "Signing in did not work. Please try again."
+msgstr "Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal."
+
 msgid "Site title"
 msgstr "Site-Titel"
 

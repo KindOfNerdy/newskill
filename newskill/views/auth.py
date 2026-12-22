@@ -2,6 +2,7 @@
 import logging
 import time
 
+from authlib.integrations.base_client import OAuthError
 from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template, request, session, url_for
 from flask_babel import gettext as _
 from flask_wtf.csrf import CSRFError
@@ -87,7 +88,16 @@ def _oidc_redirect():
 def auth_callback():
     if not localauth.oidc_enabled():
         abort(404)
-    token    = oidc.authorize_access_token()
+    try:
+        token = oidc.authorize_access_token()
+    except OAuthError as e:
+        # Cancelled at the provider, page reloaded, or the attempt expired or began before an update
+        log.warning(f"OIDC login failed: {str(e)!r}")     # contains text from the URL
+        if g.user:
+            return redirect(url_for("dashboard.dashboard"))
+        flash(_("Signing in did not work. Please try again."), "error")
+        # With OIDC only, the login page leads straight back to the provider and could end in a loop
+        return redirect(url_for("auth.auth_login" if localauth.local_enabled() else "public.index"))
     info     = token.get("userinfo") or oidc.userinfo()
     sub      = info["sub"]
     if sub.startswith(LOCAL_SUB_PREFIX):      # would sign in to a local account
