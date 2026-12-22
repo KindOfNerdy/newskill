@@ -2,7 +2,7 @@
 
 All notable changes to Newskill. Versions before 14.0 were developed in a private repository.
 
-## [Unreleased]
+## [14.2]
 - Local accounts: Newskill now runs without an OIDC provider, with username and password. The first admin account needs a setup token from the container log
 - OIDC and local accounts work side by side and can be switched on and off under Admin › Security; existing installations keep OIDC only until an admin changes it
 - Admin › Users: invite users by link, set one-time passwords, edit name, email, groups and admin rights of local accounts
