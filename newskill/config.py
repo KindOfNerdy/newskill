@@ -27,6 +27,8 @@ TZ              = ZoneInfo(os.environ.get("TZ", "Europe/Berlin"))
 OIDC_CLIENT_ID     = os.environ.get("OIDC_CLIENT_ID", "").strip()
 OIDC_CLIENT_SECRET = os.environ.get("OIDC_CLIENT_SECRET", "").strip()
 OIDC_DISCOVERY_URL = os.environ.get("OIDC_DISCOVERY_URL", "").strip()
+# Only if the discovery document names another issuer than its URL, e.g. behind an internal host name
+OIDC_ISSUER        = os.environ.get("OIDC_ISSUER", "").strip()
 OIDC_CONFIGURED    = bool(OIDC_CLIENT_ID and OIDC_DISCOVERY_URL)
 # Optional: fix a login method; the switch under Admin › Security is locked then
 LOCAL_LOGIN        = _env_switch("LOCAL_LOGIN")

@@ -144,6 +144,7 @@ Upload a logo and favicon under Admin › General, or place the files in `/data/
 | `OIDC_CLIENT_ID` | — | OIDC client ID. OIDC login needs this and `OIDC_DISCOVERY_URL`; without them Newskill runs with local accounts only |
 | `OIDC_CLIENT_SECRET` | — | OIDC client secret (empty for a public client) |
 | `OIDC_DISCOVERY_URL` | — | OIDC discovery endpoint |
+| `OIDC_ISSUER` | — | Only needed if the provider names another issuer than the address in `OIDC_DISCOVERY_URL`, e.g. because you use an internal host name there: the `issuer` value from the discovery document |
 | `LOCAL_LOGIN` | — | `1` or `0` switches local accounts on or off and locks the switch under Admin › Security |
 | `OIDC_LOGIN` | — | The same for OIDC login |
 | `OIDC_ADMIN_GROUP` | `admin` | OIDC group that grants admin access |
