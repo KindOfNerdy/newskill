@@ -9,13 +9,18 @@ from newskill import imap_errors
 from newskill.config import BASE_URL
 from newskill.extensions import db, fer
 
+LOCAL_SUB_PREFIX = "local:"         # User.oidc_sub of local accounts; never accepted from an OIDC provider
 READER_URL_PLACEHOLDER = "{url}"   # placeholder in the subscribe link from Profile › Feed reader
+
+def utcnow():
+    """Naive UTC like all timestamps in the DB."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 class User(db.Model):
     __tablename__ = "users"
     id            = db.Column(db.Integer, primary_key=True)
     user_uuid     = db.Column(db.String(36), unique=True, nullable=False, default=lambda: str(uuid.uuid4()))
-    oidc_sub      = db.Column(db.String(256), unique=True, nullable=False)
+    oidc_sub      = db.Column(db.String(256), unique=True, nullable=False)   # local accounts: LOCAL_SUB_PREFIX + UUID
     email         = db.Column(db.String(256), nullable=False)
     name          = db.Column(db.String(256))
     is_admin      = db.Column(db.Boolean, default=False)
@@ -33,6 +38,43 @@ class User(db.Model):
     notify_prefs  = db.Column(db.Text)
     # Interface language (key of LANGUAGES); empty = follow the browser
     language      = db.Column(db.String(8), default="")
+    # Local accounts (newskill/localauth.py); all empty for OIDC accounts
+    is_local      = db.Column(db.Boolean, default=False, nullable=False)
+    username      = db.Column(db.String(64), unique=True, nullable=True)      # lower case; empty until the invitation is accepted
+    password_hash = db.Column(db.String(256))
+    password_expires_at = db.Column(db.DateTime)      # only for one-time passwords; empty once the user has chosen their own
+    invite_token  = db.Column(db.String(64), unique=True, nullable=True)      # SHA-256 hex of the token in the link
+    invite_expires_at = db.Column(db.DateTime)
+    # Stored in the session cookie as well; raising it ends all sessions of the user
+    session_version = db.Column(db.Integer, default=0, nullable=False)
+
+    @property
+    def label(self):
+        """Name for the interface. The email is optional for local accounts."""
+        return self.name or self.username or self.email or "—"
+
+    @property
+    def handle(self):
+        """Unambiguous short name for log lines and confirmations."""
+        return self.email or self.username or self.name or self.user_uuid[:8]
+
+    @property
+    def is_invited(self):
+        """Invited, but has not chosen a password yet."""
+        return bool(self.is_local and not self.password_hash)
+
+    @property
+    def invite_expired(self):
+        return self.invite_expires_at is None or self.invite_expires_at <= utcnow()
+
+    @property
+    def must_change_password(self):
+        """Signed in with a one-time password."""
+        return self.password_expires_at is not None
+
+    @property
+    def password_expired(self):
+        return self.password_expires_at is not None and self.password_expires_at <= utcnow()
 
     @property
     def reader_label(self):
@@ -51,13 +93,14 @@ class User(db.Model):
     memberships   = db.relationship("GroupMember", backref="user", lazy=True, cascade="all, delete-orphan")
 
 class Group(db.Model):
-    """Group from the OIDC groups claim. Memberships are synced on every login."""
+    """Group from the OIDC groups claim (memberships are synced on every login) or created by an admin."""
     __tablename__ = "groups"
     id           = db.Column(db.Integer, primary_key=True)
     group_uuid   = db.Column(db.String(36), unique=True, nullable=False, default=lambda: str(uuid.uuid4()))
     name         = db.Column(db.String(256), unique=True, nullable=False)   # as in the claim
     display_name = db.Column(db.String(256), nullable=False)               # without OIDC_GROUP_PREFIX
     hidden       = db.Column(db.Boolean, default=False, nullable=False)
+    is_local     = db.Column(db.Boolean, default=False, nullable=False)    # created by an admin, not by the claim
     created_at   = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     members      = db.relationship("GroupMember", backref="group", lazy=True, cascade="all, delete-orphan")
     feeds        = db.relationship("Feed", backref="group", lazy=True)
@@ -67,6 +110,15 @@ class Group(db.Model):
     def managers(self):
         """Members with manager rights. Admins have them in every group automatically."""
         return [m for m in self.members if m.is_manager or m.user.is_admin]
+
+    @property
+    def is_orphaned(self):
+        """Probably renamed or deleted in the login provider. A group created by an admin may be empty."""
+        return not self.members and not self.is_local
+
+    @property
+    def is_deletable(self):
+        return self.is_local and not (self.members or self.feeds or self.mail_accounts)
 
 class GroupMember(db.Model):
     __tablename__ = "group_members"
@@ -268,5 +320,5 @@ class Setting(db.Model):
     value = db.Column(db.Text, default="")
 
 
-def _hash_api_token(token):
+def hash_token(token):
     return hashlib.sha256(token.encode()).hexdigest()

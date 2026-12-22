@@ -12,8 +12,8 @@ from flask import Flask
 from flask_cors import CORS
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from newskill import hooks, migrations
-from newskill.config import ALLOWED_ORIGINS
+from newskill import hooks, localauth, migrations
+from newskill.config import ALLOWED_ORIGINS, BASE_URL
 from newskill.extensions import babel, csrf, db, limiter, oa
 from newskill.i18n import _select_locale
 from newskill.views import accounts, admin, api, auth, dashboard, feeds, profile, public
@@ -26,7 +26,7 @@ app.secret_key = os.environ["SECRET_KEY"]
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///newskill.db")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["WTF_CSRF_TIME_LIMIT"] = 3600
-app.config["SESSION_COOKIE_SECURE"]   = os.environ.get("HTTPS", "1") != "0"
+app.config["SESSION_COOKIE_SECURE"]   = os.environ.get("HTTPS", "0" if BASE_URL.startswith("http://") else "1") != "0"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
@@ -37,6 +37,7 @@ oa.init_app(app)
 CORS(app, origins=ALLOWED_ORIGINS, supports_credentials=True)
 limiter.init_app(app)
 hooks.init_app(app)
+localauth.init_app(app)
 
 app.register_blueprint(auth.bp)
 app.register_blueprint(public.bp)

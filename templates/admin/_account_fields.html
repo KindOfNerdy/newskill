@@ -1,0 +1,26 @@
+{# Name, email, groups and admin rights of a local account – invitation and user page #}
+{% macro account_fields(name, email, groups, group_ids, is_admin, name_hint='') %}
+<div class="form-group">
+  <label for="name">{{ _("Name") }}</label>
+  <input type="text" id="name" name="name" value="{{ name }}" maxlength="256" required>
+  {% if name_hint %}<p class="form-hint">{{ name_hint }}</p>{% endif %}
+</div>
+<div class="form-group">
+  <label for="email">{{ _("Email") }} <span class="label-note">({{ _("optional") }})</span></label>
+  <input type="email" id="email" name="email" value="{{ email }}" maxlength="256">
+  <p class="form-hint">{{ _("Only shown in the user list.") }}</p>
+</div>
+{% if groups %}
+<div class="form-group">
+  <label>{{ _("Groups") }}</label>
+  <div class="check-group">
+    {% for grp in groups %}
+    <label class="check-row"><input type="checkbox" name="groups" value="{{ grp.id }}" {% if grp.id in group_ids %}checked{% endif %}>{{ grp.display_name }}</label>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+<div class="form-group">
+  <label class="check-row"><input type="checkbox" name="is_admin" value="1" {% if is_admin %}checked{% endif %}>{{ _("Admin rights") }}</label>
+</div>
+{% endmacro %}

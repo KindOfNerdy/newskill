@@ -1,12 +1,20 @@
 {% extends "admin/_layout.html" %}
 {% block title %}{{ _("Groups") }} – {{ _("Admin") }}{% endblock %}
 {% block admin_content %}
+{% import "admin/_user_parts.html" as parts with context %}
 <h1>{{ _("Groups") }}</h1>
 <p class="form-hint" style="margin-bottom:var(--space-4)">
+  {% if oidc_enabled %}
   {% trans %}Groups come from the <code>groups</code> claim of the login provider and are synced at every login.{% endtrans %}
   {% if group_prefix %}{% trans prefix=group_prefix %}Only groups with the prefix <code>{{ prefix }}</code> are imported.{% endtrans %}{% else %}{% trans %}All groups are imported (<code>OIDC_GROUP_PREFIX</code> is not set).{% endtrans %}{% endif %}
+  {% endif %}
+  {{ _("You assign local accounts to groups on the user's page.") }}
   {{ _("You assign managers on the group's page (pencil at the right of the row), admins automatically have all rights; hidden groups are not offered later when sharing.") }}
 </p>
+<form method="post" action="{{ url_for('admin.admin_group_create') }}" class="inline-form" data-no-unsaved>
+  <input type="text" name="name" maxlength="256" required placeholder="{{ _("Name of the new group") }}" aria-label="{{ _("Name of the new group") }}">
+  <button type="submit" class="btn btn-primary"><i class="mdi mdi-plus"></i> {{ _("Create group") }}</button>
+</form>
 {% if groups %}
 <div class="table-wrap">
 <table>
@@ -27,11 +35,11 @@
       </td>
       <td>{{ grp.members|length }}</td>
       <td class="col-hide-mobile text-sm">
-        {% for m in grp.managers %}{{ m.user.name or m.user.email }}{% if m.user.is_admin %} <span class="muted">({{ _("Admin") }})</span>{% endif %}{% if not loop.last %}, {% endif %}{% else %}<span class="muted">—</span>{% endfor %}
+        {% for m in grp.managers %}{{ m.user.label }}{% if m.user.is_admin %} <span class="muted">({{ _("Admin") }})</span>{% endif %}{% if not loop.last %}, {% endif %}{% else %}<span class="muted">—</span>{% endfor %}
       </td>
       <td class="col-hide-mobile">{{ grp.feeds|length }}</td>
       <td>
-        {% if not grp.members %}<span class="badge badge-red">{{ _("Orphaned") }}</span>{% endif %}
+        {{ parts.empty_group_badge(grp) }}
         {% if grp.hidden %}<span class="badge badge-gray">{{ _("Hidden") }}</span>{% endif %}
         {% if grp.members and not grp.hidden %}<span class="badge badge-green">{{ _("Active") }}</span>{% endif %}
       </td>
@@ -44,6 +52,6 @@
 </table>
 </div>
 {% else %}
-<p class="muted">{% trans %}No groups yet. They are created automatically as soon as someone logs in with groups in the <code>groups</code> claim.{% endtrans %}</p>
+<p class="muted">{{ _("No groups yet.") }}{% if oidc_enabled %} {% trans %}They are created automatically as soon as someone logs in with groups in the <code>groups</code> claim.{% endtrans %}{% endif %}</p>
 {% endif %}
 {% endblock %}

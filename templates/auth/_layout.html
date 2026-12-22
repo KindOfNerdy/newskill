@@ -1,0 +1,11 @@
+{# Sign-in pages: narrow card, header with the brand only (no navigation, nobody is signed in yet) #}
+{% extends "base.html" %}
+{% block header %}
+<div class="header">{% include "_brand.html" %}</div>
+{% endblock %}
+{% block content %}
+<div class="container auth-card">
+  <h1>{% block heading %}{% endblock %}</h1>
+  {% block auth_content %}{% endblock %}
+</div>
+{% endblock %}

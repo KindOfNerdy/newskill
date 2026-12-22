@@ -1,0 +1,7 @@
+{% extends "auth/_layout.html" %}
+{% block title %}{{ _("Invitation") }} – {{ site_title }}{% endblock %}
+{% block heading %}{{ _("Invitation not valid") }}{% endblock %}
+{% block auth_content %}
+<p class="form-intro">{{ _("This link has expired or was already used. Ask your admin for a new one.") }}</p>
+<a href="{{ url_for('auth.auth_login') }}" class="btn btn-secondary btn-block">{{ _("Go to login") }}</a>
+{% endblock %}

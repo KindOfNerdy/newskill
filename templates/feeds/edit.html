@@ -58,7 +58,7 @@
       {% elif feed.group %}
       <p style="display:flex;align-items:center;gap:var(--space-2-5);flex-wrap:wrap">
         <span class="badge badge-gray"><i class="mdi mdi-account-group-outline"></i> {{ feed.group.display_name }}</span>
-        {% if feed.owner %}<span class="text-label">{{ _("from the mailbox of %(name)s", name=feed.owner.name or feed.owner.email) }}</span>{% endif %}
+        {% if feed.owner %}<span class="text-label">{{ _("from the mailbox of %(name)s", name=feed.owner.label) }}</span>{% endif %}
         {% if perms.unshare %}<button type="submit" form="unshareForm" class="btn btn-secondary btn-sm" title="{{ _("Stop sharing the feed with the group") }}"><i class="mdi mdi-account-multiple-remove-outline"></i> {{ _("Remove from group") }}</button>{% endif %}
       </p>
       {% else %}

@@ -124,6 +124,21 @@
       </select>
       <p class="form-hint">{{ _("When inactive, the user is logged out automatically after this time. Applies from the next login.") }}</p>
     </div>
+    <div class="form-group">
+      <label>{{ _("Login") }}</label>
+      {% macro login_switch(name, label, checked, hint) %}
+      {% set locked = login_fixed[name] is not none %}
+      <label class="check-row {{ 'check-locked' if locked }}">
+        <input type="checkbox" name="login_{{ name }}" {% if checked %}checked{% endif %} {% if locked %}disabled{% endif %}>
+        {{ label }} {% if locked %}<i class="mdi mdi-lock-outline" aria-hidden="true"></i>{% endif %}
+      </label>
+      <p class="form-hint">{% if locked and oidc_configured %}{{ _("Set in the .env (%(name)s), cannot be changed here.", name=name|upper ~ "_LOGIN") }}{% else %}{{ hint }}{% endif %}</p>
+      {% endmacro %}
+      {{ login_switch('local', _("Local accounts (username and password)"), login_local, _("New users can only join by invitation.")) }}
+      {{ login_switch('oidc', 'SSO (OIDC)', login_oidc, _("Accounts from your login provider.") if oidc_configured
+                      else _("Not set up: OIDC_CLIENT_ID or OIDC_DISCOVERY_URL is missing in the .env.")) }}
+      {% if none in login_fixed.values() %}<p class="form-hint">{{ _("A method can only be switched off if an admin can still sign in afterwards. Its users are signed out, their API tokens stop working.") }}</p>{% endif %}
+    </div>
 
     {% elif section == 'notifications' %}
     <div class="form-group" style="max-width:520px">

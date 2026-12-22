@@ -12,6 +12,8 @@ from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import event as _sa_event
 from sqlalchemy.engine import Engine as _Engine
 
+from newskill import config
+
 db   = SQLAlchemy()
 
 # SQLite: enable WAL journal mode and a 15-second busy timeout so the worker
@@ -32,11 +34,12 @@ limiter = Limiter(get_remote_address, storage_uri="memory://", default_limits=[]
 babel = Babel()
 fer  = Fernet(os.environ["FERNET_KEY"].encode())
 
-# Proxy until oa.init_app(app); afterwards every access resolves to the same registered client
+# Proxy until oa.init_app(app); afterwards every access resolves to the same registered client.
+# None without OIDC settings (local accounts only).
 oidc = oa.register(
     "newskill",
-    client_id=os.environ["OIDC_CLIENT_ID"],
-    client_secret=os.environ["OIDC_CLIENT_SECRET"],
-    server_metadata_url=os.environ["OIDC_DISCOVERY_URL"],
+    client_id=config.OIDC_CLIENT_ID,
+    client_secret=config.OIDC_CLIENT_SECRET,
+    server_metadata_url=config.OIDC_DISCOVERY_URL,
     client_kwargs={"scope": "openid email profile groups"},
-)
+) if config.OIDC_CONFIGURED else None

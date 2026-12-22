@@ -1,5 +1,6 @@
 {% extends "profile/_layout.html" %}
 {% block profile_content %}
+{% import "auth/_fields.html" as f with context %}
   <!-- Hero -->
   <div class="profile-hero">
     <div class="profile-avatar">
@@ -10,8 +11,8 @@
       {% endif %}
     </div>
     <div>
-      <div class="profile-name">{{ current_user.name or current_user.email }}</div>
-      <div class="profile-email">{{ current_user.email }}</div>
+      <div class="profile-name">{{ current_user.label }}</div>
+      <div class="profile-email">{{ current_user.email }}{% if current_user.is_local %}{% if current_user.email %} · {% endif %}{{ _("Username: %(name)s", name=current_user.username) }}{% endif %}</div>
       {% if current_user.is_admin %}
         <span class="badge badge-orange" style="margin-top:var(--space-1-5)"><i class="mdi mdi-shield-account-outline"></i> {{ _("Admin") }}</span>
       {% endif %}
@@ -40,9 +41,19 @@
   </div>
   {% endif %}
 
+  {% if current_user.is_local %}
+  <h2>{{ _("Change password") }}</h2>
+  <form method="post" action="{{ url_for('profile.profile_password') }}" class="container-sm" data-no-unsaved>
+    <input type="hidden" name="username" value="{{ current_user.username }}" autocomplete="username">
+    {{ f.current_password('current_password', _("Current password")) }}
+    {{ f.new_password(_("New password"), _("Repeat new password"), _("Other devices are signed out afterwards.")) }}
+    <button type="submit" class="btn btn-primary">{{ _("Change password") }}</button>
+  </form>
+  {% else %}
   <!-- Notice -->
   <div class="profile-notice">
     <i class="mdi mdi-shield-lock-outline"></i>
     <span>{{ _("Your account is managed via OIDC. Name and email can only be changed in the identity provider.") }}</span>
   </div>
+  {% endif %}
 {% endblock %}

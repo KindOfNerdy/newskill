@@ -11,8 +11,9 @@ from newskill import config, stats
 from newskill.config import APP_NAME, BRANDING_DIR, LANGUAGES
 from newskill.extensions import db
 from newskill.i18n import local_time, long_date
+from newskill.localauth import PASSWORD_MAX, PASSWORD_MIN, session_valid
 from newskill.models import User
-from newskill.permissions import feed_can, feed_status, feed_state
+from newskill.permissions import account_can, feed_can, feed_status, feed_state
 from newskill.settings import get_setting
 from newskill.views.api import _api_error
 
@@ -59,7 +60,11 @@ def _load_user():
         session.clear()
         g.user = None
         return
-    g.user = User.query.filter_by(oidc_sub=sub).first()
+    user = User.query.filter_by(oidc_sub=sub).first()
+    if user is not None and not session_valid(user):
+        session.clear()
+        user = None
+    g.user = user
 
 def _inject_globals():
     user = getattr(g, 'user', None)
@@ -131,6 +136,9 @@ def init_app(app):
     app.add_template_global(feed_state)
     app.add_template_global(stats.sparkline, "sparkline")
     app.add_template_global(stats.SPARK_WEEKS, "spark_weeks")
+    app.add_template_global(account_can)
+    app.add_template_global(PASSWORD_MIN, "password_min")
+    app.add_template_global(PASSWORD_MAX, "password_max")
     app.register_error_handler(403, err_403)
     app.register_error_handler(404, err_404)
     app.register_error_handler(405, err_405)

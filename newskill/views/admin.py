@@ -2,16 +2,17 @@
 import logging
 import os
 
-from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, g, jsonify, make_response, redirect, render_template, request, url_for
 from flask_babel import gettext as _, ngettext, lazy_gettext as _l
 
-from newskill import config
+from newskill import config, localauth
 from newskill.config import APP_NAME, BRANDING_DIR, LANGUAGES
 from newskill.extensions import db
 from newskill.i18n import default_language, plural
 from newskill.models import Article, Feed, Group, GroupMember, User
 from newskill.notifications import _NOTIFY_EVENTS, _send_apprise_test, notify_event_enabled
-from newskill.permissions import admin_required, _delete_user, _membership, _pause_feed, _resume_feed
+from newskill.permissions import (account_can, admin_required, _assignable_groups, _delete_user, _membership, _pause_feed,
+                                  _resume_feed, _set_groups)
 from newskill.queries import _bulk_feed_stats
 from newskill.settings import get_setting, set_setting
 
@@ -32,13 +33,14 @@ def admin_index():
                            total_feeds=Feed.query.count(),
                            total_articles=Article.query.count(),
                            total_groups=len(groups),
-                           orphaned_groups=sum(1 for grp in groups if not grp.members),
+                           orphaned_groups=sum(1 for grp in groups if grp.is_orphaned),
 )
 
 @bp.route("/admin/users")
 @admin_required
 def admin_users():
-    return render_template("admin/users.html", users=User.query.order_by(User.created_at.desc()).all())
+    return render_template("admin/users.html", users=User.query.order_by(User.created_at.desc()).all(),
+                           local_enabled=localauth.local_enabled())
 
 @bp.route("/admin/users/<int:uid>")
 @admin_required
@@ -48,7 +50,8 @@ def admin_user_detail(uid):
     for f in u.feeds:
         f._article_count = counts.get(f.id, 0)
     total_articles = sum(counts.values())
-    return render_template("admin/user_detail.html", u=u, total_articles=total_articles)
+    return render_template("admin/user_detail.html", u=u, total_articles=total_articles,
+                           groups=_assignable_groups(u) if u.is_local else [])
 
 @bp.route("/admin/users/<int:uid>/note", methods=["POST"])
 @admin_required
@@ -100,7 +103,7 @@ def admin_user_delete(uid):
     u = User.query.get_or_404(uid)
     _delete_user(u)
     db.session.commit()
-    flash(_("User %(email)s deleted.", email=u.email), "info")
+    flash(_("User %(email)s deleted.", email=u.handle), "info")
     return redirect(url_for("admin.admin_users"))
 
 @bp.route("/admin/users/<int:uid>/revoke-api-token", methods=["POST"])
@@ -110,8 +113,101 @@ def admin_user_revoke_api_token(uid):
     u.api_token = None
     u.api_token_hint = None
     db.session.commit()
-    log.info(f"{g.user.email}: API token of {u.email} reset")
-    flash(_("API token of %(email)s reset. A new one has to be created in the profile.", email=u.email), "success")
+    log.info(f"{g.user.handle}: API token of {u.handle} reset")
+    flash(_("API token of %(email)s reset. A new one has to be created in the profile.", email=u.handle), "success")
+    return redirect(url_for("admin.admin_user_detail", uid=uid))
+
+# ---------------------------------------------------------------------------
+# Admin – local accounts
+# ---------------------------------------------------------------------------
+
+def _local_account_form(form):
+    """Fields shared by the invitation and the user page: (name, email, group ids, admin)."""
+    return (form.get("name", "").strip()[:256], form.get("email", "").strip()[:256],
+            set(form.getlist("groups", type=int)), bool(form.get("is_admin")))
+
+def _show_once(**kwargs):
+    """Page with a link or password that is only stored as a hash and cannot be shown again."""
+    response = make_response(render_template("admin/user_secret.html", **kwargs))
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+def _show_invite(user, days=localauth.INVITE_DAYS_DEFAULT):
+    token = localauth.new_invite(user, days)
+    db.session.commit()
+    log.info(f"{g.user.handle}: invitation for {user.handle} created, valid for {plural(days, 'day', 'days')}")
+    return _show_once(u=user, kind="invite", value=f"{config.BASE_URL}{url_for('auth.auth_invite', token=token)}")
+
+def _local_user_or_404(uid):
+    u = User.query.get_or_404(uid)
+    if not u.is_local:
+        abort(404)
+    return u
+
+def _not_possible(u):
+    """The page was out of date, e.g. the invitation was accepted in the meantime."""
+    flash(_("That is not possible for this account right now."), "error")
+    return redirect(url_for("admin.admin_user_detail", uid=u.id))
+
+@bp.route("/admin/users/invite", methods=["GET", "POST"])
+@admin_required
+def admin_user_invite():
+    if not localauth.local_enabled():
+        flash(_("Local accounts are switched off (Admin › Security)."), "error")
+        return redirect(url_for("admin.admin_users"))
+    name, email, group_ids, is_admin = _local_account_form(request.form)
+    days = request.form.get("days", localauth.INVITE_DAYS_DEFAULT, type=int)
+    if days not in localauth.INVITE_DAYS:
+        days = localauth.INVITE_DAYS_DEFAULT
+    if request.method == "POST":
+        if name:
+            user = localauth.new_local_user(name, email, is_admin)
+            db.session.add(user)
+            db.session.flush()
+            _set_groups(user, group_ids)
+            return _show_invite(user, days)
+        flash(_("Please enter a name."), "error")
+    return render_template("admin/user_invite.html", groups=_assignable_groups(), group_ids=group_ids, name=name,
+                           email=email, is_admin=is_admin, days=days, day_choices=localauth.INVITE_DAYS)
+
+@bp.route("/admin/users/<int:uid>/invite-link", methods=["POST"])
+@admin_required
+def admin_user_invite_link(uid):
+    """New link for an open invitation; the old one stops working."""
+    u = _local_user_or_404(uid)
+    if not account_can(u)["invite_link"]:
+        return _not_possible(u)
+    return _show_invite(u)
+
+@bp.route("/admin/users/<int:uid>/one-time-password", methods=["POST"])
+@admin_required
+def admin_user_one_time_password(uid):
+    u = _local_user_or_404(uid)
+    if not account_can(u)["one_time_password"]:
+        return _not_possible(u)
+    code = localauth.set_one_time_password(u)
+    db.session.commit()
+    log.info(f"{g.user.handle}: one-time password set for {u.handle}")
+    return _show_once(u=u, kind="password", value=code, hours=localauth.ONE_TIME_HOURS)
+
+@bp.route("/admin/users/<int:uid>/account", methods=["POST"])
+@admin_required
+def admin_user_account(uid):
+    """Name, email, groups and admin rights of a local account (for OIDC accounts the provider decides)."""
+    u = _local_user_or_404(uid)
+    name, email, group_ids, is_admin = _local_account_form(request.form)
+    if not name:
+        flash(_("Please enter a name."), "error")
+    elif u.id == g.user.id and not is_admin:
+        flash(_("You cannot remove your own admin rights."), "error")
+    else:
+        u.name, u.email = name, email
+        if u.is_admin != is_admin:
+            log.info(f"{g.user.handle}: admin rights of {u.handle} {'granted' if is_admin else 'removed'}")
+        u.is_admin = is_admin
+        _set_groups(u, group_ids)
+        db.session.commit()
+        flash(_("Account saved."), "success")
     return redirect(url_for("admin.admin_user_detail", uid=uid))
 
 # ---------------------------------------------------------------------------
@@ -122,13 +218,44 @@ def admin_user_revoke_api_token(uid):
 @admin_required
 def admin_groups():
     groups = Group.query.order_by(db.func.lower(Group.display_name)).all()
-    return render_template("admin/groups.html", groups=groups, group_prefix=config.OIDC_GROUP_PREFIX)
+    return render_template("admin/groups.html", groups=groups, group_prefix=config.OIDC_GROUP_PREFIX,
+                           oidc_enabled=localauth.oidc_enabled())
+
+@bp.route("/admin/groups/create", methods=["POST"])
+@admin_required
+def admin_group_create():
+    name = request.form.get("name", "").strip()[:256]
+    taken = {n.casefold() for grp in Group.query.all() for n in (grp.name, grp.display_name)}
+    if not name:
+        flash(_("Please enter a name."), "error")
+    elif name.casefold() in taken:
+        flash(_("There is already a group named %(name)s.", name=name), "error")
+    else:
+        db.session.add(Group(name=name, display_name=name, is_local=True))
+        db.session.commit()
+        log.info(f"{g.user.handle}: group '{name}' created")
+        flash(_("Group %(name)s created. You assign local accounts on the user's page.", name=name), "success")
+    return redirect(url_for("admin.admin_groups"))
+
+@bp.route("/admin/groups/<int:gid>/delete", methods=["POST"])
+@admin_required
+def admin_group_delete(gid):
+    """Only groups created here and not in use, e.g. after a typo."""
+    grp = Group.query.get_or_404(gid)
+    if not grp.is_deletable:
+        flash(_("Only empty groups created here can be deleted."), "error")
+        return redirect(url_for("admin.admin_group_detail", gid=gid))
+    db.session.delete(grp)
+    db.session.commit()
+    log.info(f"{g.user.handle}: group '{grp.name}' deleted")
+    flash(_("Group %(name)s deleted.", name=grp.display_name), "info")
+    return redirect(url_for("admin.admin_groups"))
 
 @bp.route("/admin/groups/<int:gid>")
 @admin_required
 def admin_group_detail(gid):
     grp = Group.query.get_or_404(gid)
-    members = sorted(grp.members, key=lambda m: (not m.is_manager, (m.user.name or m.user.email).lower()))
+    members = sorted(grp.members, key=lambda m: (not m.is_manager, m.user.label.lower()))
     targets = Group.query.filter(Group.id != grp.id).order_by(db.func.lower(Group.display_name)).all()
     return render_template("admin/group_detail.html", grp=grp, members=members, targets=targets,
                            feeds=sorted(grp.feeds, key=lambda f: f.title.lower()),
@@ -158,7 +285,7 @@ def admin_group_reassign(gid):
         else:
             f.group_id = target.id
     db.session.commit()
-    log.info(f"{g.user.email}: orphaned group '{grp.name}' → '{target.name}': "
+    log.info(f"{g.user.handle}: orphaned group '{grp.name}' → '{target.name}': "
              f"{plural(len(feeds), 'feed', 'feeds')}, {plural(len(accounts), 'mailbox', 'mailboxes')}")
     feeds_text = ngettext("%(num)d feed", "%(num)d feeds", len(feeds) - private)
     mailboxes_text = ngettext("%(num)d mailbox", "%(num)d mailboxes", len(accounts))
@@ -181,7 +308,7 @@ def admin_group_set_role(gid, uid):
         return jsonify({"error": _("Admins automatically have all rights in every group")}), 400
     m.is_manager = role == "manager"
     db.session.commit()
-    log.info(f"{g.user.email}: {m.user.email} in group '{m.group.name}' is now {role}")
+    log.info(f"{g.user.handle}: {m.user.handle} in group '{m.group.name}' is now {role}")
     return jsonify({"role": role})
 
 @bp.route("/admin/groups/<int:gid>/toggle-hidden", methods=["POST"])
@@ -190,7 +317,7 @@ def admin_group_toggle_hidden(gid):
     grp = Group.query.get_or_404(gid)
     grp.hidden = not grp.hidden
     db.session.commit()
-    log.info(f"{g.user.email}: group '{grp.name}' {'hidden' if grp.hidden else 'shown'}")
+    log.info(f"{g.user.handle}: group '{grp.name}' {'hidden' if grp.hidden else 'shown'}")
     return jsonify({"hidden": grp.hidden})
 
 @bp.route("/admin/feeds")
@@ -250,6 +377,8 @@ def _save_admin_settings(section, form, files):
         set_setting("max_feed_errors",       form.get("max_feed_errors",       "5").strip())
     elif section == "security":
         set_setting("session_lifetime", form.get("session_lifetime", "480").strip())
+        if not localauth.save_login_methods(local=bool(form.get("login_local")), oidc=bool(form.get("login_oidc"))):
+            return _("Not saved: afterwards no admin could sign in any more.")
     elif section == "notifications":
         set_setting("notify_apprise_url",             form.get("notify_apprise_url", "").strip())
         set_setting("notify_admin_tag",               form.get("notify_admin_tag", "admin").strip() or "admin")
@@ -285,9 +414,13 @@ def admin_settings(section):
     if section not in _SETTINGS_SECTIONS:
         abort(404)
     if request.method == "POST":
-        _save_admin_settings(section, request.form, request.files)
-        db.session.commit()
-        flash(_("Settings saved."), "success")
+        error = _save_admin_settings(section, request.form, request.files)
+        if error:
+            db.session.rollback()
+            flash(error, "error")
+        else:
+            db.session.commit()
+            flash(_("Settings saved."), "success")
         return redirect(url_for("admin.admin_settings", section=section))
 
     return render_template("admin/settings.html",
@@ -296,6 +429,10 @@ def admin_settings(section):
         site_title_val            = get_setting("site_title",            APP_NAME),
         footer_text_val           = get_setting("footer_text",           APP_NAME),
         max_rss_articles_val      = get_setting("max_rss_articles",      "50"),
+        login_local               = localauth.local_enabled(),
+        login_oidc                = localauth.oidc_enabled(),
+        login_fixed               = localauth.fixed_methods(),
+        oidc_configured           = config.OIDC_CONFIGURED,
         session_lifetime_val      = get_setting("session_lifetime",      "480"),
         max_articles_per_feed_val = get_setting("max_articles_per_feed", "0"),
         max_feed_errors_val       = get_setting("max_feed_errors",       "5"),

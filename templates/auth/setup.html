@@ -1,0 +1,19 @@
+{% extends "auth/_layout.html" %}
+{% import "auth/_fields.html" as f with context %}
+{% block title %}{{ _("Set up Newskill") }} – {{ site_title }}{% endblock %}
+{% block heading %}{{ _("Set up Newskill") }}{% endblock %}
+{% block auth_content %}
+{% if is_open %}
+<p class="form-intro">{{ _("First start: create the admin account. Newskill writes the setup token to the container log when it starts.") }}</p>
+<form method="post" data-no-unsaved>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ f.field('setup_token', _("Setup token"), hint=_('Line "Setup token: …" in the log. Only valid until there is an admin.'), maxlength=64, autocomplete='off', autocapitalize='none', autocorrect='off', spellcheck='false') }}
+  {{ f.field('name', _("Name"), form.name, maxlength=256, autocomplete='name') }}
+  {{ f.username_field(form.username) }}
+  {{ f.new_password(_("Password"), _("Repeat password")) }}
+  <button type="submit" class="btn btn-primary btn-block">{{ _("Create admin account") }}</button>
+</form>
+{% else %}
+<p class="form-intro">{{ _("No admin can sign in at the moment. Restart the container: it then writes a setup token to its log, and this page shows the form.") }}</p>
+{% endif %}
+{% endblock %}

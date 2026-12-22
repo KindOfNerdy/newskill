@@ -3,6 +3,12 @@
 All notable changes to Newskill. Versions before 14.0 were developed in a private repository.
 
 ## [Unreleased]
+- Local accounts: Newskill now runs without an OIDC provider, with username and password. The first admin account needs a setup token from the container log
+- OIDC and local accounts work side by side and can be switched on and off under Admin › Security; existing installations keep OIDC only until an admin changes it
+- Admin › Users: invite users by link, set one-time passwords, edit name, email, groups and admin rights of local accounts
+- Admin › Groups: create groups by hand
+- `flask reset-password <username>` in the container helps locked-out admins
+- New variables `LOCAL_LOGIN` and `OIDC_LOGIN` fix a login method; secure cookies now follow `BASE_URL` unless `HTTPS` is set
 - Articles: text the newsletter hides (inbox preview, hidden duplicates) no longer shows up in feed readers; existing articles are cleaned up after the update
 
 ## [14.1]

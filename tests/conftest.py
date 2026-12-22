@@ -58,7 +58,7 @@ newskill = _Namespace(
     resanitize_pending=lambda: migrations.resanitize_pending(entry.app),
     User=models.User, Group=models.Group, GroupMember=models.GroupMember, MailAccount=models.MailAccount,
     Feed=models.Feed, Article=models.Article, Setting=models.Setting,
-    _hash_api_token=models._hash_api_token,
+    hash_token=models.hash_token,
     get_setting=settings.get_setting, set_setting=settings.set_setting,
     local_time=i18n.local_time, long_date=i18n.long_date, plural=i18n.plural,
     _NOTIFY_EVENTS=notifications._NOTIFY_EVENTS, notify_event_enabled=notifications.notify_event_enabled,

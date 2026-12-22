@@ -97,7 +97,7 @@ def feed_create():
             )
             db.session.add(f)
             db.session.commit()
-            log.info(f"{g.user.email}: feed created '{f.title}' ({f.imap_folder})")
+            log.info(f"{g.user.handle}: feed created '{f.title}' ({f.imap_folder})")
             flash(_("Feed created! The first articles arrive with the next fetch. "
                     "You find the RSS link for your reader above."), "success")
             return redirect(url_for("feeds.feed_preview", fid=f.id))
@@ -154,7 +154,7 @@ def feed_edit(fid):
         if owner and "group_id" in request.form and (g.user.is_admin or owner.id == g.user.id):
             feed.group_id = _form_group_id(share_groups)
         if feed.group_id != old_group_id:
-            log.info(f"{g.user.email}: feed '{feed.title}' "
+            log.info(f"{g.user.handle}: feed '{feed.title}' "
                      + (f"shared with group '{db.session.get(Group, feed.group_id).name}'"
                         if feed.group_id else "private again"))
         feed.title          = request.form.get("title", feed.title).strip() or feed.title
@@ -204,7 +204,7 @@ def feed_unshare(fid):
     feed.group_id = None
     feed.user_id  = feed.account_owner_id     # private means: belongs to the mailbox owner
     db.session.commit()
-    log.info(f"{g.user.email}: feed '{feed.title}' removed from group '{grp.name}'")
+    log.info(f"{g.user.handle}: feed '{feed.title}' removed from group '{grp.name}'")
     flash(_("Feed '%(feed)s' is no longer shared with %(group)s.", feed=feed.title, group=grp.display_name), "info")
     return redirect(url_for("feeds.feeds_manage"))
 
@@ -212,7 +212,7 @@ def feed_unshare(fid):
 @login_required
 def feed_delete(fid):
     feed = _feed_or_404(fid, "delete")
-    log.info(f"{g.user.email}: feed deleted '{feed.title}'")
+    log.info(f"{g.user.handle}: feed deleted '{feed.title}'")
     db.session.delete(feed)
     db.session.commit()
     flash(_("Feed deleted."), "info")
@@ -265,7 +265,7 @@ def feed_toggle(fid):
     elif not _resume_feed(feed):
         return jsonify({"error": _("The feed has no mailbox")}), 409
     db.session.commit()
-    log.info(f"{g.user.email}: feed '{feed.title}' {'activated' if feed.is_active else 'paused'}")
+    log.info(f"{g.user.handle}: feed '{feed.title}' {'activated' if feed.is_active else 'paused'}")
     badge = get_template_attribute("_feed_status.html", "status_badge")
     return jsonify({"active": feed.is_active, "status": feed_status(feed), "badge": str(badge(feed))})
 

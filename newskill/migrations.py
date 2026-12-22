@@ -5,10 +5,10 @@ import os
 
 from sqlalchemy import text, MetaData, inspect as sa_inspect
 
-from newskill import imap_errors
+from newskill import imap_errors, localauth
 from newskill.config import APP_NAME, BRANDING_DIR, UPLOADS_DIR
 from newskill.extensions import db
-from newskill.models import User, Feed, MailAccount, Article, Setting, _hash_api_token
+from newskill.models import User, Feed, MailAccount, Article, Setting, hash_token
 from newskill.settings import set_setting
 
 log = logging.getLogger("app")
@@ -129,7 +129,7 @@ def run_migrations(app):
             plain = conn.execute(text("SELECT id, api_token FROM users WHERE api_token IS NOT NULL AND length(api_token) != 64")).fetchall()
             for uid, tok in plain:
                 conn.execute(text("UPDATE users SET api_token = :h, api_token_hint = :hint WHERE id = :id"),
-                             {"h": _hash_api_token(tok), "hint": tok[-8:], "id": uid})
+                             {"h": hash_token(tok), "hint": tok[-8:], "id": uid})
             if plain:
                 conn.commit()
             # Migration: make imap_host/imap_user/imap_pass_enc nullable (old schema had NOT NULL)
@@ -198,7 +198,15 @@ def run_migrations(app):
                          "ALTER TABLE users ADD COLUMN reader_name VARCHAR(64) DEFAULT ''",
                          "ALTER TABLE users ADD COLUMN reader_url VARCHAR(1024) DEFAULT ''",
                          "ALTER TABLE users ADD COLUMN notify_prefs TEXT",
-                         "ALTER TABLE users ADD COLUMN language VARCHAR(8) DEFAULT ''"):
+                         "ALTER TABLE users ADD COLUMN language VARCHAR(8) DEFAULT ''",
+                         "ALTER TABLE users ADD COLUMN is_local BOOLEAN NOT NULL DEFAULT FALSE",
+                         "ALTER TABLE users ADD COLUMN username VARCHAR(64)",
+                         "ALTER TABLE users ADD COLUMN password_hash VARCHAR(256)",
+                         "ALTER TABLE users ADD COLUMN password_expires_at DATETIME",
+                         "ALTER TABLE users ADD COLUMN invite_token VARCHAR(64)",
+                         "ALTER TABLE users ADD COLUMN invite_expires_at DATETIME",
+                         "ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0",
+                         "ALTER TABLE groups ADD COLUMN is_local BOOLEAN NOT NULL DEFAULT FALSE"):
                 try:
                     conn.execute(text(stmt))
                     conn.commit()
@@ -207,6 +215,8 @@ def run_migrations(app):
             # Migration: user_id optional (group feeds/mailboxes survive the deletion of their creator)
             for model in (MailAccount, Feed):
                 _make_user_id_nullable(conn, model.__table__)
+            for col in ("username", "invite_token"):
+                conn.execute(text(f"CREATE UNIQUE INDEX IF NOT EXISTS ix_users_{col} ON users ({col}) WHERE {col} IS NOT NULL"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_feeds_user_id ON feeds (user_id)"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_feeds_group_id ON feeds (group_id)"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_mail_accounts_user_id ON mail_accounts (user_id)"))
@@ -214,6 +224,7 @@ def run_migrations(app):
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_articles_feed_received ON articles (feed_id, received_at)"))
             conn.commit()
         _migrate_data()
+        localauth.prepare_setup_token()
         os.makedirs(BRANDING_DIR, exist_ok=True)
         os.makedirs(UPLOADS_DIR, exist_ok=True)
 

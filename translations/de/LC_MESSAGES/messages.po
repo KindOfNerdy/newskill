@@ -24,6 +24,10 @@ msgid "%(feeds)s and %(mailboxes)s handed over to %(group)s"
 msgstr "%(feeds)s und %(mailboxes)s an %(group)s übergeben"
 
 #, python-format
+msgid "%(name)s signs in with it and then chooses their own password. All sessions of %(name)s have been ended."
+msgstr "%(name)s meldet sich damit an und vergibt danach ein eigenes Passwort. Alle Sitzungen von %(name)s sind beendet."
+
+#, python-format
 msgid "%(num)d article"
 msgid_plural "%(num)d articles"
 msgstr[0] "%(num)d Artikel"
@@ -177,6 +181,12 @@ msgstr "Eine Filterregel beim Mail-Anbieter sortiert den Newsletter in diesen Or
 msgid "A group mailbox is visible only to the group's managers and admins. Feeds on it always belong to the group."
 msgstr "Ein Gruppen-Postfach sehen nur Manager der Gruppe und Admins. Feeds darauf gehören immer der Gruppe."
 
+msgid "A method can only be switched off if an admin can still sign in afterwards. Its users are signed out, their API tokens stop working."
+msgstr "Eine Anmeldeart lässt sich nur ausschalten, wenn sich danach noch ein Admin anmelden kann. Wer sie nutzt, wird abgemeldet, auch API-Tokens gelten dann nicht mehr."
+
+msgid "A suggestion, the person can change it."
+msgstr "Nur ein Vorschlag, die Person kann ihn ändern."
+
 msgid "API access"
 msgstr "API-Zugang"
 
@@ -186,6 +196,12 @@ msgstr "API-Token"
 #, python-format
 msgid "API token of %(email)s reset. A new one has to be created in the profile."
 msgstr "API-Token von %(email)s zurückgesetzt. Ein neuer muss im Profil erzeugt werden."
+
+msgid "Account saved."
+msgstr "Konto gespeichert."
+
+msgid "Accounts from your login provider."
+msgstr "Konten aus deinem Login-Anbieter."
 
 msgid "Activate"
 msgstr "Aktivieren"
@@ -232,6 +248,9 @@ msgstr "Adresse:"
 msgid "Admin"
 msgstr "Admin"
 
+msgid "Admin rights"
+msgstr "Admin-Rechte"
+
 msgid "Admin tag"
 msgstr "Admin-Tag"
 
@@ -243,6 +262,9 @@ msgstr "Admins haben in jeder Gruppe automatisch alle Rechte"
 
 msgid "After the handover, the mailbox and all feeds on it belong to the group. This cannot be undone."
 msgstr "Beim Übergeben gehören das Postfach und alle Feeds darauf der Gruppe. Das lässt sich nicht rückgängig machen."
+
+msgid "Afterwards you can create a new link in the user list."
+msgstr "Danach kannst du in der Nutzerliste einen neuen Link erzeugen."
 
 msgid "All"
 msgstr "Alle"
@@ -258,6 +280,9 @@ msgstr "Übernommen werden alle Gruppen (<code>OIDC_GROUP_PREFIX</code> ist nich
 
 msgid "Allowed notifications"
 msgstr "Erlaubte Benachrichtigungen"
+
+msgid "An admin assigns your groups."
+msgstr "Deine Gruppen teilt dir ein Admin zu."
 
 msgid "App view"
 msgstr "App-Ansicht"
@@ -331,6 +356,10 @@ msgstr "Zuordnen"
 msgid "Assign to another group"
 msgstr "Einer anderen Gruppe zuordnen"
 
+#, python-format
+msgid "At least %(num)d characters."
+msgstr "Mindestens %(num)d Zeichen."
+
 msgid "Auto-pause after N errors"
 msgstr "Auto-Pause nach N Fehlern"
 
@@ -349,6 +378,9 @@ msgstr "Zurück"
 msgid "Back to feed"
 msgstr "Zurück zum Feed"
 
+msgid "Back to users"
+msgstr "Zurück zu den Nutzern"
+
 msgid "Branding"
 msgstr "Branding"
 
@@ -358,12 +390,21 @@ msgstr "Abbrechen"
 msgid "Category"
 msgstr "Kategorie"
 
+msgid "Change password"
+msgstr "Passwort ändern"
+
 msgid "Change role"
 msgstr "Rolle ändern"
 
 #, python-format
 msgid "Change role of %(name)s"
 msgstr "Rolle von %(name)s ändern"
+
+msgid "Change the role with the pencil at the right of the row. The manager role is lost when someone is removed from the group. Admins automatically have all rights in every group."
+msgstr "Rolle über den Stift rechts in der Zeile ändern. Die Manager-Rolle geht verloren, wenn jemand aus der Gruppe genommen wird. Admins haben in jeder Gruppe automatisch alle Rechte."
+
+msgid "Choose a new password"
+msgstr "Neues Passwort festlegen"
 
 msgid "Choose the folder a filter rule sorts the newsletter into, and give the feed a name."
 msgstr "Wähle den Ordner, in den eine Filterregel den Newsletter sortiert, und gib dem Feed einen Namen."
@@ -420,8 +461,26 @@ msgstr "OPML-Link der Gruppe kopieren"
 msgid "Copy the token now – it is shown in full only once."
 msgstr "Token jetzt kopieren – er wird nur einmal vollständig angezeigt."
 
+msgid "Create a new invitation link, the old one stops working"
+msgstr "Neuen Einladungslink erzeugen, der alte gilt dann nicht mehr"
+
+msgid "Create account"
+msgstr "Konto anlegen"
+
+msgid "Create admin account"
+msgstr "Admin-Konto anlegen"
+
 msgid "Create feed"
 msgstr "Feed erstellen"
+
+msgid "Create group"
+msgstr "Gruppe anlegen"
+
+msgid "Create invitation link"
+msgstr "Einladungslink erzeugen"
+
+msgid "Create new invitation link"
+msgstr "Neuen Einladungslink erzeugen"
 
 msgid "Create your first feed"
 msgstr "Ersten Feed erstellen"
@@ -437,6 +496,9 @@ msgstr "Aktuelles Favicon"
 
 msgid "Current logo"
 msgstr "Aktuelles Logo"
+
+msgid "Current password"
+msgstr "Aktuelles Passwort"
 
 msgid "Custom image uploaded"
 msgstr "Eigenes Bild hochgeladen"
@@ -490,6 +552,9 @@ msgstr "Feed und alle Artikel löschen? Newsletter im Postfach abbestellen nicht
 msgid "Delete feed?"
 msgstr "Feed löschen?"
 
+msgid "Delete group"
+msgstr "Gruppe löschen"
+
 msgid "Delete mailbox"
 msgstr "Postfach löschen"
 
@@ -499,6 +564,10 @@ msgstr "Postfach %(name)s löschen"
 
 msgid "Delete mailbox?"
 msgstr "Postfach löschen?"
+
+#, python-format
+msgid "Delete the group %(name)s?"
+msgstr "Gruppe %(name)s löschen?"
 
 msgid "Delete user"
 msgstr "Nutzer löschen"
@@ -559,6 +628,9 @@ msgstr "E-Mail"
 
 msgid "Email view"
 msgstr "E-Mail-Ansicht"
+
+msgid "Empty"
+msgstr "Leer"
 
 msgid "Enable"
 msgstr "Entsperren"
@@ -706,6 +778,9 @@ msgstr "Erster Abruffehler eines Feeds"
 msgid "First fetch error of a feed (only the first until the next success)"
 msgstr "Erster Abruffehler eines Feeds (nur der erste bis zum nächsten Erfolg)"
 
+msgid "First start: create the admin account. Newskill writes the setup token to the container log when it starts."
+msgstr "Erster Start: Lege das Admin-Konto an. Den Setup-Token schreibt Newskill beim Start ins Container-Log."
+
 msgid "Folder not found – was it renamed or deleted?"
 msgstr "Ordner nicht gefunden – wurde er umbenannt oder gelöscht?"
 
@@ -721,6 +796,9 @@ msgstr "Footer"
 
 msgid "Footer text"
 msgstr "Footer-Text"
+
+msgid "Forgot your password? Your admin can set a one-time password for you."
+msgstr "Passwort vergessen? Dein Admin kann dir ein Einmal-Passwort setzen."
 
 msgid "From"
 msgstr "Von"
@@ -749,6 +827,9 @@ msgstr "Gmail, Outlook, GMX & Co. verlangen meist ein App-Passwort statt des nor
 msgid "Go to groups"
 msgstr "Zu den Gruppen"
 
+msgid "Go to login"
+msgstr "Zur Anmeldung"
+
 msgid "Good afternoon"
 msgstr "Guten Tag"
 
@@ -764,6 +845,14 @@ msgstr "Gruppe"
 #, python-format
 msgid "Group %(name)s"
 msgstr "Gruppe %(name)s"
+
+#, python-format
+msgid "Group %(name)s created. You assign local accounts on the user's page."
+msgstr "Gruppe %(name)s angelegt. Lokale Konten teilst du auf der Seite des Nutzers zu."
+
+#, python-format
+msgid "Group %(name)s deleted."
+msgstr "Gruppe %(name)s gelöscht."
 
 msgid "Group OPML"
 msgstr "Gruppen-OPML"
@@ -783,6 +872,9 @@ msgstr "Gruppe nicht gefunden"
 
 msgid "Groups"
 msgstr "Gruppen"
+
+msgid "Groups are assigned in the login provider."
+msgstr "Gruppen werden im Login-Anbieter vergeben."
 
 msgid "Groups come from the <code>groups</code> claim of the login provider and are synced at every login."
 msgstr "Gruppen kommen aus dem <code>groups</code>-Claim des Login-Anbieters und werden bei jedem Login abgeglichen."
@@ -855,6 +947,32 @@ msgstr "Ungültiges Datum – angezeigt werden die letzten 12 Wochen."
 msgid "Invalidate the API token of %(email)s? Automations using this token will stop working afterwards."
 msgstr "API-Token von %(email)s ungültig machen? Automationen mit diesem Token funktionieren danach nicht mehr."
 
+msgid "Invitation"
+msgstr "Einladung"
+
+msgid "Invitation expired"
+msgstr "Einladung abgelaufen"
+
+#, python-format
+msgid "Invitation for %(name)s"
+msgstr "Einladung für %(name)s"
+
+msgid "Invitation link"
+msgstr "Einladungslink"
+
+msgid "Invitation not valid"
+msgstr "Einladung nicht gültig"
+
+#, python-format
+msgid "Invitation until %(date)s"
+msgstr "Einladung bis %(date)s"
+
+msgid "Invite user"
+msgstr "Nutzer einladen"
+
+msgid "Invited"
+msgstr "Eingeladen"
+
 msgid "It contains an address to which the browser appends the current page."
 msgstr "Darin steht eine Adresse, an die der Browser die aktuelle Seite anhängt."
 
@@ -886,8 +1004,26 @@ msgstr "Letzter erfolgreicher Abruf"
 msgid "Latest article"
 msgstr "Neuester Artikel"
 
+msgid "Line \"Setup token: …\" in the log. Only valid until there is an admin."
+msgstr "Zeile „Setup token: …“ im Log. Gilt nur, bis es einen Admin gibt."
+
+msgid "Link valid for"
+msgstr "Link gültig für"
+
 msgid "Loading folders…"
 msgstr "Lade Ordner…"
+
+msgid "Local"
+msgstr "Lokal"
+
+msgid "Local account"
+msgstr "Lokales Konto"
+
+msgid "Local accounts (username and password)"
+msgstr "Lokale Konten (Benutzername und Passwort)"
+
+msgid "Local accounts are switched off (Admin › Security)."
+msgstr "Lokale Konten sind ausgeschaltet (Admin › Sicherheit)."
 
 msgid "Log in"
 msgstr "Anmelden"
@@ -895,11 +1031,17 @@ msgstr "Anmelden"
 msgid "Log in now"
 msgstr "Jetzt anmelden"
 
+msgid "Log in with SSO"
+msgstr "Mit SSO anmelden"
+
 msgid "Log in – three steps to your first feed."
 msgstr "Melde dich an – drei Schritte bis zum ersten Feed."
 
 msgid "Log out"
 msgstr "Logout"
+
+msgid "Login"
+msgstr "Anmeldung"
 
 msgid "Login failed – check user name and password. Many providers require an app password for this."
 msgstr "Anmeldung fehlgeschlagen – Benutzer und Passwort prüfen. Viele Anbieter brauchen dafür ein App-Passwort."
@@ -988,9 +1130,6 @@ msgstr "Mitglied seit %(date)s"
 msgid "Members"
 msgstr "Mitglieder"
 
-msgid "Members come from the login provider. Change the role with the pencil at the right of the row. The manager role is lost when someone is removed from the group. Admins automatically have all rights in every group."
-msgstr "Mitglieder kommen aus dem Login-Anbieter. Rolle über den Stift rechts in der Zeile ändern. Die Manager-Rolle geht verloren, wenn jemand aus der Gruppe genommen wird. Admins haben in jeder Gruppe automatisch alle Rechte."
-
 msgid "My Apprise tag"
 msgstr "Mein Apprise-Tag"
 
@@ -1009,6 +1148,9 @@ msgstr "Name"
 msgid "Name in the claim"
 msgstr "Name im Claim"
 
+msgid "Name of the new group"
+msgstr "Name der neuen Gruppe"
+
 msgid "Never successful"
 msgstr "Noch nie erfolgreich"
 
@@ -1018,11 +1160,17 @@ msgstr "Neue Mails erscheinen mit dem nächsten Abruf als Artikel im Feed."
 msgid "New feed"
 msgstr "Neuer Feed"
 
+msgid "New link"
+msgstr "Neuer Link"
+
 msgid "New mailbox"
 msgstr "Neues Postfach"
 
 msgid "New password"
 msgstr "Neues Passwort"
+
+msgid "New users can only join by invitation."
+msgstr "Neue Nutzer kommen nur per Einladung dazu."
 
 msgid "Newskill reads newsletters from a mailbox via IMAP."
 msgstr "Newskill liest Newsletter per IMAP aus einem Postfach."
@@ -1051,6 +1199,12 @@ msgstr "Newsletter."
 msgid "No access"
 msgstr "Kein Zugriff"
 
+msgid "No admin can sign in at the moment. Restart the container: it then writes a setup token to its log, and this page shows the form."
+msgstr "Zurzeit kann sich kein Admin anmelden. Starte den Container neu: Dann steht ein Setup-Token im Log, und hier erscheint das Formular."
+
+msgid "No admin yet?"
+msgstr "Noch kein Admin?"
+
 msgid "No articles in this feed yet."
 msgstr "Noch keine Artikel in diesem Feed."
 
@@ -1078,11 +1232,14 @@ msgstr "Keine Feeds für diesen Filter."
 msgid "No feeds or mailboxes in this group."
 msgstr "Keine Feeds oder Postfächer in dieser Gruppe."
 
-msgid "No groups yet. They are created automatically as soon as someone logs in with groups in the <code>groups</code> claim."
-msgstr "Noch keine Gruppen. Sie entstehen automatisch, sobald sich jemand mit Gruppen im <code>groups</code>-Claim anmeldet."
+msgid "No groups yet."
+msgstr "Noch keine Gruppen."
 
 msgid "No mailboxes created yet."
 msgstr "Noch keine Postfächer angelegt."
+
+msgid "No members yet. You assign local accounts on the user's page."
+msgstr "Noch keine Mitglieder. Lokale Konten teilst du auf der Seite des Nutzers zu."
 
 msgid "No members. The group was probably renamed or deleted in the login provider."
 msgstr "Keine Mitglieder. Die Gruppe wurde vermutlich im Login-Anbieter umbenannt oder gelöscht."
@@ -1098,6 +1255,12 @@ msgstr "Nicht abgerufen"
 
 msgid "Not found"
 msgstr "Nicht gefunden"
+
+msgid "Not saved: afterwards no admin could sign in any more."
+msgstr "Nicht gespeichert: Danach könnte sich kein Admin mehr anmelden."
+
+msgid "Not set up: OIDC_CLIENT_ID or OIDC_DISCOVERY_URL is missing in the .env."
+msgstr "Nicht eingerichtet: In der .env fehlt OIDC_CLIENT_ID oder OIDC_DISCOVERY_URL."
 
 msgid "Note"
 msgstr "Notiz"
@@ -1123,12 +1286,25 @@ msgstr "OPML-Link"
 msgid "Older articles are deleted automatically."
 msgstr "Ältere Artikel werden automatisch gelöscht."
 
+msgid "One-time password"
+msgstr "Einmal-Passwort"
+
+#, python-format
+msgid "One-time password for %(name)s"
+msgstr "Einmal-Passwort für %(name)s"
+
+msgid "Only empty groups created here can be deleted."
+msgstr "Löschen lassen sich nur leere Gruppen, die hier angelegt wurden."
+
 #, python-format
 msgid "Only groups with the prefix <code>%(prefix)s</code> are imported."
 msgstr "Übernommen werden nur Gruppen mit dem Präfix <code>%(prefix)s</code>."
 
 msgid "Only orphaned groups (without members) can be reassigned."
 msgstr "Nur verwaiste Gruppen (ohne Mitglieder) lassen sich zuordnen."
+
+msgid "Only shown in the user list."
+msgstr "Wird nur in der Nutzerliste angezeigt."
 
 msgid "Only the last 8 characters are visible. Reset the token to get a new one."
 msgstr "Nur die letzten 8 Zeichen sichtbar. Token zurücksetzen, um einen neuen zu erhalten."
@@ -1151,6 +1327,9 @@ msgstr "Gruppe %(name)s öffnen"
 
 msgid "Orphaned"
 msgstr "Verwaist"
+
+msgid "Other devices are signed out afterwards."
+msgstr "Andere Geräte werden danach abgemeldet."
 
 msgid "Overview"
 msgstr "Übersicht"
@@ -1182,6 +1361,12 @@ msgstr "PNG, JPG, WEBP oder GIF. Wird quadratisch am besten dargestellt. Wird au
 msgid "Password"
 msgstr "Passwort"
 
+msgid "Password changed."
+msgstr "Passwort geändert."
+
+msgid "Password changed. Other devices are signed out."
+msgstr "Passwort geändert. Andere Geräte sind abgemeldet."
+
 msgid "Pause"
 msgstr "Pausieren"
 
@@ -1200,6 +1385,12 @@ msgstr "Pausiert"
 
 msgid "Paused (errors)"
 msgstr "Pausiert (Fehler)"
+
+msgid "Please choose a password other than the one-time password."
+msgstr "Bitte wähle ein anderes Passwort als das Einmal-Passwort."
+
+msgid "Please enter a name."
+msgstr "Bitte gib einen Namen ein."
 
 msgid "Please wait a moment and try again."
 msgstr "Bitte warte kurz und versuche es erneut."
@@ -1286,6 +1477,12 @@ msgstr "Bild entfernen"
 msgid "Remove logo"
 msgstr "Logo entfernen"
 
+msgid "Repeat new password"
+msgstr "Neues Passwort wiederholen"
+
+msgid "Repeat password"
+msgstr "Passwort wiederholen"
+
 msgid "Replaces icon and name in the header."
 msgstr "Ersetzt Symbol und Namen im Kopf."
 
@@ -1308,8 +1505,17 @@ msgstr "Rolle von %(name)s"
 msgid "Routing uses Apprise tags: the admin tag below for instance-wide problems and one individual tag per user (see profile or Admin → user details)."
 msgstr "Routing erfolgt über Apprise-Tags: der Admin-Tag unten für instanzweite Probleme und je ein individueller Tag pro User (siehe Profil bzw. Admin → User-Details)."
 
+msgid "SSO members come from the login provider, local accounts are assigned on the user's page."
+msgstr "SSO-Mitglieder kommen aus dem Login-Anbieter, lokale Konten teilst du auf der Seite des Nutzers zu."
+
 msgid "Save"
 msgstr "Speichern"
+
+msgid "Save account"
+msgstr "Konto speichern"
+
+msgid "Save and continue"
+msgstr "Speichern und weiter"
 
 msgid "Save note"
 msgstr "Notiz speichern"
@@ -1338,17 +1544,42 @@ msgstr "Postfach wählen"
 msgid "Send test message"
 msgstr "Testnachricht senden"
 
+#, python-format
+msgid "Send this link to %(name)s directly, e.g. by messenger. Newskill does not send emails."
+msgstr "Schick diesen Link direkt an %(name)s, z. B. per Messenger. Newskill verschickt keine Mails."
+
 msgid "Server error"
 msgstr "Serverfehler"
 
 msgid "Server not found – check the address."
 msgstr "Server nicht gefunden – Adresse prüfen."
 
+#, python-format
+msgid "Set a one-time password for %(name)s? The current password stops working immediately and all sessions are ended."
+msgstr "Einmal-Passwort für %(name)s setzen? Das bisherige Passwort gilt sofort nicht mehr, alle Sitzungen werden beendet."
+
 msgid "Set at login from the OIDC group or ADMIN_EMAILS"
 msgstr "Wird beim Login aus der OIDC-Gruppe bzw. ADMIN_EMAILS gesetzt"
 
+#, python-format
+msgid "Set in the .env (%(name)s), cannot be changed here."
+msgstr "In der .env festgelegt (%(name)s), hier nicht änderbar."
+
 msgid "Set it up once, then everything runs by itself."
 msgstr "Einmal einrichten, danach läuft alles von selbst."
+
+msgid "Set one-time password"
+msgstr "Einmal-Passwort setzen"
+
+#, python-format
+msgid "Set one-time password for %(name)s"
+msgstr "Einmal-Passwort für %(name)s setzen"
+
+msgid "Set up Newskill"
+msgstr "Newskill einrichten"
+
+msgid "Set up the admin account"
+msgstr "Admin-Konto einrichten"
 
 msgid "Settings"
 msgstr "Einstellungen"
@@ -1366,6 +1597,9 @@ msgstr "Einstellungen gespeichert. Testnachricht fehlgeschlagen: %(error)s"
 #, python-format
 msgid "Settings saved. Test message sent to tag '%(tag)s'."
 msgstr "Einstellungen gespeichert. Testnachricht an Tag '%(tag)s' gesendet."
+
+msgid "Setup token"
+msgstr "Setup-Token"
 
 #, python-format
 msgid "Share with group %(name)s"
@@ -1389,6 +1623,9 @@ msgstr "Wird in RSS-Readern angezeigt. Leer lassen = Feed-Name wird verwendet."
 
 msgid "Shown in the browser tab and, without a custom logo, next to the icon in the header."
 msgstr "Steht im Browser-Tab und, ohne eigenes Logo, neben dem Symbol im Kopf."
+
+msgid "Shown to others in groups."
+msgstr "Sehen andere in gemeinsamen Gruppen."
 
 msgid "Site title"
 msgstr "Site-Titel"
@@ -1460,6 +1697,9 @@ msgstr "Testnachricht von %(app)s (Tag: %(tag)s)"
 msgid "Testing…"
 msgstr "Teste…"
 
+msgid "That is not possible for this account right now."
+msgstr "Das geht bei diesem Konto gerade nicht."
+
 #, python-format
 msgid "The Apprise API endpoint <code>%(endpoint)s</code> of this instance."
 msgstr "Der Apprise-API-Endpunkt <code>%(endpoint)s</code> dieser Instanz."
@@ -1469,6 +1709,9 @@ msgstr "Die Artikel kommen mit jedem Abruf dazu."
 
 msgid "The bookmark itself does not work, only the link taken from it."
 msgstr "Das Lesezeichen selbst geht nicht, nur der Link daraus."
+
+msgid "The current password is wrong."
+msgstr "Das aktuelle Passwort ist falsch."
 
 msgid "The feed has no mailbox"
 msgstr "Feed hat kein Postfach"
@@ -1488,8 +1731,15 @@ msgstr "Der Feed ist pausiert."
 msgid "The first fetch runs within a minute at the latest. Reload the page afterwards."
 msgstr "Der erste Abruf läuft in spätestens einer Minute. Lade die Seite danach neu."
 
+#, python-format
+msgid "The invitation is valid until %(date)s and works only once."
+msgstr "Die Einladung gilt bis %(date)s und nur einmal."
+
 msgid "The link has to start with http:// or https://. A bookmarklet with javascript: does not work directly, only the link inside it."
 msgstr "Der Link muss mit http:// oder https:// beginnen. Ein Lesezeichen mit javascript: geht nicht direkt, nur der Link daraus."
+
+msgid "The link is only shown now."
+msgstr "Der Link wird nur jetzt angezeigt."
 
 msgid "The link is too long or contains spaces."
 msgstr "Der Link ist zu lang oder enthält Leerzeichen."
@@ -1504,12 +1754,35 @@ msgid_plural "The mailbox is used by %(num)d feeds – change the feeds first."
 msgstr[0] "Postfach wird von %(num)d Feed verwendet – erst die Feeds anpassen."
 msgstr[1] "Postfach wird von %(num)d Feeds verwendet – erst die Feeds anpassen."
 
+msgid "The one-time password has expired. Ask your admin for a new one."
+msgstr "Das Einmal-Passwort ist abgelaufen. Bitte deinen Admin um ein neues."
+
 #, python-format
 msgid "The owner of the mailbox was deleted. The feeds keep all their articles but stay paused until they are moved to a group mailbox: %(feeds)s"
 msgstr "Der Besitzer des Postfachs wurde gelöscht. Die Feeds bleiben mit allen Artikeln erhalten, sind aber pausiert, bis sie auf ein Gruppen-Postfach umgehängt werden: %(feeds)s"
 
 msgid "The page could not be loaded."
 msgstr "Die Seite konnte nicht geladen werden."
+
+msgid "The page was open for too long. Please try again."
+msgstr "Die Seite war zu lange offen. Bitte versuche es noch einmal."
+
+msgid "The password is only shown now."
+msgstr "Das Passwort wird nur jetzt angezeigt."
+
+#, python-format
+msgid "The password may have at most %(num)d characters."
+msgstr "Das Passwort darf höchstens %(num)d Zeichen haben."
+
+msgid "The password must not be the username."
+msgstr "Das Passwort darf nicht der Benutzername sein."
+
+#, python-format
+msgid "The password needs at least %(num)d characters."
+msgstr "Das Passwort braucht mindestens %(num)d Zeichen."
+
+msgid "The person gets a link and chooses username and password themselves."
+msgstr "Die Person bekommt einen Link und wählt Benutzername und Passwort selbst."
 
 msgid "The server does not answer – check address and port."
 msgstr "Der Server antwortet nicht – Adresse und Port prüfen."
@@ -1520,11 +1793,24 @@ msgstr "Der Server lehnt die Verbindung ab – Port prüfen (IMAPS meist 993)."
 msgid "The server's certificate is invalid."
 msgstr "Das Zertifikat des Servers ist ungültig."
 
+msgid "The setup token is wrong. You find the current one in the container log."
+msgstr "Der Setup-Token ist falsch. Den aktuellen findest du im Container-Log."
+
 msgid "The tag must be linked to a real target in Apprise (Ntfy, Discord, …) – by the admin or by yourself, if you have your own Apprise access."
 msgstr "Der Tag muss in Apprise mit einem echten Ziel (Ntfy, Discord, …) verknüpft sein – vom Admin oder selbst, falls eigener Apprise-Zugriff besteht."
 
+msgid "The two passwords do not match."
+msgstr "Die beiden Passwörter stimmen nicht überein."
+
+msgid "The username needs 2 to 32 characters: letters a–z, digits, dot, hyphen and underscore."
+msgstr "Der Benutzername braucht 2 bis 32 Zeichen: Buchstaben a–z, Ziffern, Punkt, Bindestrich und Unterstrich."
+
 msgid "Theme"
 msgstr "Theme"
+
+#, python-format
+msgid "There is already a group named %(name)s."
+msgstr "Eine Gruppe mit dem Namen %(name)s gibt es schon."
 
 #, python-format
 msgid "There is no mail in the folder “%(folder)s” yet. New newsletters there appear with the next fetch."
@@ -1538,9 +1824,15 @@ msgstr "Folgende Feeds wurden nach zu vielen Fehlern automatisch pausiert: %(fee
 msgid "These newsletters offer a feed of their own: %(feeds)s. The feed page shows the suggestion."
 msgstr "Diese Newsletter bieten einen eigenen Feed an: %(feeds)s. Den Vorschlag zeigt die Feed-Seite."
 
+msgid "They are created automatically as soon as someone logs in with groups in the <code>groups</code> claim."
+msgstr "Sie entstehen automatisch, sobald sich jemand mit Gruppen im <code>groups</code>-Claim anmeldet."
+
 #, python-format
 msgid "This feed still uses a manual mailbox (%(user)s) – please select a mailbox."
 msgstr "Dieser Feed nutzt noch ein manuelles Postfach (%(user)s) – bitte ein Postfach auswählen."
+
+msgid "This link has expired or was already used. Ask your admin for a new one."
+msgstr "Dieser Link ist abgelaufen oder wurde schon benutzt. Bitte deinen Admin um einen neuen."
 
 msgid "This mailbox is preselected when you create a new feed."
 msgstr "Dieses Postfach wird beim Erstellen eines neuen Feeds vorausgewählt."
@@ -1550,6 +1842,9 @@ msgstr "Dieser Newsletter hat einen eigenen Feed."
 
 msgid "This page doesn't exist or has been moved."
 msgstr "Diese Seite existiert nicht oder wurde verschoben."
+
+msgid "This username is already taken."
+msgstr "Dieser Benutzername ist bereits vergeben."
 
 msgid "Threshold for mass outage message"
 msgstr "Schwelle für Massenausfall-Meldung"
@@ -1624,8 +1919,23 @@ msgstr "Benutzer"
 msgid "Username"
 msgstr "Benutzername"
 
+msgid "Username or password is wrong."
+msgstr "Benutzername oder Passwort ist falsch."
+
+#, python-format
+msgid "Username: %(name)s"
+msgstr "Benutzername: %(name)s"
+
 msgid "Users"
 msgstr "Nutzer"
+
+#, python-format
+msgid "Valid for %(num)d hours."
+msgstr "Gilt %(num)d Stunden."
+
+#, python-format
+msgid "Valid until %(date)s and only once."
+msgstr "Gilt bis %(date)s und nur einmal."
 
 msgid "View statistics"
 msgstr "Zur Statistik"
@@ -1635,6 +1945,10 @@ msgstr "Sichtbarkeit"
 
 msgid "Warning: In the inbox every mail becomes an article, including private ones."
 msgstr "Achtung: Im Posteingang wird jede Mail zum Artikel, auch private."
+
+#, python-format
+msgid "Welcome to %(name)s"
+msgstr "Willkommen bei %(name)s"
 
 msgid "What do you want to hear about?"
 msgstr "Was möchtest du erfahren?"
@@ -1667,8 +1981,11 @@ msgstr "Du"
 msgid "You are not in any group you can share with."
 msgstr "Du bist in keiner Gruppe, mit der du teilen kannst."
 
-msgid "You are not in any group. Groups are assigned in the login provider."
-msgstr "Du bist in keiner Gruppe. Gruppen werden im Login-Anbieter vergeben."
+msgid "You are not in any group."
+msgstr "Du bist in keiner Gruppe."
+
+msgid "You assign local accounts to groups on the user's page."
+msgstr "Lokale Konten teilst du auf der Seite des Nutzers einer Gruppe zu."
 
 msgid "You assign managers on the group's page (pencil at the right of the row), admins automatically have all rights; hidden groups are not offered later when sharing."
 msgstr "Manager vergibst du auf der Seite der Gruppe (Stift rechts in der Zeile), Admins haben automatisch alle Rechte; ausgeblendete Gruppen stehen später beim Teilen nicht zur Auswahl."
@@ -1682,8 +1999,20 @@ msgstr "Du kannst dich nicht selbst löschen."
 msgid "You cannot disable your own account"
 msgstr "Eigenen Account nicht sperrbar"
 
+msgid "You cannot remove your own admin rights."
+msgstr "Die eigenen Admin-Rechte kannst du dir nicht entziehen."
+
 msgid "You don't have permission to access this page."
 msgstr "Du hast keine Berechtigung für diese Seite."
+
+msgid "You have been invited. Choose your username and password."
+msgstr "Du wurdest eingeladen. Wähle Benutzername und Passwort."
+
+msgid "You sign in with it. Cannot be changed later."
+msgstr "Damit meldest du dich an. Später nicht mehr änderbar."
+
+msgid "You signed in with a one-time password. Choose your own password now to continue."
+msgstr "Du hast dich mit einem Einmal-Passwort angemeldet. Leg jetzt dein eigenes Passwort fest, dann geht es weiter."
 
 msgid "Your account is managed via OIDC. Name and email can only be changed in the identity provider."
 msgstr "Dein Konto wird über OIDC verwaltet. Name und E-Mail können nur im Identity-Provider geändert werden."
@@ -1752,6 +2081,12 @@ msgid "nothing for %(num)d week"
 msgid_plural "nothing for %(num)d weeks"
 msgstr[0] "seit %(num)d Woche nichts"
 msgstr[1] "seit %(num)d Wochen nichts"
+
+msgid "optional"
+msgstr "optional"
+
+msgid "or"
+msgstr "oder"
 
 msgid "orphaned"
 msgstr "verwaist"

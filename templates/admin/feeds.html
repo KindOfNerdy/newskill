@@ -22,10 +22,10 @@
         <td>
           <strong>{{ feed.title }}</strong>
           <div class="col-detail-mobile cell-sub">
-            {{ (feed.owner.name or feed.owner.email) if feed.owner else '—' }}{% if feed.group %} · {{ feed.group.display_name }}{% endif %} · {{ feed.display_account }}
+            {{ feed.owner.label if feed.owner else '—' }}{% if feed.group %} · {{ feed.group.display_name }}{% endif %} · {{ feed.display_account }}
           </div>
         </td>
-        <td class="col-hide-mobile text-sm">{{ (feed.owner.name or feed.owner.email) if feed.owner else '—' }}</td>
+        <td class="col-hide-mobile text-sm">{{ feed.owner.label if feed.owner else '—' }}</td>
         <td class="col-hide-mobile text-sm">{% if feed.group %}<span class="badge badge-gray"><i class="mdi mdi-account-group-outline"></i> {{ feed.group.display_name }}</span>{% else %}<span class="muted">{{ _("Private") }}</span>{% endif %}</td>
         <td class="col-hide-mobile text-sm">{% if feed.account_missing %}<span class="text-danger">{{ _("Mailbox missing") }}</span>{% else %}{{ feed.display_account }}{% endif %}</td>
         <td>{{ feed.article_count }}</td>

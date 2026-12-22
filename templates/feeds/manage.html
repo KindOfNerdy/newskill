@@ -117,7 +117,7 @@
       {{ fs.status_badge(feed) }}
     </div>
     {% if feed.group %}
-    <div class="feed-group-badge" title="{{ _("Shared with the group %(name)s", name=feed.group.display_name) }}"><i class="mdi mdi-account-group-outline"></i> {{ feed.group.display_name }}{% if feed.owner and not can.owner and not (feed.account and feed.account.group) %} · {{ _("by %(name)s", name=feed.owner.name or feed.owner.email) }}{% endif %}</div>
+    <div class="feed-group-badge" title="{{ _("Shared with the group %(name)s", name=feed.group.display_name) }}"><i class="mdi mdi-account-group-outline"></i> {{ feed.group.display_name }}{% if feed.owner and not can.owner and not (feed.account and feed.account.group) %} · {{ _("by %(name)s", name=feed.owner.label) }}{% endif %}</div>
     {% endif %}
     <div class="feed-card-meta">
       <div class="meta-item"><i class="mdi mdi-mailbox-outline"></i><span title="{{ feed.display_account }}">{{ feed.account.name if feed.account else feed.display_account }}</span></div>

@@ -13,8 +13,8 @@ Newsletter-to-RSS converter for self-hosters. Newskill reads newsletters from yo
 
 - **IMAP → RSS**: connects to any IMAP mailbox and serves each folder as an RSS feed
 - **Multi-user**: every user manages their own mailboxes, feeds and RSS URLs
-- **Groups**: groups come from the OIDC `groups` claim; feeds and mailboxes can be shared with a group, managers look after the group's feeds, each group has its own RSS and OPML URLs
-- **OIDC login**: works with any OIDC provider (tested with [Pocket ID](https://github.com/pocket-id/pocket-id))
+- **Local accounts or OIDC login**: username and password, single sign-on with any OIDC provider (tested with [Pocket ID](https://github.com/pocket-id/pocket-id)), or both side by side; new local users join by invitation link
+- **Groups**: groups come from the OIDC `groups` claim or are created by an admin; feeds and mailboxes can be shared with a group, managers look after the group's feeds, each group has its own RSS and OPML URLs
 - **English and German**: the interface follows the browser language, every user can change it in the profile
 - **Web reader**: read newsletters in the app, with six themes, dark and light
 - **Clean articles**: scripts, tracking pixels and the newsletter's own styles are removed; lazy-loaded images and relative links still work
@@ -43,12 +43,17 @@ Create a `.env` file:
 BASE_URL=https://newskill.example.com
 SECRET_KEY=                # generate: python -c "import secrets; print(secrets.token_hex(32))"
 FERNET_KEY=                # generate: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+FETCH_INTERVAL=900         # default fetch interval in seconds (can be changed per mailbox)
+TZ=Europe/Berlin
+```
+
+That is enough for local accounts. To log in via an OIDC provider, add:
+
+```env
 OIDC_CLIENT_ID=newskill
 OIDC_CLIENT_SECRET=        # from your OIDC provider
 OIDC_DISCOVERY_URL=https://auth.example.com/.well-known/openid-configuration
 OIDC_ADMIN_GROUP=admin     # OIDC group that grants admin access
-FETCH_INTERVAL=900         # default fetch interval in seconds (can be changed per mailbox)
-TZ=Europe/Berlin
 ```
 
 The callback URL to register with your OIDC provider is `<BASE_URL>/auth/callback`.
@@ -83,11 +88,31 @@ The app listens on `http://localhost:8236`. Put a reverse proxy (Caddy, nginx, T
 
 ### 4. First login
 
-Log in with your OIDC account. Members of `OIDC_ADMIN_GROUP` and addresses listed in `ADMIN_EMAILS` become admins. The role is checked again on every login and cannot be changed in the app. Admins configure the instance under `/admin`.
+**Local accounts:** open the app. On first start it asks for a setup token, which is in the container log:
+
+```bash
+docker logs newskill 2>&1 | grep "Setup token"
+```
+
+With it you create the admin account. Every restart replaces the token until there is an admin. Further users join by invitation: Admin › Users › Invite user.
+
+**OIDC:** log in with your OIDC account. Members of `OIDC_ADMIN_GROUP` and addresses listed in `ADMIN_EMAILS` become admins. For OIDC accounts the role is checked again on every login and cannot be changed in the app.
+
+Admins configure the instance under `/admin`. With OIDC set up, local accounts are off at first; both can be switched under Admin › Security. An OIDC account and a local account with the same email address stay two separate accounts.
 
 On first start Newskill walks you through it: add a mailbox, create a feed from one of its folders, then add the feed to your reader. A filter rule at your mail provider that moves a newsletter into its own folder keeps things tidy.
 
 > Newskill marks imported mails as read in the mailbox.
+
+### Forgotten password
+
+An admin sets a one-time password under Admin › Users. If no admin can log in any more:
+
+```bash
+docker exec newskill flask reset-password <username>
+```
+
+It prints a one-time password that is valid for 24 hours and has to be replaced at the next login.
 
 ## Reverse proxy
 
@@ -116,9 +141,11 @@ Upload a logo and favicon under Admin › General, or place the files in `/data/
 | `SECRET_KEY` | — | Flask session secret (required) |
 | `FERNET_KEY` | — | Key that encrypts IMAP passwords at rest (required) |
 | `DATABASE_URL` | `sqlite:////data/newskill.db` | SQLAlchemy database URL (the default keeps the database in the data volume) |
-| `OIDC_CLIENT_ID` | — | OIDC client ID (required) |
-| `OIDC_CLIENT_SECRET` | — | OIDC client secret (required) |
-| `OIDC_DISCOVERY_URL` | — | OIDC discovery endpoint (required) |
+| `OIDC_CLIENT_ID` | — | OIDC client ID. OIDC login needs this and `OIDC_DISCOVERY_URL`; without them Newskill runs with local accounts only |
+| `OIDC_CLIENT_SECRET` | — | OIDC client secret (empty for a public client) |
+| `OIDC_DISCOVERY_URL` | — | OIDC discovery endpoint |
+| `LOCAL_LOGIN` | — | `1` or `0` switches local accounts on or off and locks the switch under Admin › Security |
+| `OIDC_LOGIN` | — | The same for OIDC login |
 | `OIDC_ADMIN_GROUP` | `admin` | OIDC group that grants admin access |
 | `ADMIN_EMAILS` | — | Comma-separated addresses that are always admin, even without the OIDC group (protects against locking yourself out). Ignored if the provider reports `email_verified: false` |
 | `OIDC_GROUP_PREFIX` | — | Only take OIDC groups with this prefix as Newskill groups (shown without the prefix). Empty = all groups from the `groups` claim |
@@ -127,7 +154,7 @@ Upload a logo and favicon under Admin › General, or place the files in `/data/
 | `FETCH_INTERVAL` | `900` | Default IMAP fetch interval in seconds |
 | `ALLOWED_ORIGINS` | `BASE_URL` | Allowed CORS origins |
 | `TZ` | `Europe/Berlin` | Time zone of the interface |
-| `HTTPS` | `1` | Set to `0` to disable secure cookies when running without HTTPS |
+| `HTTPS` | from `BASE_URL` | Secure cookies: on unless `BASE_URL` starts with `http://`; `1` or `0` overrides it |
 | `REPO_URL` | this repository | Link target of the version in the footer; set it empty for no link |
 | `BRANDING_DIR` | `/data/branding` | Branding files inside the container |
 | `UPLOADS_DIR` | `/data/uploads` | Uploaded feed images inside the container |

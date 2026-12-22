@@ -10,6 +10,7 @@ from newskill import config
 from newskill.config import BASE_URL
 from newskill.extensions import db
 from newskill.i18n import plural, user_language
+from newskill.localauth import local_enabled
 from newskill.models import Feed, Group, GroupMember, MailAccount
 from newskill.notifications import send_notification
 
@@ -31,6 +32,8 @@ def login_required(f):
             return redirect(url_for("auth.auth_login"))
         if not g.user.is_active:
             abort(403)
+        if g.user.must_change_password:      # signed in with a one-time password: nothing else until it is replaced
+            return redirect(url_for("auth.auth_password"))
         return f(*a, **kw)
     return decorated
 
@@ -62,6 +65,40 @@ def _group_names_from_claim(claim_groups):
             result[name] = name
     return result
 
+def _join_group(user, grp):
+    db.session.add(GroupMember(group_id=grp.id, user_id=user.id))
+    log.info(f"{user.handle}: joined group '{grp.name}'")
+
+def _leave_group(user, membership):
+    """The manager role is lost with the membership, shared feeds become private again."""
+    _unshare_owned_feeds(user, membership.group)
+    db.session.delete(membership)
+    log.info(f"{user.handle}: left group '{membership.group.name}'{' (was manager)' if membership.is_manager else ''}")
+
+def account_can(user):
+    """What an admin can do with a local account right now."""
+    usable = user.is_local and local_enabled()
+    return {
+        "invite_link": usable and user.is_invited and user.is_active,
+        "one_time_password": usable and not user.is_invited and user.id != g.user.id,   # own password: in the profile
+    }
+
+def _assignable_groups(user=None):
+    """Groups an admin can choose for a local account: all visible ones plus those the user is already in."""
+    current = {m.group_id for m in user.memberships} if user else set()
+    return [grp for grp in Group.query.order_by(db.func.lower(Group.display_name)) if not grp.hidden or grp.id in current]
+
+def _set_groups(user, group_ids):
+    """Memberships of a local account as chosen by the admin. Existing ones keep their role."""
+    wanted = {grp.id: grp for grp in _assignable_groups(user) if grp.id in group_ids}
+    current = {m.group_id: m for m in user.memberships}
+    for gid, m in current.items():
+        if gid not in wanted:
+            _leave_group(user, m)
+    for gid, grp in wanted.items():
+        if gid not in current:
+            _join_group(user, grp)
+
 def _sync_groups(user, claim_groups):
     """Syncs the user's memberships with the groups claim. New groups are
     created, removed memberships deleted (the manager role is lost with them)."""
@@ -69,9 +106,7 @@ def _sync_groups(user, claim_groups):
     current = {m.group.name: m for m in user.memberships}
     for name, m in current.items():
         if name not in wanted:
-            _unshare_owned_feeds(user, m.group)
-            db.session.delete(m)
-            log.info(f"{user.email}: left group '{name}'{' (was manager)' if m.is_manager else ''}")
+            _leave_group(user, m)
     for name, display in wanted.items():
         if name in current:
             continue
@@ -81,8 +116,7 @@ def _sync_groups(user, claim_groups):
             db.session.add(grp)
             db.session.flush()
             log.info(f"New group from OIDC: '{name}'")
-        db.session.add(GroupMember(group_id=grp.id, user_id=user.id))
-        log.info(f"{user.email}: joined group '{name}'")
+        _join_group(user, grp)
 
 def _notify_group_managers(grp, event_key, title, body, level="warning"):
     """title and body are callables: they are evaluated once per manager, in that manager's language."""
@@ -98,12 +132,12 @@ def _unshare_owned_feeds(user, grp):
     for f in feeds:
         f.group_id = None
     names = ", ".join(f.title for f in feeds)
-    log.info(f"{user.email}: {plural(len(feeds), 'shared feed', 'shared feeds')} from '{grp.name}' private again: {names}")
+    log.info(f"{user.handle}: {plural(len(feeds), 'shared feed', 'shared feeds')} from '{grp.name}' private again: {names}")
     _notify_group_managers(grp, "group_feed_unshared",
         title=lambda: ngettext("%(num)d feed no longer in %(group)s", "%(num)d feeds no longer in %(group)s",
                                len(feeds), group=grp.display_name),
         body=lambda: _("%(user)s is no longer in the group %(group)s. These feeds from their mailbox are no "
-                       "longer shared: %(feeds)s", user=user.name or user.email, group=grp.display_name, feeds=names))
+                       "longer shared: %(feeds)s", user=user.label, group=grp.display_name, feeds=names))
 
 def _delete_user(u):
     """Deletes a user. Private feeds and mailboxes disappear, group feeds and group mailboxes stay.
@@ -130,7 +164,7 @@ def _delete_user(u):
     for gid, feeds in orphaned.items():
         grp = db.session.get(Group, gid)
         names = ", ".join(f.title for f in feeds)
-        log.info(f"{u.email} deleted: {plural(len(feeds), 'feed', 'feeds')} in '{grp.name}' paused without a mailbox: {names}")
+        log.info(f"{u.handle} deleted: {plural(len(feeds), 'feed', 'feeds')} in '{grp.name}' paused without a mailbox: {names}")
         _notify_group_managers(grp, "group_feed_orphaned",
             title=lambda feeds=feeds, grp=grp: ngettext(
                 "%(num)d feed in %(group)s without a mailbox", "%(num)d feeds in %(group)s without a mailbox",
@@ -307,5 +341,5 @@ def _reactivate_errored_feeds(user):
     for f in feeds:
         _resume_feed(f)
     db.session.commit()
-    log.info(f"{user.email}: {plural(len(feeds), 'automatically paused feed', 'automatically paused feeds')} reactivated")
+    log.info(f"{user.handle}: {plural(len(feeds), 'automatically paused feed', 'automatically paused feeds')} reactivated")
     return feeds

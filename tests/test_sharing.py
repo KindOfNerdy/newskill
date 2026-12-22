@@ -470,7 +470,7 @@ def test_pages_render_for_every_role(team, db, who):
 
 def _token(db, sub):
     u = _user(db, sub)
-    u.api_token = db._hash_api_token(f"token-{sub}")
+    u.api_token = db.hash_token(f"token-{sub}")
     db.db.session.commit()
     return {"Authorization": f"Bearer token-{sub}"}
 
@@ -604,7 +604,7 @@ def test_unshared_feed_belongs_to_mailbox_owner(team, db):
 def test_orphaned_feed_cannot_be_resumed_via_api(team, db):
     token = "MAXTOKEN_abcdefghijklmnopqrstuvwxyz0123456789"
     max_ = _user(db, "max")
-    max_.api_token = db._hash_api_token(token)
+    max_.api_token = db.hash_token(token)
     db.db.session.commit()
     team["c"]["alex"].post(f"/admin/users/{_user(db, 'kim').id}/delete")
     _refresh(db)

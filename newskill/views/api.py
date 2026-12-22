@@ -9,7 +9,8 @@ from flask_babel import gettext as _
 from newskill.config import BASE_URL
 from newskill.extensions import csrf, db, limiter
 from newskill.i18n import plural
-from newskill.models import Article, Feed, Group, User, _hash_api_token
+from newskill.localauth import may_sign_in
+from newskill.models import Article, Feed, Group, User, hash_token
 from newskill.permissions import (_feed_perms, _membership, _pause_feed, _queue_fetch, _reactivate_errored_feeds,
                                   _resume_feed, _visible_feeds_query, feed_status)
 from newskill.queries import _bulk_feed_stats
@@ -27,7 +28,8 @@ def _bearer_user():
     token = token.strip()
     if not token:
         return None
-    return User.query.filter_by(api_token=_hash_api_token(token), is_active=True).first()
+    user = User.query.filter_by(api_token=hash_token(token), is_active=True).first()
+    return user if user is not None and may_sign_in(user) else None
 
 def _api_error(status, message):
     return jsonify({"error": message}), status
@@ -124,7 +126,7 @@ def api_v1_feed_pause(feed_id):
     if feed.is_active:
         _pause_feed(feed)
         db.session.commit()
-        log.info(f"{g.api_user.email} (API): feed '{feed.title}' paused")
+        log.info(f"{g.api_user.handle} (API): feed '{feed.title}' paused")
     return _api_feed_single(feed)
 
 @api_v1.route("/feeds/<feed_id>/resume", methods=["POST"])
@@ -137,7 +139,7 @@ def api_v1_feed_resume(feed_id):
         if not _resume_feed(feed):
             return _api_error(409, _("The feed has no mailbox"))
         db.session.commit()
-        log.info(f"{g.api_user.email} (API): feed '{feed.title}' activated")
+        log.info(f"{g.api_user.handle} (API): feed '{feed.title}' activated")
     return _api_feed_single(feed)
 
 @api_v1.route("/feeds/<feed_id>/fetch", methods=["POST"])
@@ -152,7 +154,7 @@ def api_v1_feed_fetch(feed_id):
     # Do not fetch synchronously: IMAP can take longer than the gunicorn timeout.
     _queue_fetch(feed)
     db.session.commit()
-    log.info(f"{g.api_user.email} (API): fetch requested for feed '{feed.title}'")
+    log.info(f"{g.api_user.handle} (API): fetch requested for feed '{feed.title}'")
     return jsonify({"queued": True, "feed_id": feed.feed_uuid}), 202
 
 @api_v1.route("/feeds/fetch", methods=["POST"])
@@ -163,7 +165,7 @@ def api_v1_feeds_fetch():
     for f in feeds:
         _queue_fetch(f)
     db.session.commit()
-    log.info(f"{g.api_user.email} (API): fetch requested for {plural(len(feeds), 'feed', 'feeds')}")
+    log.info(f"{g.api_user.handle} (API): fetch requested for {plural(len(feeds), 'feed', 'feeds')}")
     return jsonify({"queued": len(feeds), "feed_ids": [f.feed_uuid for f in feeds]}), 202
 
 @api_v1.route("/feeds/reactivate", methods=["POST"])

@@ -119,7 +119,7 @@ def test_admin_pause_all_clears_errors_and_skips_missing_accounts(login, db):
 def test_api_me_counts_like_feed_status(login, db):
     login("kim", groups=[])
     kim = db.User.query.filter_by(oidc_sub="kim").first()
-    kim.api_token = db._hash_api_token("T" * 40)
+    kim.api_token = db.hash_token("T" * 40)
     db.db.session.add_all([
         db.Feed(user_id=kim.id, title="kaputt", imap_host="imap.example.com", is_active=False, error_count=5),
         db.Feed(user_id=kim.id, title="ohne konto", is_active=False, error_count=5),

@@ -1,18 +1,22 @@
 """Profile (self-service): overview, groups, appearance, language, API token, notifications, feed reader."""
 import json
+import logging
 import secrets
 
 from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template, request, url_for
 from flask_babel import gettext as _, force_locale
 
+from newskill import localauth
 from newskill.config import LANGUAGES
-from newskill.extensions import db
+from newskill.extensions import db, limiter
 from newskill.i18n import _select_locale
-from newskill.models import READER_URL_PLACEHOLDER, _hash_api_token
+from newskill.models import READER_URL_PLACEHOLDER, hash_token
 from newskill.notifications import _notify_prefs, _send_apprise_test, _user_notify_choices
 from newskill.permissions import login_required, _visible_feeds_query
 from newskill.queries import _bulk_feed_stats
 from newskill.settings import get_setting
+
+log = logging.getLogger("app")
 
 bp = Blueprint("profile", __name__)
 
@@ -25,6 +29,29 @@ def profile():
     total_articles = sum(counts.values())
     return render_template("profile/index.html",
         feed_count=len(feeds), active_feeds=active_feeds, total_articles=total_articles)
+
+@bp.route("/profile/password", methods=["POST"])
+@limiter.limit("10 per minute")
+@login_required
+def profile_password():
+    """Local accounts only. Signs out all other devices."""
+    if not g.user.is_local:
+        abort(404)
+    password = request.form.get("password", "")
+    if not localauth.check_password(g.user, request.form.get("current_password", "")):
+        log.warning(f"{g.user.handle}: password change with a wrong current password")
+        error = _("The current password is wrong.")
+    else:
+        error = localauth.password_error(password, request.form.get("password_repeat", ""), g.user.username)
+    if error:
+        flash(error, "error")
+    else:
+        localauth.set_password(g.user, password)
+        db.session.commit()
+        localauth.start_session(g.user)
+        log.info(f"{g.user.handle}: password changed")
+        flash(_("Password changed. Other devices are signed out."), "success")
+    return redirect(url_for("profile.profile"))
 
 @bp.route("/profile/groups")
 @login_required
@@ -95,7 +122,7 @@ def profile_reader():
 @login_required
 def profile_api_token_generate():
     token = secrets.token_urlsafe(32)
-    g.user.api_token      = _hash_api_token(token)
+    g.user.api_token      = hash_token(token)
     g.user.api_token_hint = token[-8:]
     db.session.commit()
     return jsonify({"token": token})

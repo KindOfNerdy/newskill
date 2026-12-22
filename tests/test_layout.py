@@ -51,7 +51,7 @@ def test_settings_sections_only_save_own_fields(admin, db):
                                                       "notify_admin_tag": "ops",
                                                       "notify_mass_disable_threshold": "4"})
     # Another section must not touch the checkboxes again
-    admin.post("/admin/settings/security", data={"session_lifetime": "60"})
+    admin.post("/admin/settings/security", data={"session_lifetime": "60", "login_oidc": "1"})
     admin.post("/admin/settings/feeds", data={"max_rss_articles": "25", "max_articles_per_feed": "100",
                                               "max_feed_errors": "3"})
     settings._settings_cache_ts = 0.0

@@ -8,7 +8,7 @@
     <nav class="sidebar" aria-label="{{ _("Administration") }}">
       <div class="sidebar-label">{{ _("Management") }}</div>
       {{ sidebar_item(url_for('admin.admin_index'),  'mdi-view-dashboard-outline',   _('Overview'), ep == 'admin.admin_index') }}
-      {{ sidebar_item(url_for('admin.admin_users'),  'mdi-account-multiple-outline', _('Users'),    ep in ('admin.admin_users', 'admin.admin_user_detail')) }}
+      {{ sidebar_item(url_for('admin.admin_users'),  'mdi-account-multiple-outline', _('Users'),    (ep or '').startswith('admin.admin_user')) }}
       {{ sidebar_item(url_for('admin.admin_groups'), 'mdi-account-group-outline',    _('Groups'),   ep in ('admin.admin_groups', 'admin.admin_group_detail')) }}
       {{ sidebar_item(url_for('admin.admin_feeds'),  'mdi-rss',                      _('All feeds'), ep == 'admin.admin_feeds') }}
       <div class="sidebar-label">{{ _("Settings") }}</div>

@@ -1,6 +1,7 @@
 {% extends "admin/_layout.html" %}
 {% block title %}{{ grp.display_name }} – {{ _("Groups") }} – {{ _("Admin") }}{% endblock %}
 {% block admin_content %}
+{% import "admin/_user_parts.html" as parts with context %}
 <nav class="breadcrumb" aria-label="{{ _("Back") }}">
   <a href="{{ url_for('admin.admin_groups') }}"><i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ _("Groups") }}</a>
 </nav>
@@ -11,18 +12,24 @@
     {% if grp.hidden %}<i class="mdi mdi-eye-outline"></i> {{ _("Unhide") }}{% else %}<i class="mdi mdi-eye-off-outline"></i> {{ _("Hide") }}{% endif %}
   </button>
   <span id="hiddenBadge" class="badge badge-gray" {% if not grp.hidden %}style="display:none"{% endif %}>{{ _("Hidden") }}</span>
-  {% if not grp.members %}<span class="badge badge-red">{{ _("Orphaned") }}</span>{% endif %}
+  {{ parts.empty_group_badge(grp) }}
+  {% if grp.is_deletable %}
+  <form method="post" action="{{ url_for('admin.admin_group_delete', gid=grp.id) }}" style="margin:0"
+    onsubmit="return confirm({{ _("Delete the group %(name)s?", name=grp.display_name).unescape()|tojson|forceescape }})">
+    <button class="btn btn-delete" title="{{ _("Delete group") }}" aria-label="{{ _("Delete group") }}"><i class="mdi mdi-delete-outline"></i></button>
+  </form>
+  {% endif %}
 </div>
 
 <table style="font-size:.875rem;margin-bottom:var(--space-6)">
-  <tr><td class="kv-key">{{ _("Name in the claim") }}</td><td class="font-mono">{{ grp.name }}</td></tr>
+  <tr><td class="kv-key">{{ _("Name") if grp.is_local else _("Name in the claim") }}</td><td class="font-mono">{{ grp.name }}</td></tr>
   <tr><td class="kv-key">UUID</td><td class="font-mono" style="word-break:break-all">{{ grp.group_uuid }}</td></tr>
   <tr><td class="kv-key">{{ _("Created on") }}</td><td>{{ grp.created_at|local('%d.%m.%Y %H:%M') }}</td></tr>
 </table>
 
 <h2>{{ _("Members") }}</h2>
 {% if members %}
-<p class="form-hint" style="margin-bottom:var(--space-2-5)">{{ _("Members come from the login provider. Change the role with the pencil at the right of the row. The manager role is lost when someone is removed from the group. Admins automatically have all rights in every group.") }}</p>
+<p class="form-hint" style="margin-bottom:var(--space-2-5)">{{ _("SSO members come from the login provider, local accounts are assigned on the user's page.") }} {{ _("Change the role with the pencil at the right of the row. The manager role is lost when someone is removed from the group. Admins automatically have all rights in every group.") }}</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>{{ _("Name") }}</th><th class="col-hide-mobile">{{ _("Email") }}</th><th>{{ _("Role") }}</th><th></th></tr></thead>
@@ -31,7 +38,7 @@
     <tr>
       <td><a href="{{ url_for('admin.admin_user_detail', uid=m.user.id) }}" class="link-strong">{{ m.user.name or '—' }}</a>
         <div class="col-detail-mobile cell-sub">{{ m.user.email }}</div></td>
-      <td class="col-hide-mobile">{{ m.user.email }}</td>
+      <td class="col-hide-mobile">{{ m.user.email or '—' }}</td>
       <td>
         {% if m.user.is_admin %}
         <span class="badge badge-orange" title="{{ _("Admins automatically have all rights in every group") }}">{{ _("Admin") }}</span>
@@ -40,7 +47,7 @@
           <span class="badge {{ 'badge-orange' if m.is_manager else 'badge-gray' }}">{{ _('Manager') if m.is_manager else _('User') }}</span>
         </span>
         <select id="role-edit-{{ m.user.id }}" style="display:none;max-width:140px" onchange="saveRole({{ m.user.id }}, this)"
-          onblur="cancelRole({{ m.user.id }})" aria-label="{{ _("Role of %(name)s", name=m.user.name or m.user.email) }}">
+          onblur="cancelRole({{ m.user.id }})" aria-label="{{ _("Role of %(name)s", name=m.user.label) }}">
           <option value="user" {{ 'selected' if not m.is_manager }}>{{ _("User") }}</option>
           <option value="manager" {{ 'selected' if m.is_manager }}>{{ _("Manager") }}</option>
         </select>
@@ -48,7 +55,7 @@
       </td>
       <td class="row-actions">
         {% if not m.user.is_admin %}
-        <button class="btn btn-secondary btn-sm" title="{{ _("Change role") }}" aria-label="{{ _("Change role of %(name)s", name=m.user.name or m.user.email) }}"
+        <button class="btn btn-secondary btn-sm" title="{{ _("Change role") }}" aria-label="{{ _("Change role of %(name)s", name=m.user.label) }}"
           onclick="editRole({{ m.user.id }})"><i class="mdi mdi-pencil-outline" aria-hidden="true"></i></button>
         {% endif %}
       </td>
@@ -58,7 +65,7 @@
 </table>
 </div>
 {% else %}
-<p class="muted">{{ _("No members. The group was probably renamed or deleted in the login provider.") }}</p>
+<p class="muted">{% if grp.is_local %}{{ _("No members yet. You assign local accounts on the user's page.") }}{% else %}{{ _("No members. The group was probably renamed or deleted in the login provider.") }}{% endif %}</p>
 {% endif %}
 
 <h2 style="margin-top:var(--space-7)">{{ _("Feeds and mailboxes") }}</h2>
@@ -84,7 +91,7 @@
     <label for="targetGroup">{{ _("Assign to another group") }}</label>
     <select name="target_id" id="targetGroup" required>
       <option value="">{{ _("— Select group —") }}</option>
-      {% for t in targets %}<option value="{{ t.id }}">{{ t.display_name }}{% if not t.members %} ({{ _("orphaned") }}){% endif %}</option>{% endfor %}
+      {% for t in targets %}<option value="{{ t.id }}">{{ t.display_name }}{% if t.is_orphaned %} ({{ _("orphaned") }}){% endif %}</option>{% endfor %}
     </select>
     <p class="form-hint">{{ _("E.g. when the group was renamed in the login provider. Shared feeds from private mailboxes only stay shared if the owner is in the target group.") }}</p>
   </div>

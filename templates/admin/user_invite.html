@@ -1,0 +1,21 @@
+{% extends "admin/_layout.html" %}
+{% from "admin/_account_fields.html" import account_fields with context %}
+{% block title %}{{ _("Invite user") }} – {{ _("Admin") }}{% endblock %}
+{% block admin_content %}
+<nav class="breadcrumb" aria-label="{{ _("Back") }}">
+  <a href="{{ url_for('admin.admin_users') }}"><i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ _("Users") }}</a>
+</nav>
+<h1>{{ _("Invite user") }}</h1>
+<form method="post" class="container-sm" data-no-unsaved>
+  <p class="form-intro">{{ _("The person gets a link and chooses username and password themselves.") }}</p>
+  {{ account_fields(name, email, groups, group_ids, is_admin, _("A suggestion, the person can change it.")) }}
+  <div class="form-group">
+    <label for="days">{{ _("Link valid for") }}</label>
+    <select id="days" name="days">
+      {% for d in day_choices %}<option value="{{ d }}" {% if d == days %}selected{% endif %}>{{ ngettext("%(num)d day", "%(num)d days", d) }}</option>{% endfor %}
+    </select>
+    <p class="form-hint">{{ _("Afterwards you can create a new link in the user list.") }}</p>
+  </div>
+  <button type="submit" class="btn btn-primary">{{ _("Create invitation link") }}</button>
+</form>
+{% endblock %}

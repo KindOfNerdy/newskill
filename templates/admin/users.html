@@ -1,12 +1,17 @@
 {% extends "admin/_layout.html" %}
 {% block title %}{{ _("User accounts") }} – {{ _("Admin") }}{% endblock %}
 {% block admin_content %}
-  <h1>{{ _("Users") }}</h1>
+{% import "admin/_user_parts.html" as parts with context %}
+  <div class="page-header">
+    <h1 class="page-title">{{ _("Users") }}</h1>
+    {% if local_enabled %}<a href="{{ url_for('admin.admin_user_invite') }}" class="btn btn-primary"><i class="mdi mdi-plus"></i> {{ _("Invite user") }}</a>{% endif %}
+  </div>
   <div class="table-wrap">
   <table>
     <thead><tr>
       <th>{{ _("Name") }}</th>
       <th class="col-hide-mobile">{{ _("Email") }}</th>
+      <th class="col-hide-mobile">{{ _("Login") }}</th>
       <th class="col-hide-mobile">{{ _("Note") }}</th>
       <th>{{ _("Feeds") }}</th>
       <th>{{ _("Role") }}</th>
@@ -20,34 +25,45 @@
           <a href="{{ url_for('admin.admin_user_detail', uid=u.id) }}" class="link-strong">{{ u.name or '—' }}</a>
           <div class="col-detail-mobile cell-sub">{{ u.email }}</div>
         </td>
-        <td class="col-hide-mobile">{{ u.email }}<br><span class="font-mono muted">{{ u.user_uuid[:8] }}…</span></td>
+        <td class="col-hide-mobile">{{ u.email or '—' }}<div class="cell-sub">
+          {%- if u.is_invited %}{% if not u.invite_expired %}{{ _("Invitation until %(date)s", date=u.invite_expires_at|local('%d.%m.')) }}{% endif %}
+          {%- elif u.is_local %}{{ _("Username: %(name)s", name=u.username) }}
+          {%- else %}<span class="font-mono">{{ u.user_uuid[:8] }}…</span>{% endif -%}
+          </div></td>
+        <td class="col-hide-mobile"><span class="badge badge-gray">{{ _("Local") if u.is_local else "SSO" }}</span></td>
         <td class="col-hide-mobile" style="font-size:.8125rem;color:var(--text-muted);max-width:160px">{{ (u.note or '')[:40] }}{% if u.note and u.note|length > 40 %}…{% endif %}</td>
         <td>
           <span id="feed-count-{{ u.id }}">{{ u.feeds|length }}</span>
         </td>
         <td>
           <span class="badge {{ 'badge-orange' if u.is_admin else 'badge-gray' }}"
-            title="{{ _("Set at login from the OIDC group or ADMIN_EMAILS") }}">
+            {% if not u.is_local %}title="{{ _("Set at login from the OIDC group or ADMIN_EMAILS") }}"{% endif %}>
             {{ _('Admin') if u.is_admin else _('User') }}</span>
         </td>
         <td>
+          {% if u.is_invited and u.is_active %}{{ parts.invited_badge(u) }}{% else %}
           <span id="status-{{ u.id }}" class="badge {{ 'badge-green' if u.is_active else 'badge-red' }}">
-            {% if u.is_active %}<i class="mdi mdi-check-circle"></i> {{ _("Active") }}{% else %}<i class="mdi mdi-cancel"></i> {{ _("Disabled") }}{% endif %}</span>
+            {% if u.is_active %}<i class="mdi mdi-check-circle"></i> {{ _("Active") }}{% else %}<i class="mdi mdi-cancel"></i> {{ _("Disabled") }}{% endif %}</span>{% endif %}
         </td>
         <td class="row-actions">
           <div class="row-actions-inner">
           {% if u.feeds %}
-          <button class="btn btn-secondary btn-sm" id="tfbtn-{{ u.id }}" onclick="toggleFeeds({{ u.id }})" title="{{ _("Pause/activate all feeds") }}" aria-label="{{ _("Pause or activate all feeds of %(name)s", name=u.name or u.email) }}">
+          <button class="btn btn-secondary btn-sm" id="tfbtn-{{ u.id }}" onclick="toggleFeeds({{ u.id }})" title="{{ _("Pause/activate all feeds") }}" aria-label="{{ _("Pause or activate all feeds of %(name)s", name=u.label) }}">
             {% if u.feeds|selectattr('is_active')|list %}<i class="mdi mdi-pause"></i>{% else %}<i class="mdi mdi-play"></i>{% endif %}
           </button>
           {% endif %}
-          <a href="{{ url_for('admin.admin_user_detail', uid=u.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit details") }}" aria-label="{{ _("Edit %(name)s", name=u.name or u.email) }}"><i class="mdi mdi-pencil-outline" aria-hidden="true"></i></a>
-          {% if u.id != g.user.id %}
+          <a href="{{ url_for('admin.admin_user_detail', uid=u.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Edit details") }}" aria-label="{{ _("Edit %(name)s", name=u.label) }}"><i class="mdi mdi-pencil-outline" aria-hidden="true"></i></a>
+          {% if u.is_invited and u.is_active %}
+          {% if account_can(u).invite_link %}{{ parts.invite_link_form(u, _("New link"), small=True) }}{% endif %}
+          {% elif u.id != g.user.id %}
           <button class="btn btn-secondary btn-sm" id="actbtn-{{ u.id }}" onclick="toggleActive({{ u.id }})">
             {% if u.is_active %}<i class="mdi mdi-lock-outline"></i> {{ _("Disable") }}{% else %}<i class="mdi mdi-lock-open-variant-outline"></i> {{ _("Enable") }}{% endif %}</button>
+          {% if account_can(u).one_time_password %}{{ parts.one_time_password_form(u, small=True) }}{% endif %}
+          {% endif %}
+          {% if u.id != g.user.id %}
           <form method="post" action="{{ url_for('admin.admin_user_delete', uid=u.id) }}"
-            onsubmit="return confirm({{ _("Delete %(email)s and all feeds?", email=u.email).unescape()|tojson|forceescape }})" style="display:contents">
-            <button class="btn btn-delete btn-sm" title="{{ _("Delete user") }}" aria-label="{{ _("Delete %(name)s", name=u.name or u.email) }}"><i class="mdi mdi-delete-outline"></i></button>
+            onsubmit="return confirm({{ _("Delete %(email)s and all feeds?", email=u.handle).unescape()|tojson|forceescape }})" style="display:contents">
+            <button class="btn btn-delete btn-sm" title="{{ _("Delete user") }}" aria-label="{{ _("Delete %(name)s", name=u.label) }}"><i class="mdi mdi-delete-outline"></i></button>
           </form>
           {% else %}<span class="text-meta">{{ _("You") }}</span>{% endif %}
           </div>

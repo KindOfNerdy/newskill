@@ -79,7 +79,7 @@ def account_create():
             a.is_default = True
         db.session.add(a)
         db.session.commit()
-        log.info(f"{g.user.email}: mailbox added '{a.name}' ({a.imap_host})"
+        log.info(f"{g.user.handle}: mailbox added '{a.name}' ({a.imap_host})"
                  + (f" for group '{a.group.name}'" if a.group_id else ""))
         if not _visible_feeds_query(g.user).first():
             flash(_("Mailbox added! Now create your first feed."), "success")
@@ -119,7 +119,7 @@ def account_edit(aid):
             account.is_default = False
             for f in account.feeds:
                 f.group_id = account.group_id
-            log.info(f"{g.user.email}: mailbox '{account.name}' handed over to group '{account.group.name}'")
+            log.info(f"{g.user.handle}: mailbox '{account.name}' handed over to group '{account.group.name}'")
         account.name           = request.form["name"]
         account.imap_host      = request.form["imap_host"]
         account.imap_port      = int(request.form.get("imap_port", 993))
@@ -173,7 +173,7 @@ def account_delete(aid):
         flash(ngettext("The mailbox is used by %(num)d feed – change the feed first.",
                        "The mailbox is used by %(num)d feeds – change the feeds first.", len(account.feeds)), "error")
         return redirect(url_for("accounts.accounts_manage"))
-    log.info(f"{g.user.email}: mailbox deleted '{account.name}'")
+    log.info(f"{g.user.handle}: mailbox deleted '{account.name}'")
     db.session.delete(account)
     db.session.commit()
     flash(_("Mailbox deleted."), "info")

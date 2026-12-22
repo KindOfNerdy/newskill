@@ -1,0 +1,15 @@
+{% extends "auth/_layout.html" %}
+{% import "auth/_fields.html" as f with context %}
+{% block title %}{{ _("Invitation") }} – {{ site_title }}{% endblock %}
+{% block heading %}{{ _("Welcome to %(name)s", name=site_title) }}{% endblock %}
+{% block auth_content %}
+<p class="form-intro">{{ _("You have been invited. Choose your username and password.") }}</p>
+<form method="post" data-no-unsaved>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ f.field('name', _("Name"), form.name, _("Shown to others in groups."), maxlength=256, autocomplete='name') }}
+  {{ f.username_field(form.username, _("You sign in with it. Cannot be changed later.")) }}
+  {{ f.new_password(_("Password"), _("Repeat password")) }}
+  <button type="submit" class="btn btn-primary btn-block">{{ _("Create account") }}</button>
+</form>
+<p class="form-hint">{{ _("The invitation is valid until %(date)s and works only once.", date=invited.invite_expires_at|local('%d.%m.%Y %H:%M')) }}</p>
+{% endblock %}

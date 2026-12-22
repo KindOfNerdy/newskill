@@ -1,0 +1,18 @@
+{# Fields shared by the sign-in forms #}
+{% macro field(name, label, value='', hint='', type='text') %}
+<div class="form-group">
+  <label for="{{ name }}">{{ label }}</label>
+  <input type="{{ type }}" id="{{ name }}" name="{{ name }}" value="{{ value }}" required {{ kwargs|xmlattr }}>
+  {% if hint %}<p class="form-hint">{{ hint }}</p>{% endif %}
+</div>
+{% endmacro %}
+{% macro username_field(value='', hint='') %}
+{{ field('username', _("Username"), value, hint, maxlength=64, autocomplete='username', autocapitalize='none', autocorrect='off', spellcheck='false') }}
+{% endmacro %}
+{% macro new_password(label, repeat_label, repeat_hint='') %}
+{{ field('password', label, hint=_("At least %(num)d characters.", num=password_min), type='password', minlength=password_min, maxlength=password_max, autocomplete='new-password') }}
+{{ field('password_repeat', repeat_label, hint=repeat_hint, type='password', minlength=password_min, maxlength=password_max, autocomplete='new-password') }}
+{% endmacro %}
+{% macro current_password(name, label) %}
+{{ field(name, label, type='password', maxlength=password_max, autocomplete='current-password') }}
+{% endmacro %}

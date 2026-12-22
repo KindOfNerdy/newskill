@@ -12,7 +12,7 @@ def api(login, db, client):
     """User 'kim' with a token, one active feed and one feed paused because of errors (with articles)."""
     login("kim", groups=[])
     kim = db.User.query.filter_by(oidc_sub="kim").first()
-    kim.api_token = db._hash_api_token(PLAIN)
+    kim.api_token = db.hash_token(PLAIN)
     kim.api_token_hint = PLAIN[-8:]
     # imap_host: feeds with a mailbox – without one a feed counts as "account missing" and is not reactivated
     active = db.Feed(user_id=kim.id, title="Beta", imap_host="imap.example.com")

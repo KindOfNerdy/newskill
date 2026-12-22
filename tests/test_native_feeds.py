@@ -216,7 +216,7 @@ def test_dismiss_needs_edit_right(login, db):
 def test_api_lists_native_feeds(login, db):
     c, kim, f = _kim(login, db)
     f.set_native_feeds("a@ex.org", [{"url": "https://ex.org/rss", "type": "rss"}])
-    kim.api_token = db._hash_api_token("T" * 40)
+    kim.api_token = db.hash_token("T" * 40)
     db.db.session.commit()
     r = c.get(f"/api/v1/feeds/{f.feed_uuid}", headers={"Authorization": "Bearer " + "T" * 40})
     assert r.json["native_feeds"] == [{"url": "https://ex.org/rss", "type": "rss"}]

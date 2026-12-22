@@ -1,11 +1,13 @@
 {% extends "admin/_layout.html" %}
-{% block title %}{{ u.name or u.email }} – {{ _("Admin") }}{% endblock %}
+{% block title %}{{ u.label }} – {{ _("Admin") }}{% endblock %}
 {% block admin_content %}
 {% import "_feed_status.html" as fs %}
+{% from "admin/_account_fields.html" import account_fields with context %}
+{% import "admin/_user_parts.html" as parts with context %}
   <nav class="breadcrumb" aria-label="{{ _("Back") }}">
     <a href="{{ url_for('admin.admin_users') }}"><i class="mdi mdi-chevron-left" aria-hidden="true"></i>{{ _("Users") }}</a>
   </nav>
-  <h1>{{ u.name or u.email }}</h1>
+  <h1>{{ u.label }}</h1>
 
   <div style="display:flex;gap:var(--space-2-5);flex-wrap:wrap;margin-bottom:var(--space-6)">
     {% if u.id != g.user.id %}
@@ -19,13 +21,13 @@
     </button>
     {% endif %}
     <form method="post" action="{{ url_for('admin.admin_user_delete', uid=u.id) }}"
-      onsubmit="return confirm({{ _("Delete %(email)s and all feeds permanently?", email=u.email).unescape()|tojson|forceescape }})" style="margin:0">
+      onsubmit="return confirm({{ _("Delete %(email)s and all feeds permanently?", email=u.handle).unescape()|tojson|forceescape }})" style="margin:0">
       <button class="btn btn-delete"><i class="mdi mdi-delete-outline"></i></button>
     </form>
     {% endif %}
     {% if u.api_token %}
     <form method="post" action="{{ url_for('admin.admin_user_revoke_api_token', uid=u.id) }}"
-      onsubmit="return confirm({{ _("Invalidate the API token of %(email)s? Automations using this token will stop working afterwards.", email=u.email).unescape()|tojson|forceescape }})" style="margin:0">
+      onsubmit="return confirm({{ _("Invalidate the API token of %(email)s? Automations using this token will stop working afterwards.", email=u.handle).unescape()|tojson|forceescape }})" style="margin:0">
       <button class="btn btn-secondary"><i class="mdi mdi-key-remove"></i> {{ _("Reset API token") }}</button>
     </form>
     {% endif %}
@@ -36,13 +38,14 @@
       <div class="card-title">{{ _("Profile") }}</div>
       <table class="text-sm">
         <tr><td class="kv-key">{{ _("Name") }}</td><td>{{ u.name or '—' }}</td></tr>
-        <tr><td class="kv-key">{{ _("Email") }}</td><td>{{ u.email }}</td></tr>
+        <tr><td class="kv-key">{{ _("Email") }}</td><td>{{ u.email or '—' }}</td></tr>
+        <tr><td class="kv-key">{{ _("Login") }}</td><td>{% if u.is_local %}{{ _("Local") }}{% if u.username %} ({{ u.username }}){% endif %}{% else %}SSO{% endif %}</td></tr>
         <tr><td class="kv-key">UUID</td><td class="font-mono" style="word-break:break-all">{{ u.user_uuid }}</td></tr>
         <tr><td class="kv-key">{{ _("Registered") }}</td><td>{{ u.created_at|local('%d.%m.%Y %H:%M') }}</td></tr>
         <tr><td class="kv-key">{{ _("Role") }}</td>
           <td><span id="roleBadge" class="badge {{ 'badge-orange' if u.is_admin else 'badge-gray' }}">{{ _('Admin') if u.is_admin else _('User') }}</span></td></tr>
         <tr><td class="kv-key">{{ _("Status") }}</td>
-          <td><span id="statusBadge" class="badge {{ 'badge-green' if u.is_active else 'badge-red' }}">{% if u.is_active %}<i class="mdi mdi-check-circle"></i> {{ _("Active") }}{% else %}<i class="mdi mdi-cancel"></i> {{ _("Disabled") }}{% endif %}</span></td></tr>
+          <td>{% if u.is_invited %}{{ parts.invited_badge(u) }} {% endif %}<span id="statusBadge" class="badge {{ 'badge-green' if u.is_active else 'badge-red' }}">{% if u.is_active %}<i class="mdi mdi-check-circle"></i> {{ _("Active") }}{% else %}<i class="mdi mdi-cancel"></i> {{ _("Disabled") }}{% endif %}</span></td></tr>
         <tr><td style="vertical-align:top" class="kv-key">{{ _("Groups") }}</td>
           <td>{% if u.memberships %}<div class="chip-list">{% for m in u.memberships|sort(attribute='group.display_name') %}
             <a href="{{ url_for('admin.admin_group_detail', gid=m.group.id) }}" class="btn btn-secondary btn-sm" title="{{ _("Open group %(name)s", name=m.group.display_name) }}">
@@ -63,6 +66,18 @@
       </div>
     </div>
   </div>
+
+  {% if u.is_local %}
+  <h2>{{ _("Local account") }}</h2>
+  <form method="post" id="accountForm" class="container-sm" action="{{ url_for('admin.admin_user_account', uid=u.id) }}">
+    {{ account_fields(u.name or '', u.email, groups, u.memberships|map(attribute='group_id')|list, u.is_admin) }}
+  </form>
+  <div class="btn-row" style="margin-bottom:var(--space-7)">
+    <button type="submit" form="accountForm" class="btn btn-primary">{{ _("Save account") }}</button>
+    {% if account_can(u).invite_link %}{{ parts.invite_link_form(u, _("Create new invitation link")) }}{% endif %}
+    {% if account_can(u).one_time_password %}{{ parts.one_time_password_form(u) }}{% endif %}
+  </div>
+  {% endif %}
 
   <h2>{{ _("Internal note") }}</h2>
   <form method="post" action="{{ url_for('admin.admin_user_note', uid=u.id) }}" style="margin-bottom:var(--space-7)">
