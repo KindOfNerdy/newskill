@@ -7,6 +7,7 @@ from flask_babel import gettext as _, ngettext
 
 from newskill import imap_errors
 from newskill.extensions import db, limiter
+from newskill.imap_login import sign_in
 from newskill.models import MailAccount
 from newskill.permissions import (login_required, _account_or_404, _can_manage_account, _managed_groups,
                                   _usable_accounts, _visible_feeds_query)
@@ -156,7 +157,7 @@ def account_folders(aid):
     account = _account_or_404(aid)
     try:
         with IMAPClient(account.imap_host, port=account.imap_port, ssl=True, timeout=IMAP_UI_TIMEOUT) as client:
-            client.login(account.imap_user, account.imap_pass)
+            sign_in(client, account.imap_user, account.imap_pass)
             # list_folders() decodes modified UTF-7 names back to Unicode automatically
             raw_folders = client.list_folders()
         folders = sorted(name for flags, sep, name in raw_folders if not _is_system_folder(flags, sep, name))

@@ -11,6 +11,7 @@ from app import app
 from newskill.config import BASE_URL
 from newskill.extensions import db
 from newskill.i18n import plural, user_language, default_language
+from newskill.imap_login import sign_in
 from newskill.migrations import resanitize_pending
 from newskill.models import Feed, Article, User
 from newskill.notifications import send_notification
@@ -125,7 +126,7 @@ def fetch_feed(feed):
         new_articles = []
         native = {}    # sender → own feeds from their newest new mail
         with IMAPClient(host, port=port, ssl=True) as client:
-            client.login(user, pw)
+            sign_in(client, user, pw)
             # select_folder() encodes non-ASCII names as modified UTF-7 and
             # quotes names containing spaces; raises IMAPClientError on NO/BAD
             client.select_folder(feed.imap_folder)
