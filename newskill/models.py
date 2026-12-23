@@ -145,10 +145,11 @@ class MailAccount(db.Model):
     fetch_interval = db.Column(db.Integer, default=900)
     is_default     = db.Column(db.Boolean, default=False, nullable=False)
     created_at     = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-    # Plus addresses (name+tag@…): one folder per mailbox is searched for all of them
-    plus_folder    = db.Column(db.String(256), default="INBOX", nullable=False)
+    # Plus addresses (name+tag@…): one folder per mailbox is searched for all of them.
+    # server_default: an older version that does not know the columns can still add mailboxes
+    plus_folder    = db.Column(db.String(256), default="INBOX", server_default="INBOX", nullable=False)
     plus_address   = db.Column(db.String(256), default="")                     # empty = imap_user
-    plus_detect    = db.Column(db.Boolean, default=False, nullable=False)      # suggest unknown addresses
+    plus_detect    = db.Column(db.Boolean, default=False, server_default="0", nullable=False)      # suggest unknown addresses
     plus_rules_json = db.Column(db.Text)      # [{"prefix", "category", "group_id"}]: create feeds automatically
     plus_scanned_at = db.Column(db.DateTime)  # last search for unknown addresses; NULL = right away
     plus_error     = db.Column(db.Text)       # like Feed.last_error, for the search itself
