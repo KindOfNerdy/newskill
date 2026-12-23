@@ -2,6 +2,13 @@
 
 All notable changes to Newskill. Versions before 14.0 were developed in a private repository.
 
+## [Unreleased]
+- Plus addresses: a feed can collect the mails to one address such as `name+golem@example.com` instead of a whole folder. Newskill suggests the address when you create the feed
+- Mailboxes: choose the folder for plus addresses. One filter rule for everything with a plus in the recipient is enough
+- Mailboxes: detect new plus addresses and suggest them under My feeds (off by default)
+- Mailboxes: prefixes create feeds automatically, each with its own category and visibility, e.g. `name+tech-golem@example.com` in "Tech"
+- Notifications: new event for automatically created feeds
+
 ## [14.2]
 - Local accounts: Newskill now runs without an OIDC provider, with username and password. The first admin account needs a setup token from the container log
 - OIDC and local accounts work side by side and can be switched on and off under Admin › Security; existing installations keep OIDC only until an admin changes it

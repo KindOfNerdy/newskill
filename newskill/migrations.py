@@ -206,7 +206,14 @@ def run_migrations(app):
                          "ALTER TABLE users ADD COLUMN invite_token VARCHAR(64)",
                          "ALTER TABLE users ADD COLUMN invite_expires_at DATETIME",
                          "ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0",
-                         "ALTER TABLE groups ADD COLUMN is_local BOOLEAN NOT NULL DEFAULT FALSE"):
+                         "ALTER TABLE groups ADD COLUMN is_local BOOLEAN NOT NULL DEFAULT FALSE",
+                         "ALTER TABLE feeds ADD COLUMN plus_tag VARCHAR(64)",
+                         "ALTER TABLE mail_accounts ADD COLUMN plus_folder VARCHAR(256) NOT NULL DEFAULT 'INBOX'",
+                         "ALTER TABLE mail_accounts ADD COLUMN plus_address VARCHAR(256) DEFAULT ''",
+                         "ALTER TABLE mail_accounts ADD COLUMN plus_detect BOOLEAN NOT NULL DEFAULT FALSE",
+                         "ALTER TABLE mail_accounts ADD COLUMN plus_rules_json TEXT",
+                         "ALTER TABLE mail_accounts ADD COLUMN plus_scanned_at DATETIME",
+                         "ALTER TABLE mail_accounts ADD COLUMN plus_error TEXT"):
                 try:
                     conn.execute(text(stmt))
                     conn.commit()
@@ -219,6 +226,7 @@ def run_migrations(app):
                 conn.execute(text(f"CREATE UNIQUE INDEX IF NOT EXISTS ix_users_{col} ON users ({col}) WHERE {col} IS NOT NULL"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_feeds_user_id ON feeds (user_id)"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_feeds_group_id ON feeds (group_id)"))
+            conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_feeds_account_tag ON feeds (mail_account_id, plus_tag)"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_mail_accounts_user_id ON mail_accounts (user_id)"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_mail_accounts_group_id ON mail_accounts (group_id)"))
             conn.execute(text("CREATE INDEX IF NOT EXISTS ix_articles_feed_received ON articles (feed_id, received_at)"))

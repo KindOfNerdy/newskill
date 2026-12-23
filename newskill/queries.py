@@ -6,6 +6,11 @@ from sqlalchemy import func
 from newskill import config, stats
 from newskill.extensions import db
 from newskill.models import Article
+from newskill.permissions import _visible_feeds_query
+
+def _categories_for(user):
+    """Categories in use, as suggestions for the category fields."""
+    return sorted({f.category for f in _visible_feeds_query(user).all() if f.category})
 
 def _bulk_feed_stats(feed_ids):
     """Return (counts, last_dates) dicts keyed by feed_id — single query each."""

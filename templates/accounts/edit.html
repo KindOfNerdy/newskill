@@ -37,6 +37,7 @@
         <option value="7200" {% if account.fetch_interval == 7200 %}selected{% endif %}>{{ _("Every 2 hours") }}</option>
       </select>
     </div>
+    {% include "accounts/_plus.html" %}
     {% if account.group %}
     <div class="form-group">
       <label>{{ _("Visibility") }}</label>
@@ -76,8 +77,48 @@
     </div>
     <p id="imap-result" style="margin-top:var(--space-2-5);font-size:.875rem"></p>
   </form>
+  {% for p in account.plus_hidden %}
+  <form method="post" id="showAddress{{ p.id }}" action="{{ url_for('accounts.account_plus_address', aid=account.id, pid=p.id) }}"><input type="hidden" name="action" value="show"></form>
+  {% endfor %}
 </div>
 {% endblock %}
 {% block scripts %}
 {% include "accounts/_test_imap.html" %}
+<script src="/static/folders.js"></script>
+<script>
+(() => {
+  // Unknown addresses: the rules only matter while the search is switched on
+  const detect = document.getElementById('plusDetect'), options = document.getElementById('plusOptions');
+  const sync = () => {
+    options.hidden = !detect.checked;
+    // read-only fields are still submitted but not validated, a hidden invalid one would block saving
+    options.querySelectorAll('input').forEach(i => { i.readOnly = !detect.checked; });
+  };
+  detect.addEventListener('change', sync);
+  sync();
+
+  const rows = document.getElementById('ruleRows'), template = document.getElementById('ruleTemplate');
+  document.getElementById('ruleAdd').addEventListener('click', () => {
+    rows.append(template.content.cloneNode(true));
+    rows.lastElementChild.querySelector('input').focus();
+  });
+  rows.addEventListener('click', e => e.target.closest('.rule-delete')?.closest('.rule-row').remove());
+
+  // Loaded on demand: opening the settings must not wait for a mail server that cannot be reached
+  const folder = document.getElementById('plusFolder'), hint = document.getElementById('plusFolderHint');
+  const load = document.getElementById('plusFolderLoad');
+  load.addEventListener('click', async () => {
+    load.disabled = true;
+    hint.textContent = {{ _("Loading folders…")|tojson }};
+    try {
+      const folders = await fetchFolders({{ account.id }});
+      fillFolders(folder, folders, folder.value);
+      hint.textContent = {{ _("Folders loaded: %(count)s", count="{count}")|tojson }}.replace('{count}', folders.length);
+    } catch (e) {
+      hint.textContent = e.message;
+    }
+    load.disabled = false;
+  });
+})();
+</script>
 {% endblock %}

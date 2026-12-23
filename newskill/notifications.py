@@ -21,6 +21,8 @@ _NOTIFY_EVENTS = {
                                 admin=_l("First fetch error of a feed (only the first until the next success)")),
     "native_feed_found":   dict(user_default=False, managers=False, label=_l("Newsletter has its own feed"),
                                 admin=_l("Newsletter has its own RSS, Atom or JSON feed (only for a new address)")),
+    "plus_feed_created":   dict(user_default=True,  managers=False, label=_l("Feed created automatically for a plus address"),
+                                admin=_l("Feed created automatically for a plus address (owner of the mailbox; for group feeds the managers)")),
     "group_feed_unshared": dict(user_default=True,  managers=True,  label=_l("Owner leaves one of my groups, their feeds become private"),
                                 admin=_l("Owner leaves a group, their shared feeds become private (managers)")),
     "group_feed_orphaned": dict(user_default=True,  managers=True,  label=_l("Owner deleted, shared feeds without a mailbox"),

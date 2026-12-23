@@ -176,7 +176,7 @@
             <div class="feed-card-meta">
               {% if feed.group %}<span title="{{ _("Shared with the group %(name)s", name=feed.group.display_name) }}"><i class="mdi mdi-account-group-outline"></i> {{ feed.group.display_name }}</span>{% endif %}
               {% if feed.category %}<span><i class="mdi mdi-tag-outline"></i> {{ feed.category }}</span>{% endif %}
-              <span><i class="mdi mdi-inbox-outline"></i> {{ feed.imap_folder }}</span>
+              <span title="{{ feed.source_label }}"><i class="mdi {{ feed.source_icon }}"></i> {{ feed.source_short }}</span>
               <span><i class="mdi mdi-newspaper-variant-outline"></i> {{ feed.article_count }}</span>
               {% if feed.last_article_at %}
               <span title="{{ _("Latest article") }}"><i class="mdi mdi-email-arrow-left-outline"></i> {{ feed.last_article_at|local('%d.%m. %H:%M') }}</span>

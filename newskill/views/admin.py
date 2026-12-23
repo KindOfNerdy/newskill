@@ -5,7 +5,7 @@ import os
 from flask import Blueprint, abort, flash, g, jsonify, make_response, redirect, render_template, request, url_for
 from flask_babel import gettext as _, ngettext, lazy_gettext as _l
 
-from newskill import config, localauth
+from newskill import config, localauth, suggestions
 from newskill.config import APP_NAME, BRANDING_DIR, LANGUAGES
 from newskill.extensions import db
 from newskill.i18n import default_language, plural
@@ -330,7 +330,7 @@ def admin_feeds():
 @admin_required
 def admin_feed_delete(fid):
     feed = Feed.query.get_or_404(fid)
-    db.session.delete(feed)
+    suggestions.delete_feed(feed)
     db.session.commit()
     flash(_("Feed deleted."), "info")
     return redirect(url_for("admin.admin_feeds"))

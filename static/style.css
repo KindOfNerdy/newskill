@@ -101,6 +101,20 @@ input[type="checkbox"]{width:auto;accent-color:var(--accent);margin-right:var(--
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:var(--shadow-focus)}
 .form-hint{font-size:.8125rem;color:var(--text-muted);opacity:.7;margin-top:var(--space-1)}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3-5)}
+/* Field with a button next to it, choice between a few options, address with an editable part in the middle */
+.input-row{display:flex;gap:var(--space-2);align-items:center}
+.input-row > select,.input-row > .address-field{flex:1;min-width:0}
+.input-row .btn{flex-shrink:0}
+.choice-row{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.choice-row .filter-btn{margin:0;position:relative}
+.choice-row input{position:absolute;opacity:0;pointer-events:none}
+.choice-row .filter-btn:has(:focus-visible){box-shadow:var(--shadow-focus)}
+.address-field{display:flex;align-items:center;background:var(--card-bg);border:1px solid var(--card-border);
+  border-radius:var(--radius-sm);padding:0 var(--space-3);transition:border-color var(--motion-fast),box-shadow var(--motion-fast)}
+.address-field:focus-within{border-color:var(--accent);box-shadow:var(--shadow-focus)}
+.address-field span{color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:2ch}
+.address-field input[type="text"]{field-sizing:content;width:auto;min-width:6ch;max-width:100%;flex-shrink:0;background:none;border:none;box-shadow:none;
+  color:var(--accent);font-weight:600;padding:var(--space-2) 0}
 /* Tables of the app. Not for tables in the article (.article-body): newsletters build their layout from nested
    tables, spacing and widths of our own would break them. :where() keeps the specificity at that of one element. */
 table:not(:where(.article-body table)){width:100%;border-collapse:collapse;font-size:.875rem}
@@ -310,9 +324,33 @@ input[type="text"].font-mono{font-family:var(--font-mono);font-size:.9375rem}
   background:var(--card-bg);border:1px solid var(--card-border);
   color:var(--text-muted);text-decoration:none;font-family:inherit;transition:all var(--motion-fast)}
 .filter-btn:hover{border-color:var(--accent);color:var(--accent)}
-.filter-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-tint)}
+.filter-btn.active,.filter-btn:has(:checked){border-color:var(--accent);color:var(--accent);background:var(--accent-tint)}
 .filter-btn.error-btn{border-color:var(--danger-tint);color:var(--danger)}
 .filter-btn.error-btn.active{background:var(--danger-tint)}
+
+/* ─── PLUS ADDRESSES (suggestions on "My feeds", settings of a mailbox) ─── */
+.plus-box{border:1px solid var(--card-border);border-radius:var(--radius-md);padding:var(--space-4);margin-bottom:var(--space-5)}
+.plus-box h2{font-size:1rem;font-weight:700;margin:0 0 var(--space-1)}
+.plus-box > :last-child{margin-bottom:0}
+.plus-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,1fr) auto;gap:var(--space-2) var(--space-4);
+  align-items:center;padding-top:var(--space-2-5);font-size:.875rem}
+.plus-row .font-mono{color:var(--accent);overflow-wrap:anywhere}
+.plus-row .plus-btns{justify-content:flex-end}
+.rule-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.6fr) auto;gap:var(--space-2);
+  align-items:center;margin-bottom:var(--space-2)}
+.rule-row.no-groups{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto}
+.rule-head{font-size:.75rem;color:var(--text-muted);margin-bottom:var(--space-1)}
+.plus-hidden summary{cursor:pointer;color:var(--accent);font-size:.875rem;font-weight:600}
+@media(max-width:700px){
+  .plus-row{grid-template-columns:1fr;gap:var(--space-1)}
+  .plus-row + .plus-row{border-top:1px solid var(--card-border);margin-top:var(--space-3)}
+  .plus-row .plus-btns{justify-content:flex-start;margin-top:var(--space-1)}
+  /* prefix and category above visibility and delete */
+  .rule-row:not(.no-groups){grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;margin-bottom:var(--space-4)}
+  .rule-row:not(.no-groups) > :nth-child(2){grid-column:2 / -1}
+  .rule-row:not(.no-groups) > :nth-child(3){grid-column:1 / 3}
+  .rule-head:not(.no-groups){display:none}
+}
 
 /* ─── SECTION LABEL AND CHART CARD (dashboard, statistics) ─── */
 .section-label{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-3-5)}

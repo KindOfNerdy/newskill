@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime, timezone
 from urllib.parse import quote
 
-from newskill import imap_errors
+from newskill import imap_errors, plusaddr
 from newskill.config import BASE_URL
 from newskill.extensions import db, fer
 
@@ -145,11 +145,59 @@ class MailAccount(db.Model):
     fetch_interval = db.Column(db.Integer, default=900)
     is_default     = db.Column(db.Boolean, default=False, nullable=False)
     created_at     = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    # Plus addresses (name+tag@…): one folder per mailbox is searched for all of them
+    plus_folder    = db.Column(db.String(256), default="INBOX", nullable=False)
+    plus_address   = db.Column(db.String(256), default="")                     # empty = imap_user
+    plus_detect    = db.Column(db.Boolean, default=False, nullable=False)      # suggest unknown addresses
+    plus_rules_json = db.Column(db.Text)      # [{"prefix", "category", "group_id"}]: create feeds automatically
+    plus_scanned_at = db.Column(db.DateTime)  # last search for unknown addresses; NULL = right away
+    plus_error     = db.Column(db.Text)       # like Feed.last_error, for the search itself
     feeds         = db.relationship("Feed", backref="account", lazy=True)
+    plus_addresses = db.relationship("PlusAddress", backref="account", lazy=True, cascade="all, delete-orphan")
 
     @property
     def is_private(self):
         return self.group_id is None
+
+    @property
+    def base_address(self):
+        """Address the tags are appended to; "" if neither the setting nor the user name is an email address."""
+        return next((a for a in (self.plus_address, self.imap_user) if plusaddr.split_address(a)), "")
+
+    def example_address(self, tag):
+        """For explanations in the interface, also while the mailbox has no email address yet."""
+        return plusaddr.with_tag(self.base_address or "name@example.com", tag)
+
+    @property
+    def plus_bases(self):
+        """All addresses of this mailbox whose plus addresses count (see plusaddr.tags_of)."""
+        return {parts for parts in map(plusaddr.split_address, (self.plus_address, self.imap_user)) if parts}
+
+    @property
+    def plus_rules(self):
+        try:
+            rules = json.loads(self.plus_rules_json or "[]")
+        except ValueError:
+            return []
+        return rules if isinstance(rules, list) else []
+
+    @plus_rules.setter
+    def plus_rules(self, rules):
+        self.plus_rules_json = json.dumps(rules) if rules else None
+
+    @property
+    def plus_error_text(self):
+        return imap_errors.text(self.plus_error)
+
+    @property
+    def plus_suggestions(self):
+        """Unknown addresses to suggest, newest mail first."""
+        return sorted((p for p in self.plus_addresses if not p.hidden),
+                      key=lambda p: p.last_seen or datetime.min, reverse=True)
+
+    @property
+    def plus_hidden(self):
+        return sorted((p for p in self.plus_addresses if p.hidden), key=lambda p: p.tag)
 
     @property
     def imap_pass(self):
@@ -162,7 +210,8 @@ class MailAccount(db.Model):
 class Feed(db.Model):
     __tablename__ = "feeds"
     __table_args__ = (db.Index("ix_feeds_user_id", "user_id"),
-                      db.Index("ix_feeds_group_id", "group_id"))
+                      db.Index("ix_feeds_group_id", "group_id"),
+                      db.Index("ix_feeds_account_tag", "mail_account_id", "plus_tag", unique=True))
     id              = db.Column(db.Integer, primary_key=True)
     feed_uuid       = db.Column(db.String(36), unique=True, nullable=False, default=lambda: str(uuid.uuid4()))
     user_id         = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)    # owner or creator
@@ -176,6 +225,9 @@ class Feed(db.Model):
     imap_user       = db.Column(db.String(256))
     imap_pass_enc   = db.Column(db.Text)
     imap_folder     = db.Column(db.String(256), default="INBOX")
+    # Set = the feed only takes mails to name+<plus_tag>@…, searched in MailAccount.plus_folder. imap_folder is
+    # "" then: an older version that does not know this column must not publish a whole folder instead.
+    plus_tag        = db.Column(db.String(64))
     is_active       = db.Column(db.Boolean, default=True)
     last_fetched    = db.Column(db.DateTime)   # last successful fetch
     last_attempt    = db.Column(db.DateTime)   # last fetch attempt (success or error); NULL = fetch immediately
@@ -246,6 +298,27 @@ class Feed(db.Model):
         return ""
 
     @property
+    def plus_address(self):
+        """name+tag@… of a feed on a plus address, else ""."""
+        if not self.plus_tag:
+            return ""
+        return plusaddr.with_tag(self.account.base_address if self.account else "", self.plus_tag)
+
+    @property
+    def source_label(self):
+        """What the feed reads: its plus address or its folder."""
+        return self.plus_address or self.imap_folder
+
+    @property
+    def source_short(self):
+        """For feed cards, where the mailbox is shown as well: +tag or the folder."""
+        return f"+{self.plus_tag}" if self.plus_tag else self.imap_folder
+
+    @property
+    def source_icon(self):
+        return "mdi-at" if self.plus_tag else "mdi-inbox-outline"
+
+    @property
     def display_account(self):
         if self.account:
             return f"{self.account.name} ({self.account.imap_user})"
@@ -293,6 +366,23 @@ class Feed(db.Model):
             return self._last_article_at
         art = Article.query.filter_by(feed_id=self.id).order_by(Article.received_at.desc()).first()
         return art.received_at if art else None
+
+class PlusAddress(db.Model):
+    """Plus address without a feed: suggested on "My feeds", or hidden by a user. Deleting a feed hides its
+    address as well, otherwise the next search would suggest or create it again."""
+    __tablename__ = "plus_addresses"
+    __table_args__ = (db.UniqueConstraint("mail_account_id", "tag"),)
+    id              = db.Column(db.Integer, primary_key=True)
+    mail_account_id = db.Column(db.Integer, db.ForeignKey("mail_accounts.id"), nullable=False)
+    tag             = db.Column(db.String(64), nullable=False)
+    sender          = db.Column(db.String(256))      # name of the newest mail's sender
+    mail_count      = db.Column(db.Integer, default=0, nullable=False)
+    last_seen       = db.Column(db.DateTime)
+    hidden          = db.Column(db.Boolean, default=False, nullable=False)
+
+    @property
+    def address(self):
+        return plusaddr.with_tag(self.account.base_address, self.tag)
 
 class Article(db.Model):
     __tablename__ = "articles"

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Edit feed") }} – {{ site_title }}{% endblock %}
 {% block content %}
+{% import "feeds/_source.html" as src with context %}
 <div class="container container-sm">
   <h1>{{ _("Edit feed") }}</h1>
   {% if feed.account_missing %}
@@ -11,38 +12,25 @@
   {% endif %}
   <form method="post" enctype="multipart/form-data">
     {% if perms.source %}
-    <div class="form-group">
-      <label>{{ _("Mailbox") }}</label>
-      <select name="mail_account_id" id="accountSelect" required>
-        <option value="">— {{ _("Select mailbox") }} —</option>
-        {% for acc in accounts %}
-        <option value="{{ acc.id }}" {% if feed.mail_account_id == acc.id %}selected{% endif %}{% if acc.group %} data-group="{{ acc.group.display_name }}"{% endif %}>{{ acc.name }} ({{ acc.imap_user }}){% if acc.group %} – {{ _("Group %(name)s", name=acc.group.display_name) }}{% endif %}</option>
-        {% endfor %}
-      </select>
+    {% call src.source_fields(accounts, feed.mail_account_id, feed.plus_tag) %}
       {% if not feed.mail_account_id and feed.imap_user %}
       <p class="form-hint text-highlight">
         {{ _("This feed still uses a manual mailbox (%(user)s) – please select a mailbox.", user=feed.imap_user) }}
       </p>
       {% endif %}
-      <p class="form-hint">{% trans url=url_for('accounts.accounts_manage') %}Manage under <a href="{{ url }}">Mailboxes</a>.{% endtrans %}</p>
-    </div>
-    <div class="form-group">
-      <label>{{ _("IMAP folder") }}</label>
-      <div style="display:flex;gap:var(--space-2);align-items:center">
-        <select name="imap_folder" id="folderSelect" disabled style="flex:1">
-          <option value="">— {{ _("Select a mailbox first") }} —</option>
-        </select>
-        <button type="button" class="btn btn-secondary" id="reloadBtn" onclick="loadFolders()" style="display:none" title="{{ _("Reload folders") }}"><i class="mdi mdi-refresh"></i></button>
-      </div>
-      <p class="form-hint" id="folderHint"></p>
-    </div>
+    {% endcall %}
     {% else %}
     <div class="form-group">
       <label>{{ _("Source") }}</label>
-      <p>{% if feed.account_missing %}<span class="text-danger">{{ _("Mailbox missing") }}</span>{% else %}{{ feed.display_account }} · {{ feed.imap_folder }}{% endif %}</p>
+      <p>{% if feed.account_missing %}<span class="text-danger">{{ _("Mailbox missing") }}</span>{% else %}{{ feed.display_account }} · {{ feed.source_label }}{% endif %}</p>
       <p class="form-hint">{{ _("Only the owner of the mailbox can change mailbox and folder.") }}</p>
     </div>
     {% endif %}
+    <div class="form-group">
+      <label for="titleInput">{{ _("Feed name") }}</label>
+      <input type="text" name="title" id="titleInput" value="{{ feed.title }}" required>
+    </div>
+    {% if perms.source %}{{ src.address_field(feed.plus_tag) }}{% endif %}
     {% if feed.group or share_groups %}
     <div class="form-group">
       <label>{{ _("Visibility") }}</label>
@@ -66,23 +54,7 @@
       {% endif %}
     </div>
     {% endif %}
-    <div class="form-group">
-      <label>{{ _("Feed name") }}</label>
-      <input type="text" name="title" value="{{ feed.title }}" required>
-    </div>
-    <div class="form-group">
-      <label>{{ _("Description") }} <span class="label-note">{{ _("(optional)") }}</span></label>
-      <input type="text" name="description" value="{{ feed.description or '' }}" placeholder="{{ _("Short description of the feed") }}">
-      <p class="form-hint">{{ _("Shown in RSS readers. Leave empty = feed name is used.") }}</p>
-    </div>
-    <div class="form-group">
-      <label>{{ _("Category") }} <span class="label-note">{{ _("(optional)") }}</span></label>
-      <input type="text" name="category" list="category-suggestions" value="{{ feed.category or '' }}" placeholder="{{ _("e.g. Tech, News, Finance") }}">
-      <datalist id="category-suggestions">
-        {% for cat in existing_categories %}<option value="{{ cat }}">{% endfor %}
-      </datalist>
-      <p class="form-hint">{{ _("Sorts the feed in the OPML export; readers such as freshRSS adopt this as the category.") }}</p>
-    </div>
+    {{ src.category_and_description(feed.category, feed.description, existing_categories) }}
     <div class="form-group">
       <label>{{ _("Feed image") }} <span class="label-note">{{ _("(optional)") }}</span></label>
       {% if feed.image_url %}
@@ -118,73 +90,17 @@
 </div>
 {% endblock %}
 {% block scripts %}
+{% import "feeds/_source.html" as src with context %}
+{{ src.source_script(folder=feed.imap_folder or "", account_id=feed.mail_account_id or "") }}
 <script>
-  const _accountSel    = document.getElementById('accountSelect');
-  const _folderSel     = document.getElementById('folderSelect');
-  const _hint          = document.getElementById('folderHint');
-  const _reloadBtn     = document.getElementById('reloadBtn');
-  const _submitBtn     = document.getElementById('submitBtn');
-  const _currentFolder = {{ feed.imap_folder | tojson }};
-  const _currentAccount = {{ (feed.mail_account_id | string if feed.mail_account_id else '') | tojson }};
-  const _groupSel      = document.getElementById('groupSelect');
-
+  const _accountSel = document.getElementById('accountSelect');
+  const _groupSel   = document.getElementById('groupSelect');
   function syncGroup() {
     // On a group mailbox the feed always belongs to its group
     if (!_groupSel || !_accountSel) return;
     _groupSel.disabled = !!_accountSel.selectedOptions[0]?.dataset.group;
   }
-
-  if (_accountSel) {
   syncGroup();
-  if (_accountSel.value) loadFolders();
-
-  _accountSel.addEventListener('change', () => {
-    syncGroup();
-    _folderSel.innerHTML = '<option value="">— ' + {{ _("Folders are loading…")|tojson }} + ' —</option>';
-    _folderSel.disabled = true;
-    _submitBtn.disabled = true;
-    _reloadBtn.style.display = 'none';
-    _hint.textContent = '';
-    if (_accountSel.value) loadFolders();
-  });
-  }
-
-  async function loadFolders() {
-    const aid = _accountSel.value;
-    if (!aid) return;
-    _hint.textContent = {{ _("Loading folders…")|tojson }};
-    _folderSel.disabled = true;
-    _submitBtn.disabled = true;
-    try {
-      const r = await fetch(`/accounts/${aid}/folders`);
-      const d = await r.json();
-      if (d.error) {
-        _folderSel.innerHTML = '<option value="">— ' + {{ _("Error while loading")|tojson }} + ' —</option>';
-        _hint.textContent = {{ _("Error:")|tojson }} + ' ' + d.error;
-        return;
-      }
-      _folderSel.innerHTML = '';
-      // Always offer the current folder, even if the list does not contain it –
-      // otherwise saving silently switches the folder (and thereby deletes the articles)
-      if (aid === _currentAccount && _currentFolder && !d.folders.includes(_currentFolder)) {
-        d.folders.unshift(_currentFolder);
-      }
-      d.folders.forEach(f => {
-        const o = document.createElement('option');
-        o.value = f; o.textContent = f;
-        if (f === _currentFolder) o.selected = true;
-        _folderSel.appendChild(o);
-      });
-      if (!_folderSel.value && d.folders.length) _folderSel.value = d.folders[0];
-      _hint.textContent = {{ _("Folders loaded: %(count)s", count="{count}")|tojson }}.replace('{count}', d.folders.length);
-      _folderSel.disabled = false;
-      _submitBtn.disabled = false;
-      _reloadBtn.style.display = '';
-    } catch (e) {
-      _folderSel.innerHTML = '<option value="">— ' + {{ _("Error while loading")|tojson }} + ' —</option>';
-      _hint.textContent = {{ _("Connection error")|tojson }};
-    }
-  }
-
+  _accountSel?.addEventListener('change', syncGroup);
 </script>
 {% endblock %}

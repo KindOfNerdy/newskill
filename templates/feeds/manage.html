@@ -65,9 +65,27 @@
       <a href="{{ url_for('feeds.feed_create') }}" class="btn btn-primary"><i class="mdi mdi-plus"></i> {{ _("New feed") }}</a>
     </div>
   </div>
-  <p class="page-intro">{{ _("A feed turns a folder of your mailbox into an RSS feed. Categories structure the OPML file that you import into your reader.") }}</p>
+  <p class="page-intro">{{ _("A feed turns a folder or a plus address of your mailbox into an RSS feed. Categories structure the OPML file that you import into your reader.") }}</p>
 
   {{ fs.reactivate_banner(feeds_auto_paused) }}
+
+  {% if plus_suggestions %}
+  <section class="plus-box" aria-labelledby="plusTitle">
+    <h2 id="plusTitle">{{ ngettext("%(num)d new address found", "%(num)d new addresses found", plus_suggestions|length) }}</h2>
+    <p class="form-hint">{{ _("Mails arrive at these plus addresses that do not belong to any feed yet.") }}</p>
+    {% for p in plus_suggestions %}
+    <div class="plus-row">
+      <span class="font-mono">{{ p.address }}</span>
+      <span>{{ p.sender or "—" }}</span>
+      <span class="text-meta">{{ ngettext("%(num)d mail", "%(num)d mails", p.mail_count) }}{% if p.last_seen %}, {{ _("latest %(date)s", date=p.last_seen|local('%d.%m. %H:%M')) }}{% endif %}</span>
+      <form method="post" class="btn-row plus-btns" action="{{ url_for('accounts.account_plus_address', aid=p.mail_account_id, pid=p.id) }}">
+        <a href="{{ url_for('feeds.feed_create', address=p.id) }}" class="btn btn-primary btn-sm" aria-label="{{ _("Create feed for %(address)s", address=p.address) }}"><i class="mdi mdi-plus"></i> {{ _("Create feed") }}</a>
+        <button class="btn btn-secondary btn-sm" aria-label="{{ _("Hide %(address)s", address=p.address) }}"><i class="mdi mdi-eye-off-outline"></i> {{ _("Hide") }}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
 
   <!-- STATS MINI -->
   {% set total = feeds_total %}
@@ -121,7 +139,7 @@
     {% endif %}
     <div class="feed-card-meta">
       <div class="meta-item"><i class="mdi mdi-mailbox-outline"></i><span title="{{ feed.display_account }}">{{ feed.account.name if feed.account else feed.display_account }}</span></div>
-      <div class="meta-item"><i class="mdi mdi-inbox-outline"></i><span>{{ feed.imap_folder }}</span></div>
+      <div class="meta-item"><i class="mdi {{ feed.source_icon }}"></i><span title="{{ feed.source_label }}">{{ feed.source_short }}</span></div>
       <div class="meta-item"><i class="mdi mdi-newspaper-variant-outline"></i><span>{{ ngettext("%(num)d article", "%(num)d articles", feed.article_count) }}</span></div>
       <div class="meta-item" title="{{ _("Latest article") }}"><i class="mdi mdi-email-arrow-left-outline"></i>
         <span>{% if feed.last_article_at %}{{ feed.last_article_at|local('%d.%m. %H:%M') }}{% else %}{{ _("No articles yet") }}{% endif %}</span>

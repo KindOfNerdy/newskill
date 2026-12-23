@@ -1,16 +1,18 @@
 """Mailboxes (IMAP accounts): list, create, edit, folder list, connection test."""
 import logging
 import re
+from itertools import zip_longest
 
 from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template, request, url_for
 from flask_babel import gettext as _, ngettext
 
-from newskill import imap_errors
+from newskill import imap_errors, plusaddr
 from newskill.extensions import db, limiter
 from newskill.imap_login import sign_in
-from newskill.models import MailAccount
+from newskill.models import MailAccount, PlusAddress
 from newskill.permissions import (login_required, _account_or_404, _can_manage_account, _managed_groups,
-                                  _usable_accounts, _visible_feeds_query)
+                                  _queue_plus_scan, _rule_groups, _usable_accounts, _visible_feeds_query)
+from newskill.queries import _categories_for
 
 log = logging.getLogger("app")
 
@@ -91,7 +93,9 @@ def account_create():
 
 def _form_group_id(allowed_groups):
     """group_id from the form; empty = private. Only groups from allowed_groups are permitted."""
-    raw = request.form.get("group_id") or ""
+    return _allowed_group_id(request.form.get("group_id"), allowed_groups)
+
+def _allowed_group_id(raw, allowed_groups):
     if not raw:
         return None
     try:
@@ -102,6 +106,56 @@ def _form_group_id(allowed_groups):
         abort(403)
     return gid
 
+def _form_rules(groups):
+    """Prefix rules from the form as (rules, error text); rows without a prefix are dropped."""
+    rules = []
+    columns = (request.form.getlist(name) for name in ("rule_prefix", "rule_category", "rule_group"))
+    for raw, category, group in zip_longest(*columns, fillvalue=""):
+        if not raw.strip():
+            continue
+        prefix = plusaddr.clean_prefix(raw)
+        if not prefix:
+            return [], _("Prefix '%(prefix)s': only letters and digits, at most 20.", prefix=raw.strip())
+        if any(r["prefix"] == prefix for r in rules):
+            return [], _("The prefix '%(prefix)s' appears twice.", prefix=prefix)
+        rules.append({"prefix": prefix, "category": category.strip()[:128], "group_id": _allowed_group_id(group, groups)})
+    return rules, None
+
+def _save_plus_settings(account, groups):
+    """Section "Plus addresses" of the form. Returns an error text, None if everything is stored."""
+    if "plus_folder" not in request.form:
+        return None
+    address = request.form.get("plus_address", "").strip()
+    parts = plusaddr.split_address(address)
+    if address and (not parts or "+" in parts[0]):
+        return _("Enter the address without a plus part, e.g. name@example.com.")
+    needs_address = request.form.get("plus_detect") or any(f.plus_tag for f in account.feeds)
+    if needs_address and not parts and not plusaddr.split_address(request.form["imap_user"]):
+        return _("The username is not an email address. Enter the address that the plus addresses belong to.")
+    rules, error = _form_rules(groups)
+    if error:
+        return error
+    account.plus_folder  = request.form["plus_folder"] or "INBOX"
+    account.plus_address = address
+    account.plus_detect  = bool(request.form.get("plus_detect"))
+    account.plus_rules   = rules
+    return None
+
+@bp.route("/accounts/<int:aid>/plus-addresses/<int:pid>", methods=["POST"])
+@login_required
+def account_plus_address(aid, pid):
+    """Hide a suggested address or bring a hidden one back."""
+    account = _account_or_404(aid)
+    row = PlusAddress.query.filter_by(id=pid, mail_account_id=account.id).first_or_404()
+    row.hidden = request.form.get("action") != "show"
+    if row.hidden:
+        flash(_("%(address)s is hidden. You can bring it back in the settings of the mailbox.", address=row.address), "info")
+    else:
+        _queue_plus_scan(account)
+        flash(_("%(address)s is no longer hidden.", address=row.address), "success")
+    db.session.commit()
+    return redirect(url_for("feeds.feeds_manage") if row.hidden else url_for("accounts.account_edit", aid=account.id))
+
 @bp.route("/accounts/<int:aid>/edit", methods=["GET", "POST"])
 @login_required
 def account_edit(aid):
@@ -109,11 +163,15 @@ def account_edit(aid):
     # The owner can hand a private mailbox over to a group in which they are a manager –
     # its feeds then belong to the group. Going back to private is not possible.
     groups = _managed_groups(g.user) if account.is_private and account.user_id == g.user.id else []
+    rule_groups = _rule_groups(account)
     if request.method == "POST":
         if not request.form.get("imap_pass") and _server_changed(
                 account, request.form["imap_host"], int(request.form.get("imap_port", 993)),
                 request.form["imap_user"]):
             flash(_password_again_text(), "error")
+            return redirect(url_for("accounts.account_edit", aid=account.id))
+        if error := _save_plus_settings(account, rule_groups):
+            flash(error, "error")
             return redirect(url_for("accounts.account_edit", aid=account.id))
         if groups and request.form.get("group_id"):
             account.group_id = _form_group_id(groups)
@@ -133,10 +191,12 @@ def account_edit(aid):
             account.is_default = True
         else:
             account.is_default = False
+        _queue_plus_scan(account)      # folder, address, rules or a new password: see the result within a minute
         db.session.commit()
         flash(_("Mailbox updated!"), "success")
         return redirect(url_for("accounts.accounts_manage"))
-    return render_template("accounts/edit.html", account=account, groups=groups)
+    return render_template("accounts/edit.html", account=account, groups=groups, rule_groups=rule_groups,
+                           existing_categories=_categories_for(g.user))
 
 _SYSTEM_FOLDER_FLAGS = {b"\\Sent", b"\\Drafts", b"\\Junk", b"\\Trash"}
 _SYSTEM_FOLDER_RE = re.compile(r"\b(trash|spam|junk|drafts?|sent|papierkorb|entw[üu]rfe|gesendete?|gel[öo]schte)\b", re.IGNORECASE)

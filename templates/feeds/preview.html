@@ -67,7 +67,7 @@
       <button type="button" class="btn btn-primary btn-sm" data-url="{{ feed.public_url }}" onclick="copyText(this, this.dataset.url)"><i class="mdi mdi-content-copy"></i> {{ _("Copy RSS link") }}</button>
     </div>
     <div class="preview-meta">
-      <span class="preview-chip"><i class="mdi mdi-inbox-outline"></i> {{ feed.imap_folder }}</span>
+      <span class="preview-chip"><i class="mdi {{ feed.source_icon }}"></i> {{ feed.source_label }}</span>
       <span class="preview-chip"><i class="mdi mdi-mailbox-outline"></i> {{ feed.display_account }}</span>
       <span class="preview-chip"><i class="mdi mdi-newspaper-variant-outline"></i> {{ ngettext("%(num)d article", "%(num)d articles", feed.article_count) }}</span>
       {{ fs.status_badge(feed, chip=True) }}
@@ -141,7 +141,7 @@
     {% elif not feed.last_fetched %}
     <p class="text-meta">{{ _("The first fetch runs within a minute at the latest. Reload the page afterwards.") }}</p>
     {% else %}
-    <p class="text-meta">{{ _("There is no mail in the folder “%(folder)s” yet. New newsletters there appear with the next fetch.", folder=feed.imap_folder) }}</p>
+    <p class="text-meta">{% if feed.plus_tag %}{{ _("No mail to %(address)s yet. Sign up for the newsletter with this address, its mails then appear with the next fetch.", address=feed.plus_address) }}{% else %}{{ _("There is no mail in the folder “%(folder)s” yet. New newsletters there appear with the next fetch.", folder=feed.source_label) }}{% endif %}</p>
     {% if feed_can(feed).fetch %}
     <form method="post" action="{{ url_for('feeds.feed_fetch_now', fid=feed.id) }}" style="margin-top:var(--space-3)">
       <input type="hidden" name="back" value="preview">

@@ -123,6 +123,7 @@ def test_worker_cycle_notifications(login, db):
         feed.error_count = (feed.error_count or 0) + 1
         feed.last_error = "Login failed"
         feed.last_attempt = None                    # due again right away
+        db.db.session.commit()                      # like the real one
         return feed.error_count == 1                # on the first run also an own feed
 
     with patch.object(worker, "fetch_feed", side_effect=_fake_fetch), \

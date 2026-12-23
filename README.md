@@ -7,11 +7,12 @@
   <img src="static/logo/newskill-wordmark-dark.svg" alt="Newskill" width="360">
 </picture>
 
-Newsletter-to-RSS converter for self-hosters. Newskill reads newsletters from your IMAP mailbox and turns each folder into an RSS feed you can subscribe to with any feed reader.
+Newsletter-to-RSS converter for self-hosters. Newskill reads newsletters from your IMAP mailbox and turns folders or plus addresses into RSS feeds you can subscribe to with any feed reader.
 
 ## Features
 
 - **IMAP → RSS**: connects to any IMAP mailbox and serves each folder as an RSS feed
+- **Plus addresses**: sign up with `name+golem@example.com` and get a feed for it, no folder per newsletter needed; new addresses are suggested, or become feeds by themselves with a prefix you choose
 - **Multi-user**: every user manages their own mailboxes, feeds and RSS URLs
 - **Local accounts or OIDC login**: username and password, single sign-on with any OIDC provider (tested with [Pocket ID](https://github.com/pocket-id/pocket-id)), or both side by side; new local users join by invitation link
 - **Groups**: groups come from the OIDC `groups` claim or are created by an admin; feeds and mailboxes can be shared with a group, managers look after the group's feeds, each group has its own RSS and OPML URLs
@@ -100,7 +101,7 @@ With it you create the admin account. Every restart replaces the token until the
 
 Admins configure the instance under `/admin`. With OIDC set up, local accounts are off at first; both can be switched under Admin › Security. An OIDC account and a local account with the same email address stay two separate accounts.
 
-On first start Newskill walks you through it: add a mailbox, create a feed from one of its folders, then add the feed to your reader. A filter rule at your mail provider that moves a newsletter into its own folder keeps things tidy.
+On first start Newskill walks you through it: add a mailbox, create a feed from one of its folders, then add the feed to your reader. A filter rule at your mail provider that moves a newsletter into its own folder keeps things tidy. If your provider supports plus addresses, a single rule is enough: move everything with a plus in the recipient into one folder, and Newskill sorts it into feeds.
 
 > Newskill marks imported mails as read in the mailbox.
 

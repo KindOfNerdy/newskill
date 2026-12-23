@@ -1,0 +1,66 @@
+{# Plus addresses of a mailbox: where to look for them and what happens to unknown ones #}
+{% macro rule_row(rule) %}
+<div class="rule-row{% if not rule_groups %} no-groups{% endif %}">
+  <input type="text" name="rule_prefix" value="{{ rule.prefix or '' }}" maxlength="21" pattern="\s*[A-Za-z0-9]{1,20}[\-._+]?\s*" autocapitalize="none" spellcheck="false"
+    placeholder="tech" title="{{ _("Letters and digits, at most 20") }}" aria-label="{{ _("Prefix") }}">
+  <input type="text" name="rule_category" value="{{ rule.category or '' }}" maxlength="128" list="category-suggestions" placeholder="Tech" aria-label="{{ _("Category") }}">
+  {% if rule_groups %}
+  <select name="rule_group" aria-label="{{ _("Visibility") }}">
+    <option value="">{{ _("Private") }}</option>
+    {% for grp in rule_groups %}<option value="{{ grp.id }}" {% if rule.group_id == grp.id %}selected{% endif %}>{{ _("Group %(name)s", name=grp.display_name) }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <button type="button" class="btn btn-delete btn-sm rule-delete" title="{{ _("Remove prefix") }}" aria-label="{{ _("Remove prefix") }}"><i class="mdi mdi-delete-outline"></i></button>
+</div>
+{% endmacro %}
+    <section class="plus-box" aria-labelledby="plusTitle">
+      <h2 id="plusTitle">{{ _("Plus addresses") }}</h2>
+      <p class="form-hint" style="margin-bottom:var(--space-3)">{{ _("Many providers deliver mails to %(address)s to the same mailbox. A feed can collect only the mails to such an address.", address=account.example_address("golem")) }}</p>
+      <div class="form-group">
+        <label for="plusFolder">{{ _("Folder") }}</label>
+        <div class="input-row">
+          <select name="plus_folder" id="plusFolder">
+            <option value="{{ account.plus_folder }}" selected>{{ account.plus_folder }}</option>
+          </select>
+          <button type="button" class="btn btn-secondary" id="plusFolderLoad"><i class="mdi mdi-refresh"></i> {{ _("Load folders") }}</button>
+        </div>
+        <p class="form-hint">{{ _("Newskill looks for plus addresses in this folder. Tip: one filter rule at your mail provider moves everything with a plus in the recipient there, Newskill does the rest.") }}</p>
+        <p class="form-hint" id="plusFolderHint"></p>
+      </div>
+      <div class="form-group">
+        <label for="plusAddress">{{ _("Email address") }} <span class="label-note">{{ _("(optional)") }}</span></label>
+        <input type="email" name="plus_address" id="plusAddress" value="{{ account.plus_address or '' }}" maxlength="256" placeholder="{{ account.imap_user if '@' in account.imap_user else 'name@example.com' }}">
+        <p class="form-hint">{{ _("Only if newsletters go to a different address than the username, e.g. an alias.") }}</p>
+      </div>
+      <label class="checkbox-label">
+        <input type="checkbox" name="plus_detect" id="plusDetect" value="1" {% if account.plus_detect %}checked{% endif %}>
+        {{ _("Detect new plus addresses") }}
+      </label>
+      <p class="form-hint">{{ _("Suggests unknown plus addresses as a feed. To do this, Newskill reads the headers of the newest mails in the folder.") }}</p>
+      {% if account.plus_detect and account.plus_error %}
+      <p class="form-hint text-danger" style="opacity:1"><i class="mdi mdi-alert-circle-outline"></i> {{ _("Last search failed: %(error)s", error=account.plus_error_text) }}</p>
+      {% endif %}
+      <div id="plusOptions" style="margin-top:var(--space-4)" {% if not account.plus_detect %}hidden{% endif %}>
+        <label>{{ _("Create automatically") }}</label>
+        <p class="form-hint" style="margin:0 0 var(--space-2-5)">{{ _("If the part after the plus starts with one of these prefixes, the feed is created by itself: %(address)s becomes the feed “Golem”.", address=account.example_address("tech-golem")) }}
+          {% if account.group %}{{ _("It belongs to the group.") }}{% endif %}</p>
+        <div class="rule-row rule-head{% if not rule_groups %} no-groups{% endif %}" aria-hidden="true">
+          <span>{{ _("Prefix") }}</span><span>{{ _("Category") }}</span>{% if rule_groups %}<span>{{ _("Visibility") }}</span>{% endif %}
+        </div>
+        <div id="ruleRows">{% for rule in account.plus_rules %}{{ rule_row(rule) }}{% endfor %}</div>
+        <template id="ruleTemplate">{{ rule_row({}) }}</template>
+        <datalist id="category-suggestions">{% for cat in existing_categories %}<option value="{{ cat }}">{% endfor %}</datalist>
+        <button type="button" class="btn btn-secondary btn-sm" id="ruleAdd"><i class="mdi mdi-plus"></i> {{ _("Add prefix") }}</button>
+      </div>
+      {% if account.plus_hidden %}
+      <details class="plus-hidden" style="margin-top:var(--space-4)">
+        <summary>{{ ngettext("%(num)d hidden address", "%(num)d hidden addresses", account.plus_hidden|length) }}</summary>
+        {% for p in account.plus_hidden %}
+        <div class="input-row" style="margin-top:var(--space-2);justify-content:space-between">
+          <span class="font-mono" style="overflow-wrap:anywhere">{{ p.address }}</span>
+          <button type="submit" form="showAddress{{ p.id }}" class="btn btn-secondary btn-sm" aria-label="{{ _("Show %(address)s again", address=p.address) }}"><i class="mdi mdi-eye-outline"></i> {{ _("Show again") }}</button>
+        </div>
+        {% endfor %}
+      </details>
+      {% endif %}
+    </section>

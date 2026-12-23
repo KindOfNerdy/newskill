@@ -12,6 +12,14 @@ msgid "\"Send test message\" also saves the settings above and then sends a test
 msgstr "\"Testnachricht senden\" speichert ebenfalls die Einstellungen oben und sendet danach eine Testnachricht an den Admin-Tag."
 
 #, python-format
+msgid "%(address)s is hidden. You can bring it back in the settings of the mailbox."
+msgstr "%(address)s ist ausgeblendet. In den Einstellungen des Postfachs kannst du die Adresse zurückholen."
+
+#, python-format
+msgid "%(address)s is no longer hidden."
+msgstr "%(address)s ist nicht mehr ausgeblendet."
+
+#, python-format
 msgid "%(count)s in %(weeks)s weeks"
 msgstr "%(count)s in %(weeks)s Wochen"
 
@@ -50,6 +58,12 @@ msgid "%(num)d feed"
 msgid_plural "%(num)d feeds"
 msgstr[0] "%(num)d Feed"
 msgstr[1] "%(num)d Feeds"
+
+#, python-format
+msgid "%(num)d feed created automatically"
+msgid_plural "%(num)d feeds created automatically"
+msgstr[0] "%(num)d Feed automatisch angelegt"
+msgstr[1] "%(num)d Feeds automatisch angelegt"
 
 #, python-format
 msgid "%(num)d feed in %(group)s without a mailbox"
@@ -92,6 +106,18 @@ msgstr[0] "%(num)d Gruppe(n) ohne Mitglieder – z. B. im Login-Anbieter umbenan
 msgstr[1] "%(num)d Gruppe(n) ohne Mitglieder – z. B. im Login-Anbieter umbenannt oder gelöscht."
 
 #, python-format
+msgid "%(num)d hidden address"
+msgid_plural "%(num)d hidden addresses"
+msgstr[0] "%(num)d ausgeblendete Adresse"
+msgstr[1] "%(num)d ausgeblendete Adressen"
+
+#, python-format
+msgid "%(num)d mail"
+msgid_plural "%(num)d mails"
+msgstr[0] "%(num)d Mail"
+msgstr[1] "%(num)d Mails"
+
+#, python-format
 msgid "%(num)d mailbox"
 msgid_plural "%(num)d mailboxes"
 msgstr[0] "%(num)d Postfach"
@@ -102,6 +128,12 @@ msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
 msgstr[0] "%(num)d Minute"
 msgstr[1] "%(num)d Minuten"
+
+#, python-format
+msgid "%(num)d new address found"
+msgid_plural "%(num)d new addresses found"
+msgstr[0] "%(num)d neue Adresse erkannt"
+msgstr[1] "%(num)d neue Adressen erkannt"
 
 #, python-format
 msgid "%(site)s connects to your mailbox over an encrypted connection."
@@ -172,8 +204,8 @@ msgstr "< 1 Tag"
 msgid "A feed is a folder in the mailbox."
 msgstr "Ein Feed ist ein Ordner im Postfach."
 
-msgid "A feed turns a folder of your mailbox into an RSS feed. Categories structure the OPML file that you import into your reader."
-msgstr "Ein Feed macht aus einem Ordner deines Postfachs einen RSS-Feed. Kategorien gliedern die OPML-Datei, die du in deinen Reader übernimmst."
+msgid "A feed turns a folder or a plus address of your mailbox into an RSS feed. Categories structure the OPML file that you import into your reader."
+msgstr "Ein Feed macht aus einem Ordner oder einer Plus-Adresse deines Postfachs einen RSS-Feed. Kategorien gliedern die OPML-Datei, die du in deinen Reader importierst."
 
 msgid "A filter rule at your mail provider sorts the newsletter into this folder."
 msgstr "Eine Filterregel beim Mail-Anbieter sortiert den Newsletter in diesen Ordner."
@@ -233,6 +265,9 @@ msgstr "Feed anlegen"
 msgid "Add mailbox"
 msgstr "Postfach hinzufügen"
 
+msgid "Add prefix"
+msgstr "Präfix hinzufügen"
+
 msgid "Add reader"
 msgstr "Reader eintragen"
 
@@ -241,6 +276,9 @@ msgstr "Ersten Feed anlegen"
 
 msgid "Add your first mailbox"
 msgstr "Erstes Postfach hinzufügen"
+
+msgid "Address for signing up"
+msgstr "Adresse für die Anmeldung"
 
 msgid "Address:"
 msgstr "Adresse:"
@@ -470,8 +508,15 @@ msgstr "Konto anlegen"
 msgid "Create admin account"
 msgstr "Admin-Konto anlegen"
 
+msgid "Create automatically"
+msgstr "Automatisch anlegen"
+
 msgid "Create feed"
 msgstr "Feed erstellen"
+
+#, python-format
+msgid "Create feed for %(address)s"
+msgstr "Feed für %(address)s anlegen"
 
 msgid "Create group"
 msgstr "Gruppe anlegen"
@@ -575,6 +620,9 @@ msgstr "Nutzer löschen"
 msgid "Description"
 msgstr "Beschreibung"
 
+msgid "Detect new plus addresses"
+msgstr "Neue Plus-Adressen erkennen"
+
 msgid "Detected automatically"
 msgstr "Automatisch erkannt"
 
@@ -626,6 +674,9 @@ msgstr "Postfach %(name)s bearbeiten"
 msgid "Email"
 msgstr "E-Mail"
 
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
 msgid "Email view"
 msgstr "E-Mail-Ansicht"
 
@@ -634,6 +685,12 @@ msgstr "Leer"
 
 msgid "Enable"
 msgstr "Entsperren"
+
+msgid "Enter the address without a plus part, e.g. name@example.com."
+msgstr "Gib die Adresse ohne Plus-Teil ein, z. B. name@example.com."
+
+msgid "Enter the email address of the mailbox first (Mailboxes › Edit)."
+msgstr "Trage zuerst die E-Mail-Adresse des Postfachs ein (Postfächer › Bearbeiten)."
 
 msgid "Enter the password again when you change the server, port or user name."
 msgstr "Gib das Passwort erneut ein, wenn du Server, Port oder Benutzername änderst."
@@ -696,11 +753,21 @@ msgstr "Feed '%(feed)s' ist pausiert – erst aktivieren."
 msgid "Feed '%(feed)s' will be fetched within a minute."
 msgstr "Feed '%(feed)s' wird in spätestens einer Minute abgerufen."
 
+msgid "Feed created automatically for a plus address"
+msgstr "Feed für eine Plus-Adresse automatisch angelegt"
+
+msgid "Feed created automatically for a plus address (owner of the mailbox; for group feeds the managers)"
+msgstr "Feed für eine Plus-Adresse automatisch angelegt (Besitzer des Postfachs, bei Gruppen-Feeds die Manager)"
+
 msgid "Feed created! The first articles arrive with the next fetch. You find the RSS link for your reader above."
 msgstr "Feed erstellt! Die ersten Artikel kommen mit dem nächsten Abruf. Den RSS-Link für deinen Reader findest du oben."
 
 msgid "Feed deleted."
 msgstr "Feed gelöscht."
+
+#, python-format
+msgid "Feed deleted. Newskill ignores new mails to %(address)s from now on; you can bring the address back in the settings of the mailbox."
+msgstr "Feed gelöscht. Newskill ignoriert ab jetzt neue Mails an %(address)s. In den Einstellungen des Postfachs kannst du die Adresse zurückholen."
 
 msgid "Feed image"
 msgstr "Feed-Bild"
@@ -780,6 +847,9 @@ msgstr "Erster Abruffehler eines Feeds (nur der erste bis zum nächsten Erfolg)"
 
 msgid "First start: create the admin account. Newskill writes the setup token to the container log when it starts."
 msgstr "Erster Start: Lege das Admin-Konto an. Den Setup-Token schreibt Newskill beim Start ins Container-Log."
+
+msgid "Folder"
+msgstr "Ordner"
 
 msgid "Folder not found – was it renamed or deleted?"
 msgstr "Ordner nicht gefunden – wurde er umbenannt oder gelöscht?"
@@ -892,6 +962,10 @@ msgstr "Ausgeblendet"
 msgid "Hide"
 msgstr "Ausblenden"
 
+#, python-format
+msgid "Hide %(address)s"
+msgstr "%(address)s ausblenden"
+
 msgid "Home"
 msgstr "Start"
 
@@ -930,6 +1004,10 @@ msgstr "Am besten ein eigener Ordner je Newsletter: Eine Filterregel beim Mail-A
 
 msgid "If the feed switches between private and shared, the RSS URL changes. When shared, the private URL redirects. If the feed becomes private again, the group URL is dead: former group members no longer read along."
 msgstr "Wechselt der Feed zwischen privat und geteilt, ändert sich die RSS-URL. Beim Teilen leitet die private URL weiter. Wird der Feed wieder privat, ist die Gruppen-URL tot: Frühere Gruppenmitglieder lesen nicht mehr mit."
+
+#, python-format
+msgid "If the part after the plus starts with one of these prefixes, the feed is created by itself: %(address)s becomes the feed “Golem”."
+msgstr "Beginnt der Teil nach dem Plus mit einem dieser Präfixe, entsteht der Feed von selbst: Aus %(address)s wird der Feed „Golem“."
 
 msgid "If you add your reader to your profile, you subscribe with one click."
 msgstr "Trägst du deinen Reader im Profil ein, abonnierst du mit einem Klick."
@@ -973,6 +1051,9 @@ msgstr "Nutzer einladen"
 msgid "Invited"
 msgstr "Eingeladen"
 
+msgid "It belongs to the group."
+msgstr "Er gehört der Gruppe."
+
 msgid "It contains an address to which the browser appends the current page."
 msgstr "Darin steht eine Adresse, an die der Browser die aktuelle Seite anhängt."
 
@@ -995,6 +1076,10 @@ msgid "Last fetch"
 msgstr "Letzter Abruf"
 
 #, python-format
+msgid "Last search failed: %(error)s"
+msgstr "Letzte Suche fehlgeschlagen: %(error)s"
+
+#, python-format
 msgid "Last successful %(date)s"
 msgstr "Zuletzt erfolgreich %(date)s"
 
@@ -1004,11 +1089,20 @@ msgstr "Letzter erfolgreicher Abruf"
 msgid "Latest article"
 msgstr "Neuester Artikel"
 
+msgid "Letters and digits, at most 20"
+msgstr "Buchstaben und Ziffern, höchstens 20"
+
+msgid "Letters, digits, dots, hyphens and underscores"
+msgstr "Buchstaben, Ziffern, Punkte, Binde- und Unterstriche"
+
 msgid "Line \"Setup token: …\" in the log. Only valid until there is an admin."
 msgstr "Zeile „Setup token: …“ im Log. Gilt nur, bis es einen Admin gibt."
 
 msgid "Link valid for"
 msgstr "Link gültig für"
+
+msgid "Load folders"
+msgstr "Ordner laden"
 
 msgid "Loading folders…"
 msgstr "Lade Ordner…"
@@ -1076,6 +1170,9 @@ msgstr "Postfach aktualisiert!"
 msgid "Mailboxes"
 msgstr "Postfächer"
 
+msgid "Mails arrive at these plus addresses that do not belong to any feed yet."
+msgstr "An diese Plus-Adressen kommen Mails, die noch zu keinem Feed gehören."
+
 msgid "Manage all"
 msgstr "Alle verwalten"
 
@@ -1100,6 +1197,10 @@ msgstr "Manager"
 
 msgid "Managers are appointed by an admin. The OPML link brings all feeds of a group into your RSS reader."
 msgstr "Manager setzt ein Admin. Mit dem OPML-Link holst du alle Feeds einer Gruppe in deinen RSS-Reader."
+
+#, python-format
+msgid "Many providers deliver mails to %(address)s to the same mailbox. A feed can collect only the mails to such an address."
+msgstr "Viele Anbieter stellen Mails an %(address)s ins selbe Postfach zu. Ein Feed kann nur die Mails an so eine Adresse sammeln."
 
 msgid "Many readers offer a bookmark for subscribing (bookmarklet, starts with <code>javascript:</code>)."
 msgstr "Viele Reader bieten ein Lesezeichen zum Abonnieren an (Bookmarklet, beginnt mit <code>javascript:</code>)."
@@ -1160,6 +1261,10 @@ msgstr "Neue Mails erscheinen mit dem nächsten Abruf als Artikel im Feed."
 msgid "New feed"
 msgstr "Neuer Feed"
 
+#, python-format
+msgid "New feeds for plus addresses: %(feeds)s"
+msgstr "Neue Feeds für Plus-Adressen: %(feeds)s"
+
 msgid "New link"
 msgstr "Neuer Link"
 
@@ -1171,6 +1276,13 @@ msgstr "Neues Passwort"
 
 msgid "New users can only join by invitation."
 msgstr "Neue Nutzer kommen nur per Einladung dazu."
+
+msgid "Newskill looks for plus addresses in this folder. Tip: one filter rule at your mail provider moves everything with a plus in the recipient there, Newskill does the rest."
+msgstr "In diesem Ordner sucht Newskill nach Plus-Adressen. Tipp: Eine einzige Filterregel beim Mailanbieter verschiebt alles mit Plus im Empfänger dorthin, den Rest sortiert Newskill."
+
+#, python-format
+msgid "Newskill looks for these mails in the folder “%(folder)s”. You can change the folder in the settings of the mailbox."
+msgstr "Newskill sucht diese Mails im Ordner „%(folder)s“. Den Ordner änderst du in den Einstellungen des Postfachs."
 
 msgid "Newskill reads newsletters from a mailbox via IMAP."
 msgstr "Newskill liest Newsletter per IMAP aus einem Postfach."
@@ -1234,6 +1346,10 @@ msgstr "Keine Feeds oder Postfächer in dieser Gruppe."
 
 msgid "No groups yet."
 msgstr "Noch keine Gruppen."
+
+#, python-format
+msgid "No mail to %(address)s yet. Sign up for the newsletter with this address, its mails then appear with the next fetch."
+msgstr "Noch keine Mail an %(address)s. Melde dich mit dieser Adresse beim Newsletter an, dann erscheinen seine Mails beim nächsten Abruf."
 
 msgid "No mailboxes created yet."
 msgstr "Noch keine Postfächer angelegt."
@@ -1299,6 +1415,9 @@ msgstr "Löschen lassen sich nur leere Gruppen, die hier angelegt wurden."
 #, python-format
 msgid "Only groups with the prefix <code>%(prefix)s</code> are imported."
 msgstr "Übernommen werden nur Gruppen mit dem Präfix <code>%(prefix)s</code>."
+
+msgid "Only if newsletters go to a different address than the username, e.g. an alias."
+msgstr "Nur nötig, wenn Newsletter an eine andere Adresse gehen als den Benutzernamen, z. B. an einen Alias."
 
 msgid "Only orphaned groups (without members) can be reassigned."
 msgstr "Nur verwaiste Gruppen (ohne Mitglieder) lassen sich zuordnen."
@@ -1395,8 +1514,21 @@ msgstr "Bitte gib einen Namen ein."
 msgid "Please wait a moment and try again."
 msgstr "Bitte warte kurz und versuche es erneut."
 
+msgid "Plus address"
+msgstr "Plus-Adresse"
+
+msgid "Plus addresses"
+msgstr "Plus-Adressen"
+
 msgid "Port"
 msgstr "Port"
+
+msgid "Prefix"
+msgstr "Präfix"
+
+#, python-format
+msgid "Prefix '%(prefix)s': only letters and digits, at most 20."
+msgstr "Präfix „%(prefix)s“: nur Buchstaben und Ziffern, höchstens 20."
 
 msgid "Preview"
 msgstr "Vorschau"
@@ -1476,6 +1608,9 @@ msgstr "Bild entfernen"
 
 msgid "Remove logo"
 msgstr "Logo entfernen"
+
+msgid "Remove prefix"
+msgstr "Präfix entfernen"
 
 msgid "Repeat new password"
 msgstr "Neues Passwort wiederholen"
@@ -1615,6 +1750,13 @@ msgstr "Geteilt mit der Gruppe %(name)s"
 msgid "Short description of the feed"
 msgstr "Kurze Beschreibung des Feeds"
 
+#, python-format
+msgid "Show %(address)s again"
+msgstr "%(address)s wieder anzeigen"
+
+msgid "Show again"
+msgstr "Wieder anzeigen"
+
 msgid "Shown at the bottom of the page."
 msgstr "Angezeigt am unteren Seitenrand."
 
@@ -1626,6 +1768,9 @@ msgstr "Steht im Browser-Tab und, ohne eigenes Logo, neben dem Symbol im Kopf."
 
 msgid "Shown to others in groups."
 msgstr "Sehen andere in gemeinsamen Gruppen."
+
+msgid "Sign up for the newsletter with this address. The feed fills up with the first mail. You can change the part after the plus."
+msgstr "Melde dich mit dieser Adresse beim Newsletter an. Der Feed füllt sich mit der ersten Mail. Den Teil nach dem Plus kannst du ändern."
 
 msgid "Signing in did not work. Please try again."
 msgstr "Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal."
@@ -1669,6 +1814,9 @@ msgstr "Im Feed-Reader abonnieren"
 
 msgid "Subscribe link"
 msgstr "Abonnieren-Link"
+
+msgid "Suggests unknown plus addresses as a feed. To do this, Newskill reads the headers of the newest mails in the folder."
+msgstr "Schlägt unbekannte Plus-Adressen als Feed vor. Dafür liest Newskill die Kopfzeilen der neuesten Mails im Ordner."
 
 msgid "Tag saved (empty). Enter a tag first to be able to test."
 msgstr "Tag gespeichert (leer). Erst einen Tag eintragen, um testen zu können."
@@ -1715,6 +1863,10 @@ msgstr "Das Lesezeichen selbst geht nicht, nur der Link daraus."
 
 msgid "The current password is wrong."
 msgstr "Das aktuelle Passwort ist falsch."
+
+#, python-format
+msgid "The feed '%(feed)s' already uses this address."
+msgstr "Der Feed „%(feed)s“ nutzt diese Adresse schon."
 
 msgid "The feed has no mailbox"
 msgstr "Feed hat kein Postfach"
@@ -1770,6 +1922,9 @@ msgstr "Die Seite konnte nicht geladen werden."
 msgid "The page was open for too long. Please try again."
 msgstr "Die Seite war zu lange offen. Bitte versuche es noch einmal."
 
+msgid "The part after the plus may only contain letters, digits, dots, hyphens and underscores."
+msgstr "Der Teil nach dem Plus darf nur Buchstaben, Ziffern, Punkte, Binde- und Unterstriche enthalten."
+
 msgid "The password is only shown now."
 msgstr "Das Passwort wird nur jetzt angezeigt."
 
@@ -1786,6 +1941,10 @@ msgstr "Das Passwort braucht mindestens %(num)d Zeichen."
 
 msgid "The person gets a link and chooses username and password themselves."
 msgstr "Die Person bekommt einen Link und wählt Benutzername und Passwort selbst."
+
+#, python-format
+msgid "The prefix '%(prefix)s' appears twice."
+msgstr "Das Präfix „%(prefix)s“ kommt doppelt vor."
 
 msgid "The server does not answer – check address and port."
 msgstr "Der Server antwortet nicht – Adresse und Port prüfen."
@@ -1804,6 +1963,9 @@ msgstr "Der Tag muss in Apprise mit einem echten Ziel (Ntfy, Discord, …) verkn
 
 msgid "The two passwords do not match."
 msgstr "Die beiden Passwörter stimmen nicht überein."
+
+msgid "The username is not an email address. Enter the address that the plus addresses belong to."
+msgstr "Der Benutzername ist keine E-Mail-Adresse. Trage die Adresse ein, zu der die Plus-Adressen gehören."
 
 msgid "The username needs 2 to 32 characters: letters a–z, digits, dot, hyphen and underscore."
 msgstr "Der Benutzername braucht 2 bis 32 Zeichen: Buchstaben a–z, Ziffern, Punkt, Bindestrich und Unterstrich."
@@ -2057,6 +2219,10 @@ msgstr "z. B. dein-name"
 #, python-format
 msgid "from the mailbox of %(name)s"
 msgstr "aus dem Postfach von %(name)s"
+
+#, python-format
+msgid "latest %(date)s"
+msgstr "zuletzt %(date)s"
 
 msgid "less"
 msgstr "weniger"

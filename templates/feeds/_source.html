@@ -1,0 +1,160 @@
+{# Mailbox and source of a feed for the create and edit form: a whole folder or a plus address.
+   source_fields() and address_field() go into the form (the feed name sits between them: folder → name → address),
+   source_script() at the end of the page. Expects #titleInput and #submitBtn on the page. #}
+{% macro source_fields(accounts, account_id, tag, placeholder=True) %}
+    <div class="form-group">
+      <label for="accountSelect">{{ _("Mailbox") }}</label>
+      <select name="mail_account_id" id="accountSelect" required>
+        {% if placeholder %}<option value="">— {{ _("Select mailbox") }} —</option>{% endif %}
+        {% for acc in accounts %}
+        <option value="{{ acc.id }}" {% if acc.id == account_id %}selected{% endif %}{% if acc.group %} data-group="{{ acc.group.display_name }}"{% endif %}
+          data-address="{{ acc.base_address }}" data-folder="{{ acc.plus_folder }}">{{ acc.name }} ({{ acc.imap_user }}){% if acc.group %} – {{ _("Group %(name)s", name=acc.group.display_name) }}{% endif %}</option>
+        {% endfor %}
+      </select>
+      {{ caller() if caller }}
+      <p class="form-hint">{% trans url=url_for('accounts.accounts_manage') %}Manage under <a href="{{ url }}">Mailboxes</a>.{% endtrans %}</p>
+    </div>
+    <div class="form-group" role="radiogroup" aria-labelledby="sourceLabel">
+      <label id="sourceLabel">{{ _("Source") }}</label>
+      <div class="choice-row">
+        <label class="filter-btn"><input type="radio" name="source" value="folder" {% if not tag %}checked{% endif %}> {{ _("IMAP folder") }}</label>
+        <label class="filter-btn"><input type="radio" name="source" value="plus" {% if tag %}checked{% endif %}> {{ _("Plus address") }}</label>
+      </div>
+    </div>
+    <div class="form-group" id="folderGroup" {% if tag %}hidden{% endif %}>
+      <label for="folderSelect">{{ _("IMAP folder") }}</label>
+      <div class="input-row">
+        <select name="imap_folder" id="folderSelect" disabled required>
+          <option value="">— {{ _("Select a mailbox first") }} —</option>
+        </select>
+        <button type="button" class="btn btn-secondary" id="reloadBtn" style="display:none" title="{{ _("Reload folders") }}"><i class="mdi mdi-refresh"></i></button>
+      </div>
+      <p class="form-hint">{{ _("Ideally a separate folder per newsletter: a filter rule at your mail provider sorts it there. Every new mail in the folder becomes an article.") }}</p>
+      <p class="form-hint" id="folderHint"></p>
+    </div>
+{% endmacro %}
+
+{% macro address_field(tag) %}
+    <div class="form-group" id="addressGroup" {% if not tag %}hidden{% endif %}>
+      <label for="tagInput">{{ _("Address for signing up") }}</label>
+      <div class="input-row">
+        <div class="address-field">
+          <span id="addressLocal"></span>
+          <input type="text" name="plus_tag" id="tagInput" value="{{ tag or '' }}" maxlength="64" required
+            pattern="[A-Za-z0-9]([A-Za-z0-9._+\-]*[A-Za-z0-9])?" autocapitalize="none" autocomplete="off" spellcheck="false"
+            title="{{ _("Letters, digits, dots, hyphens and underscores") }}">
+          <span id="addressDomain"></span>
+        </div>
+        <button type="button" class="btn btn-secondary" id="addressCopy"><i class="mdi mdi-content-copy"></i> {{ _("Copy") }}</button>
+      </div>
+      <p class="form-hint">{{ _("Sign up for the newsletter with this address. The feed fills up with the first mail. You can change the part after the plus.") }}</p>
+      <p class="form-hint" id="addressHint"></p>
+    </div>
+{% endmacro %}
+
+{% macro category_and_description(category, description, categories) %}
+    <div class="form-group">
+      <label>{{ _("Category") }} <span class="label-note">{{ _("(optional)") }}</span></label>
+      <input type="text" name="category" list="category-suggestions" value="{{ category or '' }}" placeholder="{{ _("e.g. Tech, News, Finance") }}">
+      <datalist id="category-suggestions">
+        {% for cat in categories %}<option value="{{ cat }}">{% endfor %}
+      </datalist>
+      <p class="form-hint">{{ _("Sorts the feed in the OPML export; readers such as freshRSS adopt this as the category.") }}</p>
+    </div>
+    <div class="form-group">
+      <label>{{ _("Description") }} <span class="label-note">{{ _("(optional)") }}</span></label>
+      <input type="text" name="description" value="{{ description or '' }}" placeholder="{{ _("Short description of the feed") }}">
+      <p class="form-hint">{{ _("Shown in RSS readers. Leave empty = feed name is used.") }}</p>
+    </div>
+{% endmacro %}
+
+{# folder/account_id: what the feed uses now, "" for a new feed #}
+{% macro source_script(folder="", account_id="") %}
+<script src="/static/folders.js"></script>
+<script>
+(() => {
+  const accountSel = document.getElementById('accountSelect');
+  if (!accountSel) return;
+  const folderSel = document.getElementById('folderSelect'), hint = document.getElementById('folderHint');
+  const reloadBtn = document.getElementById('reloadBtn'), submitBtn = document.getElementById('submitBtn');
+  const titleInput = document.getElementById('titleInput'), tagInput = document.getElementById('tagInput');
+  const local = document.getElementById('addressLocal'), domain = document.getElementById('addressDomain');
+  const addressHint = document.getElementById('addressHint'), copyBtn = document.getElementById('addressCopy');
+  const radios = document.querySelectorAll('input[name=source]');
+  const currentFolder = {{ folder|tojson }}, currentAccount = {{ account_id|string|tojson }};
+  let titleEdited = !!titleInput.value, tagEdited = !!tagInput.value, foldersFor = '';
+
+  const isPlus = () => document.querySelector('input[name=source]:checked').value === 'plus';
+  const placeholder = text => { folderSel.innerHTML = ''; folderSel.add(new Option('— ' + text + ' —', '')); };
+
+  // golem.de Newsletter → golem-de-newsletter
+  function slug(text) {
+    const umlauts = {'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'ß': 'ss'};
+    return text.toLowerCase().replace(/[äöüß]/g, c => umlauts[c]).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-+|-+$/g, '');
+  }
+
+  function sync() {
+    const plus = isPlus(), option = accountSel.selectedOptions[0];
+    document.getElementById('folderGroup').hidden = plus;
+    document.getElementById('addressGroup').hidden = !plus;
+    tagInput.disabled = !plus;                 // hidden required fields would block the form
+    if (!plus) {
+      if (accountSel.value && foldersFor !== accountSel.value) loadFolders();
+      else folderSel.disabled = submitBtn.disabled = !foldersFor;
+      return;
+    }
+    folderSel.disabled = true;
+    const address = option?.dataset.address || '', at = address.lastIndexOf('@');
+    local.textContent = address ? address.slice(0, at) + '+' : '…+';
+    domain.textContent = address ? address.slice(at) : '';
+    if (!tagEdited) tagInput.value = slug(titleInput.value);
+    submitBtn.disabled = copyBtn.disabled = !address;
+    if (!accountSel.value) addressHint.textContent = '';
+    else if (!address) addressHint.textContent = {{ _("Enter the email address of the mailbox first (Mailboxes › Edit).")|tojson }};
+    else addressHint.textContent = {{ _("Newskill looks for these mails in the folder “%(folder)s”. You can change the folder in the settings of the mailbox.", folder="{folder}")|tojson }}
+      .replace('{folder}', () => option.dataset.folder);
+  }
+
+  function folderChanged() {
+    if (!titleEdited && folderSel.value) titleInput.value = folderSel.value.split('/').pop();
+    const inbox = folderSel.value.toUpperCase() === 'INBOX';
+    hint.textContent = inbox ? {{ _("Warning: In the inbox every mail becomes an article, including private ones.")|tojson }} : '';
+    hint.style.color = inbox ? 'var(--highlight)' : '';
+  }
+
+  async function loadFolders() {
+    const aid = accountSel.value;
+    foldersFor = '';
+    folderSel.disabled = submitBtn.disabled = true;
+    reloadBtn.style.display = 'none';
+    placeholder({{ _("Folders are loading…")|tojson }});
+    hint.textContent = '';
+    hint.style.color = '';
+    try {
+      const folders = await fetchFolders(aid);
+      if (aid !== accountSel.value) return;    // another mailbox has been chosen in the meantime
+      // Deliberately preselect nothing: the inbox as a feed would publish every mail
+      fillFolders(folderSel, folders, aid === currentAccount ? currentFolder : '', '— ' + {{ _("Select folder")|tojson }} + ' —');
+      hint.textContent = {{ _("Folders loaded: %(count)s", count="{count}")|tojson }}.replace('{count}', folders.length);
+      foldersFor = aid;
+      if (!isPlus()) folderSel.disabled = submitBtn.disabled = false;
+    } catch (e) {
+      if (aid !== accountSel.value) return;
+      placeholder({{ _("Error while loading")|tojson }});
+      hint.textContent = e.message;
+    }
+    reloadBtn.style.display = '';
+  }
+
+  titleInput.addEventListener('input', () => { titleEdited = true; if (isPlus() && !tagEdited) tagInput.value = slug(titleInput.value); });
+  tagInput.addEventListener('input', () => { tagEdited = !!tagInput.value; });
+  folderSel.addEventListener('change', folderChanged);
+  reloadBtn.addEventListener('click', loadFolders);
+  copyBtn.addEventListener('click', () => { if (tagInput.reportValidity()) copyText(copyBtn, local.textContent + tagInput.value.toLowerCase() + domain.textContent); });
+  radios.forEach(r => r.addEventListener('change', sync));
+  accountSel.addEventListener('change', () => { foldersFor = ''; placeholder({{ _("Select a mailbox first")|tojson }}); hint.textContent = ''; sync(); });
+  sync();
+})();
+</script>
+{% endmacro %}

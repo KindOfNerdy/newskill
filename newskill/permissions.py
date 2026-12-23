@@ -72,8 +72,17 @@ def _join_group(user, grp):
 def _leave_group(user, membership):
     """The manager role is lost with the membership, shared feeds become private again."""
     _unshare_owned_feeds(user, membership.group)
+    _forget_rule_group(user, membership.group_id)
     db.session.delete(membership)
     log.info(f"{user.handle}: left group '{membership.group.name}'{' (was manager)' if membership.is_manager else ''}")
+
+def _forget_rule_group(user, group_id):
+    """Prefix rules must not share with a group the user left: not after rejoining without asking, and not
+    with a new group either, because SQLite may give it the id of a deleted one."""
+    for account in MailAccount.query.filter_by(user_id=user.id):
+        if any(r.get("group_id") == group_id for r in account.plus_rules):
+            account.plus_rules = [{**r, "group_id": None} if r.get("group_id") == group_id else r
+                                  for r in account.plus_rules]
 
 def account_can(user):
     """What an admin can do with a local account right now."""
@@ -271,6 +280,21 @@ def _share_groups(user):
     return sorted((m.group for m in user.memberships if not m.group.hidden),
                   key=lambda grp: grp.display_name.lower())
 
+def _share_groups_for(owner, *current):
+    """Share selection for the mailbox of owner. Groups that have been hidden in the meantime but are
+    already chosen (current) stay selectable."""
+    groups = _share_groups(owner)
+    groups += [grp for grp in dict.fromkeys(current) if grp and grp not in groups and _membership(owner, grp.id)]
+    return groups
+
+def _rule_groups(account):
+    """Groups the prefix rules of a mailbox may share new feeds with – for the form and, because rules outlive
+    memberships, again when the worker applies them. Feeds of a group mailbox always belong to its group."""
+    if not account.is_private or not account.owner:
+        return []
+    chosen = [db.session.get(Group, r["group_id"]) for r in account.plus_rules if r.get("group_id")]
+    return _share_groups_for(account.owner, *chosen)
+
 def _managed_groups(user):
     """Groups for which the user may create group mailboxes."""
     return [grp for grp in _share_groups(user) if _is_manager(user, grp.id)]
@@ -317,6 +341,13 @@ def _auto_paused(user):
 def _queue_fetch(feed):
     """Fetch the feed in the next worker cycle (≤ 60 s), independent of the fetch interval (see worker._is_due)."""
     feed.last_attempt = None
+
+def _queue_plus_scan(account):
+    """The same for everything on plus addresses of a mailbox: its feeds and the search for unknown ones."""
+    account.plus_scanned_at = account.plus_error = None
+    for feed in account.feeds:
+        if feed.plus_tag:
+            _queue_fetch(feed)
 
 def _pause_feed(feed):
     """Pause manually. Clears the error state so the feed does not count as "paused because of errors"."""

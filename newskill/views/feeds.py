@@ -6,13 +6,14 @@ from flask import (Blueprint, abort, current_app, flash, g, get_template_attribu
                    render_template, request, url_for)
 from flask_babel import gettext as _, ngettext
 
+from newskill import plusaddr, suggestions
 from newskill.config import UPLOADS_DIR
 from newskill.extensions import db, limiter
-from newskill.models import Article, Feed, Group, User
+from newskill.models import Article, Feed, Group, PlusAddress, User
 from newskill.permissions import (login_required, _auto_paused, _feed_or_404, _feed_perms, _group_filtered_feeds,
                                   _membership, _pause_feed, _queue_fetch, _reactivate_errored_feeds, _resume_feed,
-                                  _share_groups, _usable_accounts, _visible_feeds_query, feed_status)
-from newskill.queries import _attach_sparklines, _bulk_feed_stats
+                                  _share_groups, _share_groups_for, _usable_accounts, feed_status)
+from newskill.queries import _attach_sparklines, _bulk_feed_stats, _categories_for
 from newskill.rss import _opml, _opml_feeds
 from newskill.views.accounts import _form_group_id
 from newskill.views.admin import _allowed_img
@@ -52,6 +53,7 @@ def feeds_manage():
         feeds_auto_paused=feeds_auto_paused,
         total_articles=sum(f.article_count for f in all_feeds),
         active_filter=active_filter,
+        plus_suggestions=[p for a in _usable_accounts(g.user) if a.plus_detect for p in a.plus_suggestions],
     )
 
 def _form_account(accounts):
@@ -62,15 +64,31 @@ def _form_account(accounts):
         abort(400 if not raw else 403)
     return acc
 
+def _form_source(account, feed=None):
+    """(folder, tag, error text) from the form: a whole folder or a plus address of the mailbox."""
+    if request.form.get("source") != "plus":
+        return request.form.get("imap_folder", "INBOX") or "INBOX", None, None
+    tag = plusaddr.clean_tag(request.form.get("plus_tag"))
+    if not account.base_address:
+        return "", None, _("Enter the email address of the mailbox first (Mailboxes › Edit).")
+    if not tag:
+        return "", None, _("The part after the plus may only contain letters, digits, dots, hyphens and underscores.")
+    other = Feed.query.filter_by(mail_account_id=account.id, plus_tag=tag).first()
+    if other and other is not feed:
+        return "", None, _("The feed '%(feed)s' already uses this address.", feed=other.title)
+    return "", tag, None
+
+def _suggested(accounts):
+    """Suggestion the user clicked on "My feeds" (?address=…), only from their own mailboxes."""
+    row = db.session.get(PlusAddress, request.args.get("address", type=int) or 0)
+    return row if row and row.account in accounts else None
+
 def _feed_group_for(account, allowed_groups):
     """Group of a feed on this mailbox: for group mailboxes always their group,
     otherwise the selection in the form (private or one of the owner's groups)."""
     if not account.is_private:
         return account.group_id
     return _form_group_id(allowed_groups)
-
-def _categories_for(user):
-    return sorted({f.category for f in _visible_feeds_query(user).all() if f.category})
 
 @bp.route("/feeds/create", methods=["GET", "POST"])
 @login_required
@@ -82,39 +100,40 @@ def feed_create():
         return redirect(url_for("accounts.account_create"))
     default_account_id = next((a.id for a in accounts if a.is_default and a.user_id == g.user.id),
                               accounts[0].id if len(accounts) == 1 else None)
+    form = {}       # values to fill in: from a suggestion or from a rejected form
+    if suggestion := _suggested(accounts):
+        default_account_id = suggestion.mail_account_id
+        form = {"source": "plus", "plus_tag": suggestion.tag,
+                "title": suggestion.sender or plusaddr.title_from_tag(suggestion.tag)}
     if request.method == "POST":
         account = _form_account(accounts)
+        form, default_account_id = request.form, account.id
         group_id = _feed_group_for(account, share_groups)
-        try:
-            f = Feed(
-                user_id=g.user.id,
-                group_id=group_id,
-                title=request.form.get("title", "").strip() or _("New feed"),
-                description=request.form.get("description", "").strip() or None,
-                category=request.form.get("category", "").strip() or None,
-                mail_account_id=account.id,
-                imap_folder=request.form.get("imap_folder", "INBOX") or "INBOX",
-            )
-            db.session.add(f)
-            db.session.commit()
-            log.info(f"{g.user.handle}: feed created '{f.title}' ({f.imap_folder})")
-            flash(_("Feed created! The first articles arrive with the next fetch. "
-                    "You find the RSS link for your reader above."), "success")
-            return redirect(url_for("feeds.feed_preview", fid=f.id))
-        except Exception as e:
-            db.session.rollback()
-            current_app.logger.error(f"feed_create error: {e}", exc_info=True)
-            flash(_("Error: %(error)s", error=e), "error")
+        folder, tag, error = _form_source(account)
+        if error:
+            flash(error, "error")
+        else:
+            try:
+                f = Feed(
+                    user_id=g.user.id,
+                    group_id=group_id,
+                    title=form.get("title", "").strip() or _("New feed"),
+                    description=form.get("description", "").strip() or None,
+                    category=form.get("category", "").strip() or None,
+                )
+                suggestions.set_source(f, account, folder, tag)
+                db.session.add(f)
+                db.session.commit()
+                log.info(f"{g.user.handle}: feed created '{f.title}' ({f.source_label})")
+                flash(_("Feed created! The first articles arrive with the next fetch. "
+                        "You find the RSS link for your reader above."), "success")
+                return redirect(url_for("feeds.feed_preview", fid=f.id))
+            except Exception as e:
+                db.session.rollback()
+                current_app.logger.error(f"feed_create error: {e}", exc_info=True)
+                flash(_("Error: %(error)s", error=e), "error")
     return render_template("feeds/create.html", accounts=accounts, default_account_id=default_account_id,
-                           share_groups=share_groups, existing_categories=_categories_for(g.user))
-
-def _share_groups_for(owner, current_group=None):
-    """Share selection for feeds from owner's mailbox. A group that has been hidden in the
-    meantime but is already shared with stays selectable."""
-    groups = _share_groups(owner)
-    if current_group and current_group not in groups and _membership(owner, current_group.id):
-        groups.append(current_group)
-    return groups
+                           form=form, share_groups=share_groups, existing_categories=_categories_for(g.user))
 
 @bp.route("/feeds/<int:fid>/edit", methods=["GET", "POST"])
 @login_required
@@ -131,12 +150,14 @@ def feed_edit(fid):
         source_changed = False
         if perms["source"]:
             account     = _form_account(accounts)
-            new_folder  = request.form.get("imap_folder", "INBOX") or "INBOX"
+            new_folder, new_tag, error = _form_source(account, feed)
+            if error:
+                flash(error, "error")
+                return redirect(url_for("feeds.feed_edit", fid=feed.id))
             was_missing = feed.account_missing
-            source_changed = not was_missing and (feed.mail_account_id != account.id or
-                                                  feed.imap_folder != new_folder)
-            if feed.account is not account:
-                feed.account = account
+            moved = feed.account is not account
+            source_changed = suggestions.set_source(feed, account, new_folder, new_tag) and not was_missing
+            if moved:
                 if account.is_private:
                     # The feed now belongs to this mailbox; it stays shared only if the owner is in the group
                     feed.user_id = account.user_id
@@ -147,7 +168,6 @@ def feed_edit(fid):
                 else:
                     feed.group_id = account.group_id
                     owner, share_groups = None, []
-            feed.imap_folder = new_folder
             if was_missing:
                 # Moved feed (owner was deleted): articles stay, fetching runs again
                 _resume_feed(feed)
@@ -213,9 +233,10 @@ def feed_unshare(fid):
 def feed_delete(fid):
     feed = _feed_or_404(fid, "delete")
     log.info(f"{g.user.handle}: feed deleted '{feed.title}'")
-    db.session.delete(feed)
+    ignored = suggestions.delete_feed(feed)
     db.session.commit()
-    flash(_("Feed deleted."), "info")
+    flash(_("Feed deleted. Newskill ignores new mails to %(address)s from now on; you can bring the address "
+            "back in the settings of the mailbox.", address=ignored) if ignored else _("Feed deleted."), "info")
     return redirect(url_for("feeds.feeds_manage"))
 
 @bp.route("/feeds/<int:fid>/native-feed/dismiss", methods=["POST"])

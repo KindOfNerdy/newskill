@@ -628,5 +628,5 @@ def test_category_opml_is_flat(team, db, client):
 def test_edit_keeps_current_folder_selectable(team):
     """The folder picker on the edit page always offers the current folder (otherwise saving switches it silently)."""
     html = team["c"]["kim"].get(f"/feeds/{team['private']}/edit").get_data(as_text=True)
-    assert f'const _currentAccount = "{team["kim_acc"].id}";' in html
-    assert "d.folders.unshift(_currentFolder)" in html
+    assert f'currentFolder = "INBOX", currentAccount = "{team["kim_acc"].id}";' in html
+    assert "fillFolders(folderSel, folders, aid === currentAccount ? currentFolder : ''" in html
